@@ -58,6 +58,11 @@
 
             <div class="navbar-menu" :class="{ 'is-active': isMenuActive }">
                 <div class="navbar-end">
+                    <router-link
+                        to="/vocabularies"
+                        class="navbar-item">
+                        Vocabularies
+                    </router-link>
 
                     <router-link
                         to="/"
@@ -66,6 +71,9 @@
                         Home
                     </router-link>
 
+                    <!-- 没看到iport导包啊，怎么就直接到docs/documentation.vue了：
+                    H:\VSCODE\MyDataBase\docs\data\routes.json
+                    const router = new Router({-->
                     <router-link to="/documentation" class="navbar-item">
                         Documentation
                     </router-link>

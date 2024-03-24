@@ -98,5 +98,14 @@
                 "extensions/vuebreakpointmixin"
             ]
         }
+    ],
+    "vocabularies": [
+        {
+            "category": "Input format",
+            "pages": [
+                "extensions/cleavejs"
+            ]
+        }
+       
     ]
 }

@@ -85,7 +85,9 @@ const router = new Router({
                 route('extensions/bulmacssvars', 'extensions/bulmacssvars/BulmaCssVars'),
                 route('extensions/vuebreakpointmixin', 'extensions/vuebreakpointmixin/VueBreakpointMixin'),
                 // Expo
-                route('expo', 'Expo')
+                route('expo', 'Expo'),
+                // wdw
+                route('vocabularies', 'Vocabularies')
             ]
         },
         // Global redirect

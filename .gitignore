@@ -11,6 +11,17 @@ debug.log*
 cypress/videos/
 cypress/screenshots/
 .vscode/
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+node_modules
 # wdw
 _wdw/skywind3000_-ecdict-master/s*.7z
 _wdw/skywind3000_-ecdict-master/*.db
