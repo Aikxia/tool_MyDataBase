@@ -11,3 +11,7 @@ debug.log*
 cypress/videos/
 cypress/screenshots/
 .vscode/
+# wdw
+_wdw/skywind3000_-ecdict-master/s*.7z
+_wdw/skywind3000_-ecdict-master/*.db
+_wdw/skywind3000_-ecdict-master/*.csv

@@ -58,6 +58,7 @@
 
             <div class="navbar-menu" :class="{ 'is-active': isMenuActive }">
                 <div class="navbar-end">
+
                     <router-link
                         to="/"
                         exact
