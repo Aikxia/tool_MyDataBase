@@ -8,6 +8,7 @@ module.exports = {
     'buefy',
   ],
   rules: {
+    "max-len": ["error", { "code": 300 }],
     'vue/attributes-order': 'off',
     'vue/html-self-closing': ['error', {
       'html': {
