@@ -9,7 +9,6 @@
     .docs-main {
         position: relative;
         background: $scheme-main;
-        overflow: hidden;
         width: 100%;
     }
     .docs-main-container {
@@ -37,4 +36,54 @@
             margin-right: -3rem;
         }
     }
+}
+
+
+
+/* 
+因为我的表格就是<div class="container is-fullhd docs-template-horizontal">它的子元素，我想要修改最宽的数值限制，满足居中的容器尽量占满整个页面，也就是margin=0
+目前重写不起作用，只能用自己写的容器container_wdw可以
+*/
+.container_wdw {
+    width: 90%; /* 或者其他你想要的百分比，例如 95%, 80% 等 */
+    margin: 0 auto; /* 这将使容器在水平方向上居中 */
+}
+//   /* 对于is-fullhd类，如果你想要覆盖Bulma的默认行为，可以添加 */
+//   .is-fullhd {
+//     /* 这里添加你想要的样式 */
+//   }
+
+// bulma container源码 H:\VSCODE\MyDataBase\node_modules\bulma\sass\elements\container.sass
+//`$fullhd` 是Bulma中预定义的变量，它们代表了不同的视口宽度阈值。`$container-offset`是一个特定的像素值，用于从这些阈值中减去，以确定容器的实际宽度。`.container`类的样式使得它在桌面设备和更大的视口上居中显示，并且具有固定的宽度。当使用`.is-fluid`修饰符时，容器将不再具有固定宽度，而是自适应其内容的宽度，并在两侧留有20px的外边距。如果你需要查看或修改`.container`类的样式，你应该在Bulma的源码中找到`layout/container.sass`文件，并根据需要进行相应的修改。这些修改将影响你的项目中所有使用`.container`类的元素。
+// .container
+//   flex-grow: 1
+//   margin: 0 auto
+//   position: relative
+//   width: auto
+//   &.is-fluid
+//     max-width: none !important
+//     padding-left: $gap
+//     padding-right: $gap
+//     width: 100%
+//   +desktop
+//     max-width: $desktop - $container-offset
+//   +until-widescreen
+//     &.is-widescreen:not(.is-max-desktop)
+//       max-width: min($widescreen, $container-max-width) - $container-offset
+//   +until-fullhd
+//     &.is-fullhd:not(.is-max-desktop):not(.is-max-widescreen)
+//       max-width: min($fullhd, $container-max-width) - $container-offset
+//   +widescreen
+//     &:not(.is-max-desktop)
+//       max-width: min($widescreen, $container-max-width) - $container-offset
+//   +fullhd
+//     &:not(.is-max-desktop):not(.is-max-widescreen)
+//       max-width: min($fullhd, $container-max-width) - $container-offset
+
+
+/* 
+为了显示出滚动条
+*/
+.div_overflow{
+    overflow: auto;
 }

@@ -1,49 +1,59 @@
 <template>
-    <div>
-        <article class="content">
-        <p>
-            Buefy has no dependencies aside from Bulma. But sometimes we need to add a very specific functionality to our application.
-        </p>
-        <p>
-            These extensions are some examples of how you can extend some of the components using external libraries.
-            And by no means is the only ones "supported", you can play with it and add basically anything you may want.
-        </p>
-        <p>
-            Also, don't forget to add a Pull Request if you've made one :)
-        </p>
-        <blockquote>
-            All examples shown here are not built-in Buefy, you have to install dependencies for each one.
-        </blockquote>
+  <div class="div_overflow">
+    <article class="content">
+      <p>
+        Buefy has no dependencies aside from Bulma. But sometimes we need to add
+        a very specific functionality to our application.
+      </p>
+      <p>
+        These extensions are some examples of how you can extend some of the
+        components using external libraries. And by no means is the only ones
+        "supported", you can play with it and add basically anything you may
+        want.
+      </p>
+      <p>Also, don't forget to add a Pull Request if you've made one :)</p>
+      <blockquote>
+        All examples shown here are not built-in Buefy, you have to install
+        dependencies for each one.
+      </blockquote>
     </article>
 
     <section>
-        <b-field grouped group-multiline>
-    <div v-for="(column, index) in columnsTemplate"
-                :key="index"
-                class="control">
-                <b-checkbox v-model="column.visible">
-                    {{ column.title }}
-                </b-checkbox>
-    </div>
-    </b-field>
+      <b-field grouped group-multiline>
+        <div
+          v-for="(column, index) in columnsTemplate"
+          :key="index"
+          class="control"
+        >
+          <b-checkbox v-model="column.visible">
+            {{ column.title }}
+          </b-checkbox>
+        </div>
+      </b-field>
 
-<b-table
-    :data="data"
-    ref="table"
-    paginated
-    per-page="5"
-    :opened-detailed="defaultOpenedDetails"
-    detailed
-    detail-key="id"
-    :detail-transition="transitionName"
-    @details-open="(row) => $buefy.toast.open(`Expanded ${row.user.first_name}`)"
-    :show-detail-icon="showDetailIcon"
-    aria-next-label="Next page"
-    aria-previous-label="Previous page"
-    aria-page-label="Page"
-    aria-current-label="Current page">
-
-    <!-- 这里的for循环如何实现循环内部判断字段为user.first_name时，然后根据showDetailIcon决定显示和隐藏 
+      <b-table
+        :data="data"
+        ref="table"
+        paginated
+        per-page="50"
+        :opened-detailed="defaultOpenedDetails"
+        detailed
+        detail-key="id"
+        :detail-transition="transitionName"
+        @details-open="
+          (row) => $buefy.toast.open(`Expanded ${row.user.first_name}`)
+        "
+        :show-detail-icon="showDetailIcon"
+        aria-next-label="Next page"
+        aria-previous-label="Previous page"
+        aria-page-label="Page"
+        aria-current-label="Current page"
+        backend-sorting
+        :default-sort-direction="defaultSortOrder"
+        :default-sort="[sortField, sortOrder]"
+        @sort="onSort"
+      >
+        <!-- 这里的for循环如何实现循环内部判断字段为user.first_name时，然后根据showDetailIcon决定显示和隐藏
     <template v-if="showDetailIcon">
             {{ props.row.user.first_name }}
         </template>
@@ -53,70 +63,399 @@
             </a>
         </template>
     -->
-    <b-table-column v-for="(column, index) in columnsTemplate"
-                :key="index"
-                :label="column.title"
-                :visible="column.visible"
-                v-slot="props">
-                {{ props.row[column.field] }}
-                <span>
-        </span>
-    </b-table-column>
+        <!-- 不显示性和名是因为 {{ props.row[column.field] }}只能取到第一层json数据，而娶不到嵌套的子结构体user -->
+        <!-- 如何将tooltip加入到上面的for循环中？
+    在你提供的代码中，b-table-column是Vue组件，通常用于构建表格。你想要在每个b-table-column中添加一个b-tooltip组件，以便当用户将鼠标悬停在列标题上时显示一个提示。
+    为了实现这个功能，你需要将v-slot:header的用法应用到b-table-column的循环中。在这个修改后的代码中，我移除了v-for循环中的v-slot，因为它是多余的。v-slot:default是v-slot:default的缩写，
+    它用于定义循环中每个b-table-column的默认插槽内容，即表格单元格中的显示内容。
+同时，v-slot:header用于定义列标题的自定义内容。在这个插槽中，我添加了b-tooltip组件，并将column.label作为提示内容。当用户将鼠标悬停在列标题上时，b-tooltip会显示column.label作为提示信息。
+请注意，b-table-column的v-for循环中的:key绑定应该是唯一的，通常使用每列的唯一标识符（如列的field或title）而不是索引index，这样可以提高渲染性能并避免潜在的渲染问题。
+如果你的columnsTemplate数组中的每个对象都有一个唯一的field属性，你可以将:key="index"更改为:key="column.field"。： -->
+        <b-table-column
+          v-for="(column, index) in columnsTemplate"
+          :key="index"
+          :label="column.title"
+          :visible="column.visible"
+          :width="column.width"
+          sortable
+        >
+          <!-- :bTooltip="column.label" -->
+          <!-- 使用v-slot:default来定义列的内容 -->
+          <template v-slot:default="props">
+            {{ props.row[column.field] }}
+          </template>
 
-    <template #detail="props">
-        <article class="media">
+          <!--
+                    使用v-slot:header来定义列标题的自定义内容
+                    v-for后面的column和v-slot:header="{ column }"的column好像不是同一个变量，导致tooltip显示不出来？
+                 -->
+          <template v-slot:header="{ column }">
+            <b-tooltip :label="column.my_label" append-to-body dashed>
+              <!-- 在这里添加b-tooltip组件 -->
+              {{ column.label }}
+            </b-tooltip>
+          </template>
+        </b-table-column>
+
+        <template #detail="props">
+          <article class="media">
             <figure class="media-left">
-                <p class="image is-64x64">
-                    <img src="/static/img/placeholder-128x128.png">
-                </p>
+              <p class="image is-64x64">
+                <img src="/static/img/placeholder-128x128.png" />
+              </p>
             </figure>
             <div class="media-content">
-                <div class="content">
-                    <p>
-                        <strong>{{ props.row.user.first_name }} {{ props.row.user.last_name }}</strong>
-                        <small>@{{ props.row.user.first_name }}</small>
-                        <small>31m</small>
-                        <br>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                        Proin ornare magna eros, eu pellentesque tortor vestibulum ut.
-                        Maecenas non massa sem. Etiam finibus odio quis feugiat facilisis.
-                    </p>
-                </div>
+              <div class="content">
+                <p>
+                  <strong
+                    >{{ props.row.first_name }}
+                    {{ props.row.last_name }}</strong
+                  >
+                  <small>@{{ props.row.first_name }}</small>
+                  <small>31m</small>
+                  <br />
+                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin
+                  ornare magna eros, eu pellentesque tortor vestibulum ut.
+                  Maecenas non massa sem. Etiam finibus odio quis feugiat
+                  facilisis.
+                </p>
+              </div>
             </div>
-        </article>
-    </template>
-</b-table>
+          </article>
+        </template>
+      </b-table>
     </section>
-    </div>
+  </div>
 </template>
 
-
-
 <script>
-    const data = require('@/data/sample.json')
+const data = require("@/data/sample.json");
 
-    export default {
-        data() {
-            return {
-                data,
-                defaultOpenedDetails: [1],
-                showDetailIcon: true, //默认展示箭头图标
-                useTransition: true,   //默认采用过度特效
-                columnsTemplate: [
-                    { title: 'ID', field: 'id', visible: true },
-                    { title: 'First Name', field: 'first_name', visible: true },
-                    { title: 'Last Name', field: 'last_name', visible: true },
-                    { title: 'Date', field: 'date', visible: true },
-                    { title: 'Gender', field: 'gender', visible: true }
-                ]
-            }
+export default {
+  filters: {
+    /**
+     * Filter to truncate string, accepts a length parameter
+     */
+    truncate(value, length) {
+      return value.length > length ? value.substr(0, length) + "..." : value;
+    },
+  },
+  data() {
+    return {
+      data,
+      defaultOpenedDetails: [], // 默认打开第一列的下拉详情
+      showDetailIcon: true, // 默认展示箭头图标
+      useTransition: true, // 默认采用过度特效
+      columnsTemplate: [
+        { title: "ID", my_label: "ID", field: "id", visible: false }, // visible影响的是上面是否勾选列可见
+        {
+          title: "word",
+          my_label: "单词名称",
+          field: "word",
+          visible: true,
         },
-        computed: {
-            transitionName() {
-                if (this.useTransition) {
-                    return 'fade'
-                }
-            }
-        }
-    }
+        {
+          title: "sw",
+          my_label: "strip-word格式化",
+          field: "sw",
+          visible: false,
+        },
+        {
+          title: "phonetic",
+          my_label: "音标(以英语英标为主) ",
+          field: "phonetic",
+          visible: false,
+        },
+        {
+          title: "definition",
+          my_label: "英文释义，每行一个释义 ",
+          field: "definition",
+          visible: false,
+        },
+        {
+          title: "translation",
+          my_label: "中文释义，每行一个释义 ",
+          field: "translation",
+          visible: false,
+          width: 120,
+        },
+        {
+          title: "pos",
+          my_label: "词语位置",
+          field: "pos",
+          visible: false,
+        },
+        {
+          title: "collins",
+          my_label: "柯林斯星级",
+          field: "collins",
+          visible: false,
+        },
+        {
+          title: "oxford",
+          my_label: "是否是牛津三千核心词汇",
+          field: "oxford",
+          visible: false,
+        },
+        {
+          title: "tag",
+          my_label: "标签与分类:zk/中考,gk/高考,cet4/四级",
+          field: "tag",
+          visible: false,
+        },
+        {
+          title: "bnc",
+          my_label: "英国国家语料库词频顺序",
+          field: "bnc",
+          visible: false,
+        },
+        {
+          title: "frq",
+          my_label: "当代语料库词频顺序 ",
+          field: "frq",
+          visible: false,
+        },
+        {
+          title: "exchange",
+          my_label: '时态复数等变换，使用 "/" 分割不同项目',
+          field: "exchange",
+          visible: true,
+        },
+        {
+          title: "detail",
+          my_label: "字典形式保存例句扩展信息,字典形式保存例句（待添加）",
+          field: "detail",
+          visible: false,
+        },
+        // 音频
+        {
+          title: "sense-group_eudic",
+          label: "所属意群(欧路词典)",
+          field: "sense-group_eudic",
+          visible: true,
+        },
+        {
+          title: "sense-group_desc_eudic",
+          label: "所属意群(欧路词典)描述",
+          field: "sense-group_desc_eudic",
+          visible: false,
+        },
+        {
+          title: "sense-group",
+          label: "所属意群,顶级目录",
+          field: "sense-group",
+          visible: true,
+        },
+        {
+          title: "sense-group_1",
+          label: "所属意群,次级目录",
+          field: "sense-group_1",
+          visible: true,
+        },
+        {
+          title: "sense-group_2",
+          label: "所属意群,次次",
+          field: "sense-group_2",
+          visible: true,
+        },
+        {
+          title: "similar_word_spelling",
+          label: "结构类似的词",
+          field: "similar_word_spelling",
+          visible: false,
+        },
+        {
+          title: "first_meeting_date",
+          label: "首次记忆日期",
+          field: "first_meeting_date",
+          visible: false,
+        },
+        {
+          title: "common_collection",
+          label: "常见搭配,词伙",
+          field: "common_collection",
+          visible: false,
+        },
+        {
+          title: "primary_association",
+          label: "我自己的首要联想组合",
+          field: "primary_association",
+          visible: false,
+        },
+        {
+          title: "familiarity_read",
+          label: "读的熟悉度",
+          field: "familiarity_read",
+          visible: true,
+        },
+        {
+          title: "familiarity_listen",
+          label: "听的熟悉度",
+          field: "familiarity_listen",
+          visible: true,
+        },
+        {
+          title: "familiarity_write",
+          label: "写的熟悉度",
+          field: "familiarity_write",
+          visible: true,
+        },
+        {
+          title: "familiarity_speak",
+          label: "说的熟悉度",
+          field: "familiarity_speak",
+          visible: true,
+        },
+        {
+          title: "translation_myself_inChinese",
+          label: "我认为的中文释义,结合了所读资料以及实际应用",
+          field: "translation_myself_inChinese",
+          visible: true,
+        },
+        {
+          title: "translation_myself_inEnglish",
+          label: "我自己的英文释义",
+          field: "translation_myself_inEnglish",
+          visible: true,
+        },
+      ],
+      total: 0,
+      loading: false,
+      sortField: "vote_count",
+      sortOrder: "desc",
+      defaultSortOrder: "desc",
+      // page: 1,
+      // perPage: 20
+      localData: [
+        {
+          label: "一级 1",
+          children: [
+            {
+              label: "二级 1-1",
+              children: [
+                {
+                  label: "三级 1-1-1",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: "一级 2",
+          children: [
+            {
+              label: "二级 2-1",
+              children: [
+                {
+                  label: "三级 2-1-1",
+                },
+              ],
+            },
+            {
+              label: "二级 2-2",
+              children: [
+                {
+                  label: "三级 2-2-1",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: "一级 3",
+          children: [
+            {
+              label: "二级 3-1",
+              children: [
+                {
+                  label: "三级 3-1-1",
+                },
+              ],
+            },
+            {
+              label: "二级 3-2",
+              children: [
+                {
+                  label: "三级 3-2-1",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      defaultProps: {
+        children: "children",
+        label: "label",
+      },
+    };
+  },
+  computed: {
+    transitionName() {
+      if (this.useTransition) {
+        return "fade";
+      }
+    },
+  },
+  methods: {
+    /*
+     * Load async data
+     */
+    loadAsyncData() {
+      this.loading = true;
+      this.$http
+        .get(`http://localhost:8081/api/data`)
+        .then(({ data }) => {
+          // api.themoviedb.org manage max 1000 pages
+          this.data = [];
+          let currentTotal = data.total_results;
+          if (data.total_results / this.perPage > 1000) {
+            currentTotal = this.perPage * 1000;
+          }
+          this.total = currentTotal;
+          // 遍历数组并按照字段赋值
+          data.forEach((item) => {
+            this.data.push(item);
+          });
+          this.loading = false;
+        })
+        .catch((error) => {
+          this.data = [];
+          this.total = 0;
+          this.loading = false;
+          throw error;
+        });
+    },
+    /*
+     * Handle page-change event
+     */
+    onPageChange(page) {
+      this.page = page;
+      this.loadAsyncData();
+    },
+    /*
+     * Handle sort event
+     */
+    onSort(field, order) {
+      this.sortField = field;
+      this.sortOrder = order;
+      this.loadAsyncData();
+    },
+    /*
+     * Type style in relation to the value
+     */
+    type(value) {
+      const number = parseFloat(value);
+      if (number < 6) {
+        return "is-danger";
+      } else if (number >= 6 && number < 8) {
+        return "is-warning";
+      } else if (number >= 8) {
+        return "is-success";
+      }
+    },
+  },
+  mounted() {
+    this.loadAsyncData();
+  },
+};
 </script>
