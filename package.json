@@ -60,6 +60,7 @@
     "components"
   ],
   "dependencies": {
+    "buefy": "^0.9.29",
     "bulma": "0.9.4",
     "element-ui": "^2.15.14",
     "vuex": "^3.6.2"

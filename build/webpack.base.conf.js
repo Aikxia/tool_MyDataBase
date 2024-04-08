@@ -28,7 +28,7 @@ module.exports = {
       'vue$': 'vue/dist/vue.esm.js',
       '@': resolve('docs'),
       '@components': resolve_remote('src/components'),
-      '@utils': resolve('src/utils')  
+      '@utils': resolve('src/utils')   //改为远程会报错：You may need an appropriate loader to handle this file type.
     }
   },
   module: {
@@ -37,7 +37,7 @@ module.exports = {
         test: /\.(js|vue)$/,
         loader: 'eslint-loader',
         enforce: 'pre',
-        include: [resolve('src'), resolve('docs')],
+        include: [resolve('src'), resolve('docs')], //src改为远程会报错：You may need an appropriate loader to handle this file type.
         options: {
           formatter: require('eslint-friendly-formatter')
         }
@@ -50,7 +50,7 @@ module.exports = {
       {
         test: /\.js$/,
         loader: 'babel-loader',
-        include: [resolve('src'), resolve('docs')]
+        include: [resolve('src'), resolve('docs')] //src改为远程会报错：You may need an appropriate loader to handle this file type.
       },
       {
         test: /\.(png|jpe?g|gif|svg)(\?.*)?$/,

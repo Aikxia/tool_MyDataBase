@@ -8,6 +8,9 @@ import VueProgressBar from 'vue-progressbar'
 import VueAnalytics from 'vue-analytics'
 import Bluebird from 'bluebird'
 import hljs from 'highlight.js'
+
+// import 'buefy/src/utils/helpers.spec'
+// import { Buefy, createNewEvent } from 'buefy'
 import { createNewEvent } from '../src/utils/helpers'
 
 import ApiView from './components/ApiView'

@@ -1,7 +1,11 @@
 <template>
   <div class="div_overflow">
     <section>
-      <h1>todaysVocabularies</h1>
+      <h4 class="title is-4">todaysVocabularies</h4>
+      <b-button rounded @click="gen_days_to_schedule" type="is-dark"
+        >gen days to schedule</b-button
+      >
+      <br /><br />
       <b-field grouped group-multiline>
         <div
           v-for="(column, index) in columnsTemplate"
@@ -112,7 +116,7 @@
 
     <section>
       <!-- 使用 currentSenseGroup2 计算属性 -->
-      <h1>SenseGroup:{{ currentSenseGroup2 }}</h1>
+      <h4 class="title is-4">SenseGroup:{{ currentSenseGroup2 }}</h4>
       <b-field grouped group-multiline>
         <div
           v-for="(column, index) in columnsTemplate_SenseGroup"
@@ -164,10 +168,74 @@
     </section>
 
     <section>
-      <h1>Query</h1>
+      <h4 class="title is-4">Listen</h4>
       <b-table
         id="table_Query"
-        :data="data_Query"
+        :data="data_listen"
+        ref="table"
+        paginated
+        per-page="50"
+        aria-next-label="Next page"
+        aria-previous-label="Previous page"
+        aria-page-label="Page"
+        aria-current-label="Current page"
+        backend-sorting
+        :default-sort-direction="defaultSortOrder"
+        :default-sort="[sortField, sortOrder]"
+        @sort="onSort"
+      >
+        <b-table-column
+          v-for="(column, index) in columnsTemplate"
+          :key="index"
+          :label="column.title"
+          :visible="column.visible"
+          :width="column.width"
+          sortable
+        >
+          <template v-slot:default="props">
+            {{ props.row[column.field] }}
+          </template>
+        </b-table-column>
+      </b-table>
+    </section>
+
+    <section>
+      <h4 class="title is-4">Speak</h4>
+      <b-table
+        id="table_Speak"
+        :data="data_Speak"
+        ref="table"
+        paginated
+        per-page="50"
+        aria-next-label="Next page"
+        aria-previous-label="Previous page"
+        aria-page-label="Page"
+        aria-current-label="Current page"
+        backend-sorting
+        :default-sort-direction="defaultSortOrder"
+        :default-sort="[sortField, sortOrder]"
+        @sort="onSort"
+      >
+        <b-table-column
+          v-for="(column, index) in columnsTemplate"
+          :key="index"
+          :label="column.title"
+          :visible="column.visible"
+          :width="column.width"
+          sortable
+        >
+          <template v-slot:default="props">
+            {{ props.row[column.field] }}
+          </template>
+        </b-table-column>
+      </b-table>
+    </section>
+
+    <section>
+      <h4 class="title is-4">Write</h4>
+      <b-table
+        id="table_Write"
+        :data="data_Write"
         ref="table"
         paginated
         per-page="50"
@@ -212,7 +280,9 @@ export default {
     return {
       data_Vocabularies: [], //必须初始化，: [],不然会报错data_Vocabularies is not defined。但是如果重命名为data就不用·
       data_SenseGroup: [],
-      data_Query: [],
+      data_listen: [],
+      data_Speak: [],
+      data_Write: [],
       defaultOpenedDetails: [], // 默认打开第一列的下拉详情
       showDetailIcon: true, // 默认展示箭头图标
       useTransition: true, // 默认采用过度特效
@@ -693,6 +763,9 @@ export default {
       } else if (number >= 8) {
         return "is-success";
       }
+    },
+    gen_days_to_schedule() {
+      this.$http.get(`http://localhost:8081/insert/gen_days_to_schedule`);
     },
   },
   mounted() {
