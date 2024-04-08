@@ -61,7 +61,8 @@
   ],
   "dependencies": {
     "bulma": "0.9.4",
-    "element-ui": "^2.15.14"
+    "element-ui": "^2.15.14",
+    "vuex": "^3.6.2"
   },
   "peerDependencies": {
     "vue": "^2.6.11"

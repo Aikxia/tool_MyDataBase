@@ -14,6 +14,22 @@ import ApiView from './components/ApiView'
 import CodeView from './components/CodeView'
 import VariablesView from './components/VariablesView'
 import Example from './components/Example'
+import Vuex from 'vuex'; 
+
+Vue.use(Vuex)
+const store = new Vuex.Store({
+    state: {
+        currentSenseGroup2: 'SenseGroup_2'
+    },
+    mutations: {
+      // 定义一个名为 'updatecurrentSenseGroup2' 的 mutation
+      updatecurrentSenseGroup2(state, newData) {
+        // 更新 state 中的 currentSenseGroup2 字段
+            state.currentSenseGroup2 = newData;
+            console.log("触发updatecurrentSenseGroup2()",newData)
+      }
+    }
+  });
 
 Vue.config.productionTip = false
 
@@ -98,7 +114,8 @@ const root = new Vue({
     mounted() {
         document.dispatchEvent(createNewEvent('render-event'))
     },
-    template: '<App/>'
+    template: '<App/>',
+    store
 })
 
 document.addEventListener('DOMContentLoaded', function () {

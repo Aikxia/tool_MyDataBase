@@ -1,24 +1,7 @@
 <template>
   <div class="div_overflow">
-    <article class="content">
-      <p>
-        Buefy has no dependencies aside from Bulma. But sometimes we need to add
-        a very specific functionality to our application.
-      </p>
-      <p>
-        These extensions are some examples of how you can extend some of the
-        components using external libraries. And by no means is the only ones
-        "supported", you can play with it and add basically anything you may
-        want.
-      </p>
-      <p>Also, don't forget to add a Pull Request if you've made one :)</p>
-      <blockquote>
-        All examples shown here are not built-in Buefy, you have to install
-        dependencies for each one.
-      </blockquote>
-    </article>
-
     <section>
+      <h1>todaysVocabularies</h1>
       <b-field grouped group-multiline>
         <div
           v-for="(column, index) in columnsTemplate"
@@ -32,7 +15,8 @@
       </b-field>
 
       <b-table
-        :data="data"
+        id="table_todaysWords"
+        :data="data_Vocabularies"
         ref="table"
         paginated
         per-page="50"
@@ -125,12 +109,96 @@
         </template>
       </b-table>
     </section>
+
+    <section>
+      <!-- 使用 currentSenseGroup2 计算属性 -->
+      <h1>SenseGroup:{{ currentSenseGroup2 }}</h1>
+      <b-field grouped group-multiline>
+        <div
+          v-for="(column, index) in columnsTemplate_SenseGroup"
+          :key="index"
+          class="control"
+        >
+          <b-checkbox v-model="column.visible">
+            {{ column.title }}
+          </b-checkbox>
+        </div>
+      </b-field>
+
+      <b-table
+        id="table_SenseGroup"
+        :data="data_SenseGroup"
+        ref="table"
+        paginated
+        per-page="50"
+        aria-next-label="Next page"
+        aria-previous-label="Previous page"
+        aria-page-label="Page"
+        aria-current-label="Current page"
+        backend-sorting
+        :default-sort-direction="defaultSortOrder"
+        :default-sort="[sortField, sortOrder]"
+        @sort="onSort"
+      >
+        <b-table-column
+          v-for="(column, index) in columnsTemplate"
+          :key="index"
+          :label="column.title"
+          :visible="column.visible"
+          :width="column.width"
+          sortable
+        >
+          <!-- :bTooltip="column.label" -->
+          <!-- 使用v-slot:default来定义列的内容 -->
+          <template v-slot:default="props">
+            {{ props.row[column.field] }}
+          </template>
+          <template v-slot:header="{ column }">
+            <b-tooltip :label="column.my_label" append-to-body dashed>
+              <!-- 在这里添加b-tooltip组件 -->
+              {{ column.label }}
+            </b-tooltip>
+          </template>
+        </b-table-column>
+      </b-table>
+    </section>
+
+    <section>
+      <h1>Query</h1>
+      <b-table
+        id="table_Query"
+        :data="data_Query"
+        ref="table"
+        paginated
+        per-page="50"
+        aria-next-label="Next page"
+        aria-previous-label="Previous page"
+        aria-page-label="Page"
+        aria-current-label="Current page"
+        backend-sorting
+        :default-sort-direction="defaultSortOrder"
+        :default-sort="[sortField, sortOrder]"
+        @sort="onSort"
+      >
+        <b-table-column
+          v-for="(column, index) in columnsTemplate"
+          :key="index"
+          :label="column.title"
+          :visible="column.visible"
+          :width="column.width"
+          sortable
+        >
+          <template v-slot:default="props">
+            {{ props.row[column.field] }}
+          </template>
+        </b-table-column>
+      </b-table>
+    </section>
   </div>
 </template>
 
 <script>
-const data = require("@/data/sample.json");
-
+import { mapState } from "vuex";
 export default {
   filters: {
     /**
@@ -142,11 +210,186 @@ export default {
   },
   data() {
     return {
-      data,
+      data_Vocabularies: [], //必须初始化，: [],不然会报错data_Vocabularies is not defined。但是如果重命名为data就不用·
+      data_SenseGroup: [],
+      data_Query: [],
       defaultOpenedDetails: [], // 默认打开第一列的下拉详情
       showDetailIcon: true, // 默认展示箭头图标
       useTransition: true, // 默认采用过度特效
       columnsTemplate: [
+        { title: "ID", my_label: "ID", field: "id", visible: false }, // visible影响的是上面是否勾选列可见
+        {
+          title: "word",
+          my_label: "单词名称",
+          field: "word",
+          visible: true,
+        },
+        {
+          title: "sw",
+          my_label: "strip-word格式化",
+          field: "sw",
+          visible: false,
+        },
+        {
+          title: "phonetic",
+          my_label: "音标(以英语英标为主) ",
+          field: "phonetic",
+          visible: false,
+        },
+        {
+          title: "definition",
+          my_label: "英文释义，每行一个释义 ",
+          field: "definition",
+          visible: false,
+        },
+        {
+          title: "translation",
+          my_label: "中文释义，每行一个释义 ",
+          field: "translation",
+          visible: false,
+          width: 120,
+        },
+        {
+          title: "pos",
+          my_label: "词语位置",
+          field: "pos",
+          visible: false,
+        },
+        {
+          title: "collins",
+          my_label: "柯林斯星级",
+          field: "collins",
+          visible: false,
+        },
+        {
+          title: "oxford",
+          my_label: "是否是牛津三千核心词汇",
+          field: "oxford",
+          visible: false,
+        },
+        {
+          title: "tag",
+          my_label: "标签与分类:zk/中考,gk/高考,cet4/四级",
+          field: "tag",
+          visible: false,
+        },
+        {
+          title: "bnc",
+          my_label: "英国国家语料库词频顺序",
+          field: "bnc",
+          visible: false,
+        },
+        {
+          title: "frq",
+          my_label: "当代语料库词频顺序 ",
+          field: "frq",
+          visible: false,
+        },
+        {
+          title: "exchange",
+          my_label: '时态复数等变换，使用 "/" 分割不同项目',
+          field: "exchange",
+          visible: true,
+        },
+        {
+          title: "detail",
+          my_label: "字典形式保存例句扩展信息,字典形式保存例句（待添加）",
+          field: "detail",
+          visible: false,
+        },
+        // 音频
+        {
+          title: "sense-group_eudic",
+          label: "所属意群(欧路词典)",
+          field: "sense-group_eudic",
+          visible: true,
+        },
+        {
+          title: "sense-group_desc_eudic",
+          label: "所属意群(欧路词典)描述",
+          field: "sense-group_desc_eudic",
+          visible: false,
+        },
+        {
+          title: "sense-group",
+          label: "所属意群,顶级目录",
+          field: "sense-group",
+          visible: true,
+        },
+        {
+          title: "sense-group_1",
+          label: "所属意群,次级目录",
+          field: "sense-group_1",
+          visible: true,
+        },
+        {
+          title: "sense-group_2",
+          label: "所属意群,次次",
+          field: "sense-group_2",
+          visible: true,
+        },
+        {
+          title: "similar_word_spelling",
+          label: "结构类似的词",
+          field: "similar_word_spelling",
+          visible: false,
+        },
+        {
+          title: "first_meeting_date",
+          label: "首次记忆日期",
+          field: "first_meeting_date",
+          visible: false,
+        },
+        {
+          title: "common_collection",
+          label: "常见搭配,词伙",
+          field: "common_collection",
+          visible: false,
+        },
+        {
+          title: "primary_association",
+          label: "我自己的首要联想组合",
+          field: "primary_association",
+          visible: false,
+        },
+        {
+          title: "familiarity_read",
+          label: "读的熟悉度",
+          field: "familiarity_read",
+          visible: true,
+        },
+        {
+          title: "familiarity_listen",
+          label: "听的熟悉度",
+          field: "familiarity_listen",
+          visible: true,
+        },
+        {
+          title: "familiarity_write",
+          label: "写的熟悉度",
+          field: "familiarity_write",
+          visible: true,
+        },
+        {
+          title: "familiarity_speak",
+          label: "说的熟悉度",
+          field: "familiarity_speak",
+          visible: true,
+        },
+        {
+          title: "translation_myself_inChinese",
+          label: "我认为的中文释义,结合了所读资料以及实际应用",
+          field: "translation_myself_inChinese",
+          visible: true,
+        },
+        {
+          title: "translation_myself_inEnglish",
+          label: "我自己的英文释义",
+          field: "translation_myself_inEnglish",
+          visible: true,
+        },
+      ],
+      columnsTemplate_SenseGroup: [
         { title: "ID", my_label: "ID", field: "id", visible: false }, // visible影响的是上面是否勾选列可见
         {
           title: "word",
@@ -395,6 +638,8 @@ export default {
         return "fade";
       }
     },
+    // 使用 mapState 辅助函数来映射 store 中的 currentSenseGroup2 到计算属性
+    ...mapState(["currentSenseGroup2"]),
   },
   methods: {
     /*
@@ -403,23 +648,19 @@ export default {
     loadAsyncData() {
       this.loading = true;
       this.$http
-        .get(`http://localhost:8081/api/data`)
+        .get(`http://localhost:8081/query/todayswords`)
         .then(({ data }) => {
           // api.themoviedb.org manage max 1000 pages
-          this.data = [];
-          let currentTotal = data.total_results;
-          if (data.total_results / this.perPage > 1000) {
-            currentTotal = this.perPage * 1000;
-          }
-          this.total = currentTotal;
+          this.data_Vocabularies = [];
+          this.total = 0;
           // 遍历数组并按照字段赋值
           data.forEach((item) => {
-            this.data.push(item);
+            this.data_Vocabularies.push(item);
           });
           this.loading = false;
         })
         .catch((error) => {
-          this.data = [];
+          this.data_Vocabularies = [];
           this.total = 0;
           this.loading = false;
           throw error;
@@ -456,6 +697,22 @@ export default {
   },
   mounted() {
     this.loadAsyncData();
+  },
+  watch: {
+    // 监听 sharedData 计算属性的变化
+    currentSenseGroup2(newValue, oldValue) {
+      this.$http
+        .post(`http://localhost:8081/query/sense-group_2`, { label: newValue })
+        .then(({ data }) => {
+          this.data_SenseGroup = [];
+          data.forEach((item) => {
+            this.data_SenseGroup.push(item);
+          });
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+    },
   },
 };
 </script>

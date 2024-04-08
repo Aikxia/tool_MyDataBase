@@ -1,7 +1,7 @@
 <template>
   <aside class="sidebar">
     <div class="sidebar-menu">
-      <sidebar-search />
+      <!-- <sidebar-search /> -->
       <template v-for="(items, i) in data">
         <p class="sidebar-label" :key="items.category">
           {{ items.category }}
