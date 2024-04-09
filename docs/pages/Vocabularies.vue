@@ -1,47 +1,46 @@
 <template>
-  <div class="div_overflow">
-    <section>
-      <h4 class="title is-4">todaysVocabularies</h4>
-      <b-button rounded @click="gen_days_to_schedule" type="is-dark"
-        >gen days to schedule</b-button
-      >
-      <br /><br />
-      <b-field grouped group-multiline>
-        <div
-          v-for="(column, index) in columnsTemplate"
-          :key="index"
-          class="control"
+  <div>
+    <div class="div_overflow">
+      <section>
+        <h4 class="title is-4">todaysVocabularies</h4>
+        <b-button rounded @click="gen_days_to_schedule" type="is-dark"
+          >gen days to schedule</b-button
         >
-          <b-checkbox v-model="column.visible">
-            {{ column.title }}
-          </b-checkbox>
-        </div>
-      </b-field>
+        <br /><br />
+        <b-field grouped group-multiline>
+          <div
+            v-for="(column, index) in columnsTemplate"
+            :key="index"
+            class="control"
+          >
+            <b-checkbox v-model="column.visible">
+              {{ column.title }}
+            </b-checkbox>
+          </div>
+        </b-field>
 
-      <b-table
-        id="table_todaysWords"
-        :data="data_Vocabularies"
-        ref="table"
-        paginated
-        per-page="50"
-        :opened-detailed="defaultOpenedDetails"
-        detailed
-        detail-key="id"
-        :detail-transition="transitionName"
-        @details-open="
-          (row) => $buefy.toast.open(`Expanded ${row.user.first_name}`)
-        "
-        :show-detail-icon="showDetailIcon"
-        aria-next-label="Next page"
-        aria-previous-label="Previous page"
-        aria-page-label="Page"
-        aria-current-label="Current page"
-        backend-sorting
-        :default-sort-direction="defaultSortOrder"
-        :default-sort="[sortField, sortOrder]"
-        @sort="onSort"
-      >
-        <!-- 这里的for循环如何实现循环内部判断字段为user.first_name时，然后根据showDetailIcon决定显示和隐藏
+        <b-table
+          id="table_todaysWords"
+          :data="data_Vocabularies"
+          ref="table"
+          paginated
+          per-page="50"
+          :opened-detailed="defaultOpenedDetails"
+          detailed
+          detail-key="id"
+          :detail-transition="transitionName"
+          @details-open="(row) => details_open(row.sense_group_2)"
+          :show-detail-icon="showDetailIcon"
+          aria-next-label="Next page"
+          aria-previous-label="Previous page"
+          aria-page-label="Page"
+          aria-current-label="Current page"
+          backend-sorting
+          :default-sort-direction="defaultSortOrder"
+          :default-sort="[sortField, sortOrder]"
+          @sort="onSort"
+        >
+          <!-- 这里的for循环如何实现循环内部判断字段为user.first_name时，然后根据showDetailIcon决定显示和隐藏
     <template v-if="showDetailIcon">
             {{ props.row.user.first_name }}
         </template>
@@ -51,217 +50,249 @@
             </a>
         </template>
     -->
-        <!-- 不显示性和名是因为 {{ props.row[column.field] }}只能取到第一层json数据，而娶不到嵌套的子结构体user -->
-        <!-- 如何将tooltip加入到上面的for循环中？
+          <!-- 不显示性和名是因为 {{ props.row[column.field] }}只能取到第一层json数据，而娶不到嵌套的子结构体user -->
+          <!-- 如何将tooltip加入到上面的for循环中？
     在你提供的代码中，b-table-column是Vue组件，通常用于构建表格。你想要在每个b-table-column中添加一个b-tooltip组件，以便当用户将鼠标悬停在列标题上时显示一个提示。
     为了实现这个功能，你需要将v-slot:header的用法应用到b-table-column的循环中。在这个修改后的代码中，我移除了v-for循环中的v-slot，因为它是多余的。v-slot:default是v-slot:default的缩写，
     它用于定义循环中每个b-table-column的默认插槽内容，即表格单元格中的显示内容。
 同时，v-slot:header用于定义列标题的自定义内容。在这个插槽中，我添加了b-tooltip组件，并将column.label作为提示内容。当用户将鼠标悬停在列标题上时，b-tooltip会显示column.label作为提示信息。
 请注意，b-table-column的v-for循环中的:key绑定应该是唯一的，通常使用每列的唯一标识符（如列的field或title）而不是索引index，这样可以提高渲染性能并避免潜在的渲染问题。
 如果你的columnsTemplate数组中的每个对象都有一个唯一的field属性，你可以将:key="index"更改为:key="column.field"。： -->
-        <b-table-column
-          v-for="(column, index) in columnsTemplate"
-          :key="index"
-          :label="column.title"
-          :visible="column.visible"
-          :width="column.width"
-          sortable
-        >
-          <!-- :bTooltip="column.label" -->
-          <!-- 使用v-slot:default来定义列的内容 -->
-          <template v-slot:default="props">
-            {{ props.row[column.field] }}
-          </template>
+          <b-table-column
+            v-for="(column, index) in columnsTemplate"
+            :key="index"
+            :label="column.title"
+            :visible="column.visible"
+            :width="column.width"
+            sortable
+          >
+            <!-- :bTooltip="column.label" -->
+            <!-- 使用v-slot:default来定义列的内容 -->
+            <template v-slot:default="props">
+              {{ props.row[column.field] }}
+            </template>
 
-          <!--
+            <!--
                     使用v-slot:header来定义列标题的自定义内容
                     v-for后面的column和v-slot:header="{ column }"的column好像不是同一个变量，导致tooltip显示不出来？
                  -->
-          <template v-slot:header="{ column }">
-            <b-tooltip :label="column.my_label" append-to-body dashed>
-              <!-- 在这里添加b-tooltip组件 -->
-              {{ column.label }}
-            </b-tooltip>
-          </template>
-        </b-table-column>
+            <template v-slot:header="{ column }">
+              <b-tooltip :label="column.my_label" append-to-body dashed>
+                <!-- 在这里添加b-tooltip组件 -->
+                {{ column.label }}
+              </b-tooltip>
+            </template>
+          </b-table-column>
 
-        <template #detail="props">
-          <article class="media">
-            <figure class="media-left">
-              <p class="image is-64x64">
-                <img src="/static/img/placeholder-128x128.png" />
-              </p>
-            </figure>
-            <div class="media-content">
-              <div class="content">
-                <p>
-                  <strong
-                    >{{ props.row.first_name }}
-                    {{ props.row.last_name }}</strong
+          <!-- wdw 没搞清这个props数据是怎么过来的 -->
+          <template #detail="props">
+            <div class="div_overflow">
+              <section>
+                <h4 class="title is-5">SenseGroup:{{ props.row.word }}</h4>
+                <b-field grouped group-multiline>
+                  <div
+                    v-for="(column, index) in columnsTemplate_SenseGroup"
+                    :key="index"
+                    class="control"
                   >
-                  <small>@{{ props.row.first_name }}</small>
-                  <small>31m</small>
-                  <br />
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin
-                  ornare magna eros, eu pellentesque tortor vestibulum ut.
-                  Maecenas non massa sem. Etiam finibus odio quis feugiat
-                  facilisis.
-                </p>
-              </div>
+                    <b-checkbox v-model="column.visible">
+                      {{ column.title }}
+                    </b-checkbox>
+                  </div>
+                </b-field>
+
+                <b-table
+                  id="table_SenseGroup_inner"
+                  :data="data_SenseGroup_inner"
+                  ref="table"
+                  paginated
+                  per-page="50"
+                  aria-next-label="Next page"
+                  aria-previous-label="Previous page"
+                  aria-page-label="Page"
+                  aria-current-label="Current page"
+                  backend-sorting
+                  :default-sort-direction="defaultSortOrder"
+                  :default-sort="[sortField, sortOrder]"
+                  @sort="onSort"
+                >
+                  <b-table-column
+                    v-for="(column, index) in columnsTemplate"
+                    :key="index"
+                    :label="column.title"
+                    :visible="column.visible"
+                    :width="column.width"
+                    sortable
+                  >
+                    <template v-slot:default="props">
+                      {{ props.row[column.field] }}
+                    </template>
+                  </b-table-column>
+                </b-table>
+              </section>
             </div>
-          </article>
-        </template>
-      </b-table>
-    </section>
-
-    <section>
-      <!-- 使用 currentSenseGroup2 计算属性 -->
-      <h4 class="title is-4">SenseGroup:{{ currentSenseGroup2 }}</h4>
-      <b-field grouped group-multiline>
-        <div
-          v-for="(column, index) in columnsTemplate_SenseGroup"
-          :key="index"
-          class="control"
-        >
-          <b-checkbox v-model="column.visible">
-            {{ column.title }}
-          </b-checkbox>
-        </div>
-      </b-field>
-
-      <b-table
-        id="table_SenseGroup"
-        :data="data_SenseGroup"
-        ref="table"
-        paginated
-        per-page="50"
-        aria-next-label="Next page"
-        aria-previous-label="Previous page"
-        aria-page-label="Page"
-        aria-current-label="Current page"
-        backend-sorting
-        :default-sort-direction="defaultSortOrder"
-        :default-sort="[sortField, sortOrder]"
-        @sort="onSort"
-      >
-        <b-table-column
-          v-for="(column, index) in columnsTemplate"
-          :key="index"
-          :label="column.title"
-          :visible="column.visible"
-          :width="column.width"
-          sortable
-        >
-          <!-- :bTooltip="column.label" -->
-          <!-- 使用v-slot:default来定义列的内容 -->
-          <template v-slot:default="props">
-            {{ props.row[column.field] }}
           </template>
-          <template v-slot:header="{ column }">
-            <b-tooltip :label="column.my_label" append-to-body dashed>
-              <!-- 在这里添加b-tooltip组件 -->
-              {{ column.label }}
-            </b-tooltip>
-          </template>
-        </b-table-column>
-      </b-table>
-    </section>
+        </b-table>
+      </section>
+    </div>
+    <br />
+    <div class="div_overflow">
+      <section>
+        <!-- 使用 currentSenseGroup2 计算属性 -->
+        <h4 class="title is-4">SenseGroup:{{ currentSenseGroup2 }}</h4>
+        <b-field grouped group-multiline>
+          <div
+            v-for="(column, index) in columnsTemplate_SenseGroup"
+            :key="index"
+            class="control"
+          >
+            <b-checkbox v-model="column.visible">
+              {{ column.title }}
+            </b-checkbox>
+          </div>
+        </b-field>
 
-    <section>
-      <h4 class="title is-4">Listen</h4>
-      <b-table
-        id="table_Query"
-        :data="data_listen"
-        ref="table"
-        paginated
-        per-page="50"
-        aria-next-label="Next page"
-        aria-previous-label="Previous page"
-        aria-page-label="Page"
-        aria-current-label="Current page"
-        backend-sorting
-        :default-sort-direction="defaultSortOrder"
-        :default-sort="[sortField, sortOrder]"
-        @sort="onSort"
-      >
-        <b-table-column
-          v-for="(column, index) in columnsTemplate"
-          :key="index"
-          :label="column.title"
-          :visible="column.visible"
-          :width="column.width"
-          sortable
+        <b-table
+          id="table_SenseGroup"
+          :data="data_SenseGroup"
+          ref="table"
+          paginated
+          per-page="50"
+          aria-next-label="Next page"
+          aria-previous-label="Previous page"
+          aria-page-label="Page"
+          aria-current-label="Current page"
+          backend-sorting
+          :default-sort-direction="defaultSortOrder"
+          :default-sort="[sortField, sortOrder]"
+          @sort="onSort"
         >
-          <template v-slot:default="props">
-            {{ props.row[column.field] }}
-          </template>
-        </b-table-column>
-      </b-table>
-    </section>
+          <b-table-column
+            v-for="(column, index) in columnsTemplate"
+            :key="index"
+            :label="column.title"
+            :visible="column.visible"
+            :width="column.width"
+            sortable
+          >
+            <!-- :bTooltip="column.label" -->
+            <!-- 使用v-slot:default来定义列的内容 -->
+            <template v-slot:default="props">
+              {{ props.row[column.field] }}
+            </template>
+            <template v-slot:header="{ column }">
+              <b-tooltip :label="column.my_label" append-to-body dashed>
+                <!-- 在这里添加b-tooltip组件 -->
+                {{ column.label }}
+              </b-tooltip>
+            </template>
+          </b-table-column>
+        </b-table>
+      </section>
+    </div>
+    <br />
 
-    <section>
-      <h4 class="title is-4">Speak</h4>
-      <b-table
-        id="table_Speak"
-        :data="data_Speak"
-        ref="table"
-        paginated
-        per-page="50"
-        aria-next-label="Next page"
-        aria-previous-label="Previous page"
-        aria-page-label="Page"
-        aria-current-label="Current page"
-        backend-sorting
-        :default-sort-direction="defaultSortOrder"
-        :default-sort="[sortField, sortOrder]"
-        @sort="onSort"
-      >
-        <b-table-column
-          v-for="(column, index) in columnsTemplate"
-          :key="index"
-          :label="column.title"
-          :visible="column.visible"
-          :width="column.width"
-          sortable
+    <div class="div_overflow">
+      <section>
+        <h4 class="title is-4">Listen</h4>
+        <b-table
+          id="table_Query"
+          :data="data_listen"
+          ref="table"
+          paginated
+          per-page="50"
+          aria-next-label="Next page"
+          aria-previous-label="Previous page"
+          aria-page-label="Page"
+          aria-current-label="Current page"
+          backend-sorting
+          :default-sort-direction="defaultSortOrder"
+          :default-sort="[sortField, sortOrder]"
+          @sort="onSort"
         >
-          <template v-slot:default="props">
-            {{ props.row[column.field] }}
-          </template>
-        </b-table-column>
-      </b-table>
-    </section>
-
-    <section>
-      <h4 class="title is-4">Write</h4>
-      <b-table
-        id="table_Write"
-        :data="data_Write"
-        ref="table"
-        paginated
-        per-page="50"
-        aria-next-label="Next page"
-        aria-previous-label="Previous page"
-        aria-page-label="Page"
-        aria-current-label="Current page"
-        backend-sorting
-        :default-sort-direction="defaultSortOrder"
-        :default-sort="[sortField, sortOrder]"
-        @sort="onSort"
-      >
-        <b-table-column
-          v-for="(column, index) in columnsTemplate"
-          :key="index"
-          :label="column.title"
-          :visible="column.visible"
-          :width="column.width"
-          sortable
+          <b-table-column
+            v-for="(column, index) in columnsTemplate"
+            :key="index"
+            :label="column.title"
+            :visible="column.visible"
+            :width="column.width"
+            sortable
+          >
+            <template v-slot:default="props">
+              {{ props.row[column.field] }}
+            </template>
+          </b-table-column>
+        </b-table>
+      </section>
+    </div>
+    <br />
+    <div class="div_overflow">
+      <section>
+        <h4 class="title is-4">Speak</h4>
+        <b-table
+          id="table_Speak"
+          :data="data_Speak"
+          ref="table"
+          paginated
+          per-page="50"
+          aria-next-label="Next page"
+          aria-previous-label="Previous page"
+          aria-page-label="Page"
+          aria-current-label="Current page"
+          backend-sorting
+          :default-sort-direction="defaultSortOrder"
+          :default-sort="[sortField, sortOrder]"
+          @sort="onSort"
         >
-          <template v-slot:default="props">
-            {{ props.row[column.field] }}
-          </template>
-        </b-table-column>
-      </b-table>
-    </section>
+          <b-table-column
+            v-for="(column, index) in columnsTemplate"
+            :key="index"
+            :label="column.title"
+            :visible="column.visible"
+            :width="column.width"
+            sortable
+          >
+            <template v-slot:default="props">
+              {{ props.row[column.field] }}
+            </template>
+          </b-table-column>
+        </b-table>
+      </section>
+    </div>
+    <br />
+    <div class="div_overflow">
+      <section>
+        <h4 class="title is-4">Write</h4>
+        <b-table
+          id="table_Write"
+          :data="data_Write"
+          ref="table"
+          paginated
+          per-page="50"
+          aria-next-label="Next page"
+          aria-previous-label="Previous page"
+          aria-page-label="Page"
+          aria-current-label="Current page"
+          backend-sorting
+          :default-sort-direction="defaultSortOrder"
+          :default-sort="[sortField, sortOrder]"
+          @sort="onSort"
+        >
+          <b-table-column
+            v-for="(column, index) in columnsTemplate"
+            :key="index"
+            :label="column.title"
+            :visible="column.visible"
+            :width="column.width"
+            sortable
+          >
+            <template v-slot:default="props">
+              {{ props.row[column.field] }}
+            </template>
+          </b-table-column>
+        </b-table>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -280,6 +311,7 @@ export default {
     return {
       data_Vocabularies: [], //必须初始化，: [],不然会报错data_Vocabularies is not defined。但是如果重命名为data就不用·
       data_SenseGroup: [],
+      data_SenseGroup_inner: [],
       data_listen: [],
       data_Speak: [],
       data_Write: [],
@@ -369,33 +401,33 @@ export default {
         },
         // 音频
         {
-          title: "sense-group_eudic",
+          title: "sense_group_eudic",
           label: "所属意群(欧路词典)",
-          field: "sense-group_eudic",
+          field: "sense_group_eudic",
           visible: true,
         },
         {
-          title: "sense-group_desc_eudic",
+          title: "sense_group_desc_eudic",
           label: "所属意群(欧路词典)描述",
-          field: "sense-group_desc_eudic",
+          field: "sense_group_desc_eudic",
           visible: false,
         },
         {
-          title: "sense-group",
+          title: "sense_group",
           label: "所属意群,顶级目录",
-          field: "sense-group",
+          field: "sense_group",
           visible: true,
         },
         {
-          title: "sense-group_1",
+          title: "sense_group_1",
           label: "所属意群,次级目录",
-          field: "sense-group_1",
+          field: "sense_group_1",
           visible: true,
         },
         {
-          title: "sense-group_2",
+          title: "sense_group_2",
           label: "所属意群,次次",
-          field: "sense-group_2",
+          field: "sense_group_2",
           visible: true,
         },
         {
@@ -542,33 +574,33 @@ export default {
         },
         // 音频
         {
-          title: "sense-group_eudic",
+          title: "sense_group_eudic",
           label: "所属意群(欧路词典)",
-          field: "sense-group_eudic",
+          field: "sense_group_eudic",
           visible: true,
         },
         {
-          title: "sense-group_desc_eudic",
+          title: "sense_group_desc_eudic",
           label: "所属意群(欧路词典)描述",
-          field: "sense-group_desc_eudic",
+          field: "sense_group_desc_eudic",
           visible: false,
         },
         {
-          title: "sense-group",
+          title: "sense_group",
           label: "所属意群,顶级目录",
-          field: "sense-group",
+          field: "sense_group",
           visible: true,
         },
         {
-          title: "sense-group_1",
+          title: "sense_group_1",
           label: "所属意群,次级目录",
-          field: "sense-group_1",
+          field: "sense_group_1",
           visible: true,
         },
         {
-          title: "sense-group_2",
+          title: "sense_group_2",
           label: "所属意群,次次",
-          field: "sense-group_2",
+          field: "sense_group_2",
           visible: true,
         },
         {
@@ -767,6 +799,19 @@ export default {
     gen_days_to_schedule() {
       this.$http.get(`http://localhost:8081/insert/gen_days_to_schedule`);
     },
+    details_open(label) {
+      this.$http
+        .post(`http://localhost:8081/query/sense_group_2`, { label: label })
+        .then(({ data }) => {
+          this.data_SenseGroup_inner = [];
+          data.forEach((item) => {
+            this.data_SenseGroup_inner.push(item);
+          });
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+    },
   },
   mounted() {
     this.loadAsyncData();
@@ -775,7 +820,7 @@ export default {
     // 监听 sharedData 计算属性的变化
     currentSenseGroup2(newValue, oldValue) {
       this.$http
-        .post(`http://localhost:8081/query/sense-group_2`, { label: newValue })
+        .post(`http://localhost:8081/query/sense_group_2`, { label: newValue })
         .then(({ data }) => {
           this.data_SenseGroup = [];
           data.forEach((item) => {

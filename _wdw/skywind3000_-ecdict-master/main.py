@@ -49,14 +49,14 @@ def GetTreeData(results:list, key:str,value:str="") -> list:
     sense_group_map = {}
     # 遍历结果列表
     for item in results:
-        # 获取 "sense-group" 字段的值作为键
+        # 获取 "sense_group" 字段的值作为键
         sense_group_key = item[key]
 
         if value!="":
-            # 获取 "sense-group_1" 字段的值，这里我们假设它是一个字符串
+            # 获取 "sense_group_1" 字段的值，这里我们假设它是一个字符串
             sense_group_value = item[value]
 
-            # 如果 "sense-group_1" 字段已经是字符串数组，直接使用
+            # 如果 "sense_group_1" 字段已经是字符串数组，直接使用
             # 如果不是，将其转换为一个字符串数组
             if isinstance(sense_group_value, list):
                 sense_group_value = sense_group_value
@@ -129,9 +129,9 @@ def query(queryStr, args=()) -> list: #*args会导致 cursor.execute(queryStr,ar
 # 获取意群中的所有一级二级目录,通过树形图tree_1to2显示
 @app.route('/query/tree_1to2', methods=['GET'])
 def tree_1to2():
-    # results=query('SELECT * FROM stardict WHERE "sense-group" IS not NULL',None) #会报错TypeError: object of type 'NoneType' has no len()
-    results=query('SELECT * FROM stardict WHERE "sense-group" IS not NULL')
-    data_structure=GetTreeData(results,('sense-group','sense-group_1'))
+    # results=query('SELECT * FROM stardict WHERE "sense_group" IS not NULL',None) #会报错TypeError: object of type 'NoneType' has no len()
+    results=query('SELECT * FROM stardict WHERE "sense_group" IS not NULL')
+    data_structure=GetTreeData(results,('sense_group','sense_group_1'))
     return jsonify(data_structure)
 
 # 获取意群中的所有三级及其以上目录,通过树形图tree_3toN显示
@@ -141,16 +141,16 @@ def tree_3toN():
     data = request.get_json()
     # 从 JSON 数据中获取 'label' 字段的值
     label = data.get('label')
-    results=query('SELECT * FROM stardict WHERE "sense-group_1" = ?', (label,))
-    data_structure=GetTreeData(results,('sense-group_2',))
+    results=query('SELECT * FROM stardict WHERE "sense_group_1" = ?', (label,))
+    data_structure=GetTreeData(results,('sense_group_2',))
     return jsonify(data_structure)
 
 # 获取3级意群的信息
-@app.route('/query/sense-group_2', methods=['POST'])
+@app.route('/query/sense_group_2', methods=['POST'])
 def senseGroup_2():
     data = request.get_json()
     label = data.get('label')
-    results=query('SELECT * FROM stardict WHERE "sense-group_2" = ?', (label,))
+    results=query('SELECT * FROM stardict WHERE "sense_group_2" = ?', (label,))
     return jsonify(results)
 
 #插入从今天起的记忆曲线日历
