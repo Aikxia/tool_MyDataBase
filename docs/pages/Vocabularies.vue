@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div style="overflow-x: scroll; margin-right: 15%">
     <div class="div_overflow">
       <section>
         <h4 class="title is-4">todaysVocabularies</h4>
@@ -19,18 +19,20 @@
           </div>
         </b-field>
 
+        <!-- 分页的按钮会因为设置了固定表头而消失 -->
+
         <b-table
           id="table_todaysWords"
           :data="data_Vocabularies"
           ref="table"
-          paginated
-          per-page="50"
           :opened-detailed="defaultOpenedDetails"
           detailed
           detail-key="id"
           :detail-transition="transitionName"
           @details-open="(row) => details_open(row.sense_group_2)"
           :show-detail-icon="showDetailIcon"
+          paginated
+          per-page="50"
           aria-next-label="Next page"
           aria-previous-label="Previous page"
           aria-page-label="Page"
@@ -39,6 +41,8 @@
           :default-sort-direction="defaultSortOrder"
           :default-sort="[sortField, sortOrder]"
           @sort="onSort"
+          :sticky-header="true"
+          striped
         >
           <!-- 这里的for循环如何实现循环内部判断字段为user.first_name时，然后根据showDetailIcon决定显示和隐藏
     <template v-if="showDetailIcon">
@@ -166,6 +170,7 @@
           :default-sort-direction="defaultSortOrder"
           :default-sort="[sortField, sortOrder]"
           @sort="onSort"
+          :sticky-header="columnsTemplate"
         >
           <b-table-column
             v-for="(column, index) in columnsTemplate"

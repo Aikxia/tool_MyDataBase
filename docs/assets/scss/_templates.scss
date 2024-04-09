@@ -45,8 +45,9 @@
 目前重写不起作用，只能用自己写的容器container_wdw可以
 */
 .container_wdw {
-    width: 90%; /* 或者其他你想要的百分比，例如 95%, 80% 等 */
-    margin: 0 auto; /* 这将使容器在水平方向上居中 */
+    width: 98%; /* 或者其他你想要的百分比，例如 95%, 80% 等 */
+    // margin: 0 auto; /* 这将使容器在水平方向上居中 */
+    // padding-right: 2%
 }
 //   /* 对于is-fullhd类，如果你想要覆盖Bulma的默认行为，可以添加 */
 //   .is-fullhd {
@@ -85,7 +86,8 @@
 为了显示出滚动条
 */
 .div_overflow{
-    overflow: auto;
+    // overflow-x: scroll;
+    // overflow-y: scroll;
     border: 1px solid $warning;
     border-top-right-radius: $radius;
     border-bottom-right-radius: $radius;

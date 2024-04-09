@@ -131,7 +131,7 @@ def query(queryStr, args=()) -> list: #*args会导致 cursor.execute(queryStr,ar
 def tree_1to2():
     # results=query('SELECT * FROM stardict WHERE "sense_group" IS not NULL',None) #会报错TypeError: object of type 'NoneType' has no len()
     results=query('SELECT * FROM stardict WHERE "sense_group" IS not NULL')
-    data_structure=GetTreeData(results,('sense_group','sense_group_1'))
+    data_structure=GetTreeData(results,'sense_group','sense_group_1')
     return jsonify(data_structure)
 
 # 获取意群中的所有三级及其以上目录,通过树形图tree_3toN显示
@@ -142,7 +142,7 @@ def tree_3toN():
     # 从 JSON 数据中获取 'label' 字段的值
     label = data.get('label')
     results=query('SELECT * FROM stardict WHERE "sense_group_1" = ?', (label,))
-    data_structure=GetTreeData(results,('sense_group_2',))
+    data_structure=GetTreeData(results,'sense_group_2')
     return jsonify(data_structure)
 
 # 获取3级意群的信息
