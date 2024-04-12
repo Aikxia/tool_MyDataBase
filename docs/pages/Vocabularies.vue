@@ -24,27 +24,10 @@
         <b-table
           id="table_todaysWords"
           :data="data_Vocabularies"
-          ref="table"
-          :opened-detailed="defaultOpenedDetails"
           detailed
-          detail-key="id"
           :detail-transition="transitionName"
           hoverable
-          custom-detail-row
-          @details-open="(row) => details_open(row.sense_group_2)"
-          :show-detail-icon="showDetailIcon"
-          paginated
-          per-page="50"
-          aria-next-label="Next page"
-          aria-previous-label="Previous page"
-          aria-page-label="Page"
-          aria-current-label="Current page"
-          backend-sorting
-          :default-sort-direction="defaultSortOrder"
-          :default-sort="[sortField, sortOrder]"
           @sort="onSort"
-          :sticky-header="true"
-          striped
         >
           <!-- 这里的for循环如何实现循环内部判断字段为user.first_name时，然后根据showDetailIcon决定显示和隐藏
     <template v-if="showDetailIcon">
@@ -74,10 +57,12 @@
           >
             <!-- :bTooltip="column.label" -->
             <!-- 使用v-slot:default来定义列的内容 -->
-            <template v-slot:default="props">
-              {{ props.row[column.field] }}
+            <template v-if="index == 1" v-slot:default="props">
+              {{ props.row.dateStr }}
             </template>
-
+            <template v-else v-slot:default="">
+              {{ "" }}
+            </template>
             <!--
                     使用v-slot:header来定义列标题的自定义内容
                     v-for后面的column和v-slot:header="{ column }"的column好像不是同一个变量，导致tooltip显示不出来？
@@ -91,33 +76,26 @@
           </b-table-column>
 
           <!-- wdw 没搞清这个props数据是怎么过来的 -->
-          <template slot="detail" slot-scope="props">
-            <h4 class="title is-5">SenseGroup:{{ props.row.dateStr }}</h4>
-
+          <template #detail="props">
             <b-table
               id="table_todaysWords1"
               :data="props"
-              ref="table"
               detailed
-              detail-key="id"
               :detail-transition="transitionName"
-              @details-open="(row) => details_open(row.sense_group_2)"
-              :show-detail-icon="showDetailIcon"
               @sort="onSort"
-              :sticky-header="true"
-              striped
-              class="div_overflow2"
+              :sticky-header="false"
             >
               <b-table-column
-                v-for="(column, index) in props.row.Arr"
+                v-for="(column, index) in columnsTemplate"
                 :key="index"
                 :label="column.title"
                 :visible="column.visible"
                 :width="column.width"
+                :slot-scope="item"
                 sortable
               >
                 <template>
-                  {{ props.row.Arr[0] }}
+                  {{ props.row.Arr[0][column.field] }}
                 </template>
               </b-table-column>
             </b-table>
@@ -346,7 +324,7 @@ export default {
   },
   data() {
     return {
-      data_Vocabularies: [], //必须初始化，: [],不然会报错data_Vocabularies is not defined。但是如果重命名为data就不用·
+      data_Vocabularies: [], //必须初始化，: [],不然会报错data_Vocabularies is not defined。但是如果重命名为data就不用
       data_SenseGroup: [],
       data_SenseGroup_inner: [],
       data_listen: [],
@@ -708,63 +686,6 @@ export default {
       defaultSortOrder: "desc",
       // page: 1,
       // perPage: 20
-      localData: [
-        {
-          label: "一级 1",
-          children: [
-            {
-              label: "二级 1-1",
-              children: [
-                {
-                  label: "三级 1-1-1",
-                },
-              ],
-            },
-          ],
-        },
-        {
-          label: "一级 2",
-          children: [
-            {
-              label: "二级 2-1",
-              children: [
-                {
-                  label: "三级 2-1-1",
-                },
-              ],
-            },
-            {
-              label: "二级 2-2",
-              children: [
-                {
-                  label: "三级 2-2-1",
-                },
-              ],
-            },
-          ],
-        },
-        {
-          label: "一级 3",
-          children: [
-            {
-              label: "二级 3-1",
-              children: [
-                {
-                  label: "三级 3-1-1",
-                },
-              ],
-            },
-            {
-              label: "二级 3-2",
-              children: [
-                {
-                  label: "三级 3-2-1",
-                },
-              ],
-            },
-          ],
-        },
-      ],
       defaultProps: {
         children: "children",
         label: "label",
@@ -792,10 +713,13 @@ export default {
           // api.themoviedb.org manage max 1000 pages
           this.data_Vocabularies = [];
           this.total = 0;
+          // dates = [];
           // 遍历数组并按照字段赋值
           data.forEach((item) => {
+            // dates.push(item.dateStr);
             this.data_Vocabularies.push(item);
           });
+          // this.data_Vocabularies["dates"] = dates;
           this.loading = false;
         })
         .catch((error) => {
@@ -849,6 +773,9 @@ export default {
           console.error(error);
         });
     },
+    // toggle(row) {
+    //   this.$refs.table.toggleDetails(row);
+    // },
   },
   mounted() {
     this.loadAsyncData();
