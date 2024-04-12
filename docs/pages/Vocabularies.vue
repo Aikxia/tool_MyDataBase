@@ -29,6 +29,8 @@
           detailed
           detail-key="id"
           :detail-transition="transitionName"
+          hoverable
+          custom-detail-row
           @details-open="(row) => details_open(row.sense_group_2)"
           :show-detail-icon="showDetailIcon"
           paginated
@@ -89,8 +91,38 @@
           </b-table-column>
 
           <!-- wdw 没搞清这个props数据是怎么过来的 -->
-          <template #detail="props">
-            <div class="div_overflow">
+          <template slot="detail" slot-scope="props">
+            <h4 class="title is-5">SenseGroup:{{ props.row.dateStr }}</h4>
+
+            <b-table
+              id="table_todaysWords1"
+              :data="props"
+              ref="table"
+              detailed
+              detail-key="id"
+              :detail-transition="transitionName"
+              @details-open="(row) => details_open(row.sense_group_2)"
+              :show-detail-icon="showDetailIcon"
+              @sort="onSort"
+              :sticky-header="true"
+              striped
+              class="div_overflow2"
+            >
+              <b-table-column
+                v-for="(column, index) in props.row.Arr"
+                :key="index"
+                :label="column.title"
+                :visible="column.visible"
+                :width="column.width"
+                sortable
+              >
+                <template>
+                  {{ props.row.Arr[0] }}
+                </template>
+              </b-table-column>
+            </b-table>
+
+            <!-- <div class="div_overflow">
               <section>
                 <h4 class="title is-5">SenseGroup:{{ props.row.word }}</h4>
                 <b-field grouped group-multiline>
@@ -134,7 +166,7 @@
                   </b-table-column>
                 </b-table>
               </section>
-            </div>
+            </div> -->
           </template>
         </b-table>
       </section>

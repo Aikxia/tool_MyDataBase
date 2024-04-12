@@ -94,3 +94,14 @@
     border-bottom-left-radius: $radius;
     padding: 16px 16px 16px 16px; //上右下左
 }
+
+.div_overflow2{
+    // overflow-x: scroll;
+    // overflow-y: scroll;
+    min-width: 1500px;
+    border: 1px solid $warning;
+    border-top-right-radius: $radius;
+    border-bottom-right-radius: $radius;
+    border-bottom-left-radius: $radius;
+    padding: 16px 16px 16px 16px; //上右下左
+}

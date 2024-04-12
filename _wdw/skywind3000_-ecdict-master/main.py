@@ -17,7 +17,7 @@ days_to_add = [1, 2, 3, 5, 8, 13, 21]
 
 # 获取今日要记忆的单词数据,通过表格table_todaysWords显示
 @app.route('/query/todayswords', methods=['GET'])
-def get_data():
+def todayswords():
     today = datetime.today()
     year = today.year
     month = today.month
@@ -27,13 +27,24 @@ def get_data():
     results=query('SELECT * FROM review_schedule WHERE "day21" >= ?',(date_str,))
 
     linkDaysArr=[]
+      # 定义结构体
+
+    allDays=[]
     for r in results:
         if r.get("day1")==date_str or r.get("day2")==date_str or r.get("day3")==date_str\
         or r.get("day5")==date_str or r.get("day8")==date_str or r.get("day13")==date_str\
         or r.get("day21")==date_str:
-            linkDaysArr.append(r.get("link_date"))
+            dateStr=r.get("link_date")
+            linkDaysArr.append(dateStr)
+            results=query('SELECT * FROM stardict WHERE "first_meeting_date" = ?',(dateStr,))
+            oneDay = {
+                "dateStr": dateStr,
+                "count": len(results),
+                "Arr": results
+            }
+            allDays.append(oneDay)
     
-    results=query('SELECT * FROM stardict WHERE "first_meeting_date" IN ({})'.format(','.join('?' for _ in range(len((linkDaysArr))))),linkDaysArr)
+    # results=query('SELECT * FROM stardict WHERE "first_meeting_date" IN ({})'.format(','.join('?' for _ in range(len((linkDaysArr))))),linkDaysArr)
 
 
 
@@ -41,7 +52,7 @@ def get_data():
 
     # 将字典列表转换成JSON格式并返回ensure_ascii=False参数确保非ASCII字符（如中文或其他Unicode字符）不会被转义，而是直接以UTF-8编码输出
     # return_data = json.dumps(results, ensure_ascii=False)
-    return jsonify(results)
+    return jsonify(allDays)
 
 #返回树形图数据结构
 def GetTreeData(results:list, key:str,value:str="") -> list:
