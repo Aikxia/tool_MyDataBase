@@ -83,7 +83,7 @@
               detailed
               :detail-transition="transitionName"
               @sort="onSort"
-              :sticky-header="false"
+              :sticky-header="true"
             >
               <b-table-column
                 v-for="(column, index) in columnsTemplate"
@@ -95,6 +95,7 @@
                 sortable
               >
                 <template>
+                  {{ index }}
                   {{ props.row.Arr[0][column.field] }}
                 </template>
               </b-table-column>
