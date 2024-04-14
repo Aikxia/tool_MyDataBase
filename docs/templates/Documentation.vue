@@ -35,8 +35,6 @@ import ImproveThis from "@/components/ImproveThis";
 import menuData from "@/data/menu";
 import TheSidebarTree from "@/components/TheSidebarTree";
 
-
-
 export default {
   components: {
     TheHeader,
