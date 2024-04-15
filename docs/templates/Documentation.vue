@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <main style="font-family: 'Times New Roman'">
     <TheNavbar />
 
     <section class="documentation">
