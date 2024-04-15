@@ -3,23 +3,25 @@
     <h1 v-if="isMobile">Mobile Screen</h1>
     <h1 v-else-if="isTablet">Tablet Screen</h1>
     <h1 v-else-if="isDesktop">Desktop Screen</h1>
-    <h1>Screen Size: <b>{{sizeType}}</b></h1>
+    <h1>
+      Screen Size: <b>{{ sizeType }}</b>
+    </h1>
     <p>Adjust screen to see different messages</p>
   </div>
 </template>
 
 <script>
-import VueBreakpointMixin from 'vue-breakpoint-mixin';
+import VueBreakpointMixin from "vue-breakpoint-mixin";
 
 export default {
-  name: 'ExVueBreakpointMixin',
+  name: "ExVueBreakpointMixin",
   mixins: [VueBreakpointMixin],
-}
+};
 </script>
 
 <style>
 #main {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  font-family: Helvetica, Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-align: center;

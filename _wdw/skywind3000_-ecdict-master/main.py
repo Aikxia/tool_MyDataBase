@@ -7,10 +7,20 @@ from collections import defaultdict
 from typing import List, Any
 from datetime import datetime, timedelta
 
+import sqlite3
+import mysql.connector
+
 
 app = Flask(__name__)
 dbDir = os.path.join(os.path.dirname(__file__), 'english.db')
 CORS(app)
+# 连接到 SQLite 数据库
+conn = mysql.connector.connect(
+    host='localhost',
+    user='root',
+    password='123456',
+    database='sqlite3')
+cursor = conn.cursor()
 
  # 创建数组
 days_to_add = [1, 2, 3, 5, 8, 13, 21]
@@ -119,9 +129,9 @@ def GetTreeData(results:list, key:str,value:str="") -> list:
     return data_structure
 
 def query(queryStr, args=()) -> list: #*args会导致 cursor.execute(queryStr,args)出错，一直认为只传了一个参数
-     # 连接到SQLite数据库
-    conn = sqlite3.connect(dbDir)#连不上是因为用了相对路径
-    cursor = conn.cursor()
+    #  # 连接到SQLite数据库
+    # conn = mysql.connector.connect(dbDir)#连不上是因为用了相对路径
+    # cursor = conn.cursor()
     # 执行数据库查询操作
     if len(args) == 0:
         cursor.execute(queryStr)
@@ -172,9 +182,7 @@ def gen_days_to_schedule():
     month = today.month
     day = today.day
     date_str = f"{year}-{month:02d}-{day:02d}"
-    # 连接到 SQLite 数据库
-    conn = sqlite3.connect(dbDir)
-    c = conn.cursor()
+
     # 计算新日期并存入数据库
     allDays=[8]
     allDays[0]=date_str
@@ -183,7 +191,7 @@ def gen_days_to_schedule():
         new_date = today + timedelta(days=days)
         new_date_str = f"{new_date.year}-{new_date.month:02d}-{new_date.day:02d}"
         allDays.append(new_date_str)
-    c.execute("INSERT INTO review_schedule (link_date, day1,day2,day3,day5,day8,day13,day21) VALUES (?,?, ?, ?, ?, ?, ?, ?)", allDays)
+    cursor.execute("INSERT INTO review_schedule (link_date, day1,day2,day3,day5,day8,day13,day21) VALUES (?,?, ?, ?, ?, ?, ?, ?)", allDays)
     # 提交更改并关闭连接
     conn.commit()
     # return 直接这样返回在falsk中会报错
