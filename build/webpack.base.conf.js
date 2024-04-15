@@ -5,10 +5,10 @@ const utils = require('./utils')
 const config = require('../config')
 const vueLoaderConfig = require('./vue-loader.conf')
 const { VueLoaderPlugin } = require('vue-loader')
-function resolve_remote (dir) {
+function resolve_remote(dir) {
   return path.join(__dirname, 'node_modules', 'buefy', dir);
 }
-function resolve (dir) {
+function resolve(dir) {
   return path.join(__dirname, '..', dir)
 }
 module.exports = {
@@ -28,7 +28,8 @@ module.exports = {
       'vue$': 'vue/dist/vue.esm.js',
       '@': resolve('docs'),
       '@components': resolve_remote('src/components'),
-      '@utils': resolve('src/utils')   //改为远程会报错：You may need an appropriate loader to handle this file type.
+      '@utils': resolve_remote('src/utils'),   //改为远程会报错：You may need an appropriate loader to handle this file type.
+      '@src': resolve_remote('src'),
     }
   },
   module: {
@@ -37,7 +38,7 @@ module.exports = {
         test: /\.(js|vue)$/,
         loader: 'eslint-loader',
         enforce: 'pre',
-        include: [resolve('src'), resolve('docs')], //src改为远程会报错：You may need an appropriate loader to handle this file type.
+        include: [resolve('docs'), resolve_remote('src')], //src改为远程会报错：You may need an appropriate loader to handle this file type.
         options: {
           formatter: require('eslint-friendly-formatter')
         }
@@ -50,7 +51,7 @@ module.exports = {
       {
         test: /\.js$/,
         loader: 'babel-loader',
-        include: [resolve('src'), resolve('docs')] //src改为远程会报错：You may need an appropriate loader to handle this file type.
+        include: [resolve('docs'), resolve_remote('src')] //src改为远程会报错：You may need an appropriate loader to handle this file type.
       },
       {
         test: /\.(png|jpe?g|gif|svg)(\?.*)?$/,
@@ -67,7 +68,17 @@ module.exports = {
           limit: 10000,
           name: utils.assetsPath('fonts/[name].[hash:7].[ext]')
         }
-      }
+      },
+      // {
+      //   test: /\.scss$/,
+      //   use: [
+      //     'style-loader',
+      //     'css-loader',
+      //     'resolve-url-loader', // Add this line
+      //     'sass-loader'
+      //   ]
+      // }
+
     ]
   },
   plugins: [

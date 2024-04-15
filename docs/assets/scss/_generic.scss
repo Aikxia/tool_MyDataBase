@@ -1,3 +1,5 @@
+@import "~bulma/sass/utilities/_all";
+
 ::selection {
     background: lighten($primary, 5%);
     color: $primary-invert;

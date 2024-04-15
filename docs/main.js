@@ -2,7 +2,7 @@ import Vue from 'vue'
 import App from './App'
 import router from './router'
 
-import Buefy from '../src'
+import Buefy from 'buefy'
 import Axios from 'axios'
 import VueProgressBar from 'vue-progressbar'
 import VueAnalytics from 'vue-analytics'
@@ -11,13 +11,13 @@ import hljs from 'highlight.js'
 
 // import 'buefy/src/utils/helpers.spec'
 // import { Buefy, createNewEvent } from 'buefy'
-import { createNewEvent } from '../src/utils/helpers'
+// import { createNewEvent } from 'buefy/src/utils/helpers'
 
 import ApiView from './components/ApiView'
 import CodeView from './components/CodeView'
 import VariablesView from './components/VariablesView'
 import Example from './components/Example'
-import Vuex from 'vuex'; 
+import Vuex from 'vuex';
 
 Vue.use(Vuex)
 const store = new Vuex.Store({
@@ -25,14 +25,14 @@ const store = new Vuex.Store({
         currentSenseGroup2: 'SenseGroup_2'
     },
     mutations: {
-      // 定义一个名为 'updatecurrentSenseGroup2' 的 mutation
-      updatecurrentSenseGroup2(state, newData) {
-        // 更新 state 中的 currentSenseGroup2 字段
+        // 定义一个名为 'updatecurrentSenseGroup2' 的 mutation
+        updatecurrentSenseGroup2(state, newData) {
+            // 更新 state 中的 currentSenseGroup2 字段
             state.currentSenseGroup2 = newData;
-            console.log("触发updatecurrentSenseGroup2()",newData)
-      }
+            console.log("触发updatecurrentSenseGroup2()", newData)
+        }
     }
-  });
+});
 
 Vue.config.productionTip = false
 
@@ -115,7 +115,7 @@ const root = new Vue({
     router,
     components: { App },
     mounted() {
-        document.dispatchEvent(createNewEvent('render-event'))
+        //document.dispatchEvent(createNewEvent('render-event'))
     },
     template: '<App/>',
     store

@@ -1,5 +1,7 @@
 // Colors
 
+@import "~bulma/sass/utilities/_all";
+
 $primary: #7957d5;
 $primary-dark: findLightColor(#7957d5);
 $primary-light: findDarkColor(#7957d5);

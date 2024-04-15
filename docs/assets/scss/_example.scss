@@ -1,3 +1,6 @@
+// @import "~bulma/sass/utilities/derived-variables";
+@import "~bulma/sass/utilities/_all";
+
 .example {
     position: relative;
     display: flex;
@@ -7,6 +10,7 @@
     border-bottom-right-radius: $radius;
     border-bottom-left-radius: $radius;
     color: rgba(0, 0, 0, 0.7);
+
     .button-container {
         position: absolute;
         display: inline-flex;
@@ -16,18 +20,22 @@
         right: -1px;
         padding: 0 0 0 8px;
         vertical-align: top;
+
         .button {
             display: flex;
             align-items: flex-end;
             font-size: 11px;
             padding: 0;
             text-decoration: none;
+
             &:not(:last-child) {
                 margin-right: 0.5rem;
             }
+
             .icon {
                 margin-left: 0 !important;
             }
+
             &:hover,
             &:focus {
                 color: $link;
@@ -35,12 +43,15 @@
             }
         }
     }
+
     &:not(:first-child) {
         margin-top: 2rem;
     }
+
     &:not(:last-child) {
         margin-bottom: 1.5rem
     }
+
     &:before {
         background: $warning;
         border-radius: $radius $radius 0 0;
@@ -55,25 +66,31 @@
         text-transform: uppercase;
         vertical-align: top;
     }
+
     .example-component {
         padding: 1.5rem;
     }
+
     .codeview {
         border-top: 1px solid $warning;
     }
+
     &.is-vertical {
         @include desktop {
             flex-direction: row;
+
             .example-component,
             .codeview {
                 width: 50%;
             }
+
             .codeview {
                 display: flex;
                 flex-direction: column;
                 border-top: 0;
                 border-left: 1px solid $warning;
             }
+
             .codeview,
             .highlight,
             pre,

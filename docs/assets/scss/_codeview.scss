@@ -1,3 +1,5 @@
+@import "~bulma/sass/utilities/_all";
+
 .codeview {
     .codeview-title {
         // background: lighten($primary, 10%);
@@ -11,6 +13,7 @@
         border-top-left-radius: $radius;
         border-top-right-radius: $radius;
     }
+
     .highlight {
         position: relative;
         text-align: left !important;
@@ -26,17 +29,21 @@
             right: 1.35rem;
             padding: 0 0 0 8px;
             vertical-align: top;
+
             .button {
                 display: flex;
                 align-items: flex-end;
                 padding: 0;
                 text-decoration: underline;
+
                 &:not(:last-child) {
                     margin-right: 0.5rem;
                 }
+
                 .icon {
                     margin-left: -2px;
                 }
+
                 &:hover,
                 &:focus {
                     color: $link;
@@ -44,11 +51,14 @@
                 }
             }
         }
+
         pre {
             padding: 0;
+
             code {
                 overflow: hidden;
                 max-height: 600px;
+
                 &.hljs {
                     background: inherit;
                     color: inherit;
@@ -56,6 +66,7 @@
                 }
             }
         }
+
         .codeview-showcode,
         .codeview-hidecode {
             display: flex;
@@ -73,28 +84,35 @@
             justify-content: center;
             width: 100%;
             font-weight: $weight-semibold;
+
             &:hover {
                 background-color: rgba($warning, 0.8);
             }
+
             .icon {
                 margin-right: 0.5rem;
             }
         }
+
         .codeview-hidecode {
             position: static;
             height: 2rem;
         }
+
         &.is-expanded {
             height: auto;
             overflow: auto;
+
             pre code {
                 overflow: inherit;
             }
         }
+
         &.is-collapsed {
             border: 1px solid $warning;
         }
     }
+
     &:not(:last-child) {
         margin-bottom: 1.5rem
     }
