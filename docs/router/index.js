@@ -11,20 +11,20 @@ function route(path, component) {
         path,
         name: path,
         meta: routes[path],
-        component: () => import(`@/${component}`)
+        component: () => import(`@/pages/${component}`)
     }
 }
 
 // Templates
 const Documentation = () => import('@/templates/Documentation')
-const NotFound = () => import('@/404')
+const NotFound = () => import('@/pages/404')
 
 const router = new Router({
     mode: 'history',
     linkActiveClass: 'is-active',
     base: __dirname,
     routes: [
-        route('/', 'Vocabularies'),
+        route('/', 'Home'),
         {
             path: '/',
             component: Documentation,
