@@ -172,11 +172,7 @@
               class="column has-text-centered is-one-quarter"
             >
               <a :href="item.url" target="_blank" rel="noopener noreferrer">
-                <img
-                  class="image-has-shadow"
-                  :src="getExpoImg(item.img)"
-                  :alt="item.title"
-                />
+                <img class="image-has-shadow" :alt="item.title" />
               </a>
 
               <p>
@@ -236,9 +232,9 @@ export default {
 
       window.open(url, "", opts);
     },
-    getExpoImg(img) {
-      return require(`@/assets/expo/${img}`);
-    },
+    // getExpoImg(img) {
+    //   return require(`@/assets/expo/${img}`);
+    // },
     getSponsorImg(img) {
       return require(`@/assets/sponsors/${img}`);
     },

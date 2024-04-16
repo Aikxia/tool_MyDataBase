@@ -28,34 +28,35 @@ module.exports = {
       'vue$': 'vue/dist/vue.esm.js',
       '@': resolve('docs'),
       '@components': resolve_remote('src/components'),
-      '@utils': resolve_remote('src/utils'),   //改为远程会报错：You may need an appropriate loader to handle this file type.
+      '@utils': resolve_remote('src/utils'),
       '@src': resolve_remote('src'),
     }
   },
   module: {
     rules: [
       {
-        test: /\.(js|vue)$/,
-        loader: 'eslint-loader',
-        enforce: 'pre',
-        include: [resolve('docs'), resolve_remote('src')], //src改为远程会报错：You may need an appropriate loader to handle this file type.
-        options: {
-          formatter: require('eslint-friendly-formatter')
-        }
-      },
-      {
         test: /\.vue$/,
         loader: 'vue-loader',
+        // enforce: 'pre',
+        include: [resolve('docs'), resolve_remote('src')],
+        // options: {
+        //   formatter: require('eslint-friendly-formatter')
+        // }
         options: vueLoaderConfig
       },
+      // {
+      //   test: /\.vue$/,
+      //   loader: 'vue-loader',
+      //   options: vueLoaderConfig
+      // },
       {
         test: /\.js$/,
         loader: 'babel-loader',
-        include: [resolve('docs'), resolve_remote('src')] //src改为远程会报错：You may need an appropriate loader to handle this file type.
-      /* 
-        presets: ['@babel/preset-env'],  //加了报错：odule build failed: Error: Requires Babel "^7.0.0-0", but was loaded with "6.26.3". If you are sure you have a compatible version of @babel/core, it is likely that something in your build process is loading the wrong version. Inspect the stack trace of this error to look for the first entry that doesn't mention "@babel/core" 
-      or "babel-core" to see what is calling Babel. (While processing preset: "E:\\Project\\VSCode\\MyDataBase\\node_modules\\@babel\\preset-env\\lib\\index.js")
-      */ 
+        include: [resolve('docs'), resolve_remote('src')]
+        /* 
+          presets: ['@babel/preset-env'],  //加了报错：odule build failed: Error: Requires Babel "^7.0.0-0", but was loaded with "6.26.3". If you are sure you have a compatible version of @babel/core, it is likely that something in your build process is loading the wrong version. Inspect the stack trace of this error to look for the first entry that doesn't mention "@babel/core" 
+        or "babel-core" to see what is calling Babel. (While processing preset: "E:\\Project\\VSCode\\MyDataBase\\node_modules\\@babel\\preset-env\\lib\\index.js")
+        */
       },
       {
         test: /\.(png|jpe?g|gif|svg)(\?.*)?$/,
