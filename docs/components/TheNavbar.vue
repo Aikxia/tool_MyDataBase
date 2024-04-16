@@ -11,39 +11,8 @@
           title="Buefy: lightweight UI components for Vue.js based on Bulma"
           active-class=""
         >
-          <img v-if="light" src="../assets/buefy-light.png" alt="Buefy" />
-          <img v-else src="../assets/buefy.png" alt="Buefy" />
+          <strong>MyDataBase</strong>
         </router-link>
-
-        <a
-          class="navbar-item"
-          :class="{ 'has-text-dark': !light }"
-          href="https://github.com/buefy/buefy"
-          target="_blank"
-          title="Github"
-        >
-          <b-icon icon="github-circle" />
-        </a>
-
-        <a
-          class="navbar-item"
-          :class="{ 'has-text-discord': !light }"
-          href="https://discordapp.com/invite/ZkdFJMr"
-          target="_blank"
-          title="Discord"
-        >
-          <b-icon icon="discord" />
-        </a>
-
-        <a
-          class="navbar-item"
-          :class="{ 'has-text-twitter': !light }"
-          href="https://twitter.com/buefycss"
-          target="_blank"
-          title="Twitter"
-        >
-          <b-icon icon="twitter" />
-        </a>
 
         <span
           class="navbar-burger burger"
@@ -66,15 +35,6 @@
           <!--wdw 没看到iport导包啊，怎么就直接到docs/documentation.vue了：
                     H:\VSCODE\MyDataBase\docs\data\routes.json
                     const router = new Router({-->
-          <router-link to="/documentation" class="navbar-item">
-            Documentation
-          </router-link>
-
-          <router-link to="/extensions" class="navbar-item">
-            Extensions
-          </router-link>
-
-          <router-link to="/expo" class="navbar-item"> Expo </router-link>
 
           <div class="navbar-item has-dropdown is-hoverable">
             <div class="navbar-link">Info</div>

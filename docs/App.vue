@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div id="app" style="font-family: 'Times New Roman'">
     <vue-progress-bar />
 
     <router-view />
