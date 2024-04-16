@@ -37,7 +37,6 @@
     "start": "node build/dev-server.js",
     "lint": "eslint --ext .js,.vue src docs",
     "lint:fix": "eslint --ext .js,.vue src docs --fix",
-    "lint:staged": "lint-staged",
     "unit": "jest --runInBand --u",
     "test": "npm run lint && npm run unit",
     "test:watch": "npm run unit -- --watchAll",
@@ -109,11 +108,9 @@
     "http-proxy-middleware": "2.0.6",
     "jest": "23.6.0",
     "jest-serializer-vue": "3.1.0",
-    "lint-staged": "15.2.0",
     "open": "8.4.2",
     "optimize-css-assets-webpack-plugin": "3.2.1",
     "optimize-js-plugin": "0.0.4",
-    "pre-commit": "1.2.2",
     "prerender-spa-plugin": "3.4.0",
     "raw-loader": "0.5.1",
     "resolve-url-loader": "^5.0.0",
@@ -150,12 +147,6 @@
     "webpack-hot-middleware": "2.25.4",
     "webpack-merge": "4.2.2"
   },
-  "lint-staged": {
-    "*.{vue,js}": [
-      "eslint --fix"
-    ]
-  },
-  "pre-commit": "lint:staged",
   "engines": {
     "node": ">= 4.0.0",
     "npm": ">= 3.0.0"
