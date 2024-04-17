@@ -10,18 +10,20 @@
 
         <b-table
           id="table_todaysWords"
-          :data="tableData"
+          :data="data_Vocabularies"
           detailed
           :detail-transition="transitionName"
           hoverable
           @sort="onSort"
         >
-          <template v-slot="props">
-            {{ props.tableData }}
-            <!-- <div>
-              <p>Original Detail: {{ props.row.detail }}</p>
-              <p>New Element: {{ props.row.newElement }}</p>
-            </div> -->
+          <b-table-column sortable v-slot="props">
+            {{ props.row.dateStr }} count= {{ props.row.count }}
+          </b-table-column>
+          <!-- wdw 没搞清这个props数据是怎么过来的 -->
+          <template slot="detail" slot-scope="props">
+            <!-- <div style="overflow-x: scroll; overflow-y: scroll"> -->
+            <Vocabularies_detail :data="props.row.Arr" />
+            <!-- </div> -->
           </template>
 
           <!-- <b-table-column
@@ -36,7 +38,6 @@
               {{ row }}
             </template>
           </b-table-column>
-
           <b-table-column>
             <template> {{ dateArrMap[today] }}</template>
           </b-table-column> -->
@@ -62,7 +63,7 @@
 
         <b-table
           id="table_SenseGroup"
-          :data="dateArrMap['2024-04-14']"
+          :data="data_SenseGroup"
           ref="table"
           paginated
           per-page="50"
@@ -87,7 +88,7 @@
             <!-- :bTooltip="column.label" -->
             <!-- 使用v-slot:default来定义列的内容 -->
             <template v-slot:default="props">
-              {{ props.data_SenseGroup.row[column.field] }}
+              {{ props.row[column.field] }}
             </template>
             <template v-slot:header="{ column }">
               <b-tooltip :label="column.my_label" append-to-body dashed>
@@ -223,11 +224,11 @@ export default {
   },
   data() {
     return {
-      tableData: [
-        { id: 1, name: "Alice", detail: "Details for Alice" },
-        { id: 2, name: "Bob", detail: "Details for Bob", Arr: [1, 2, 3] },
-      ],
-      today: "2024-04-14",
+      // tableData: [
+      //   { id: 1, name: "Alice", detail: "Details for Alice" },
+      //   { id: 2, name: "Bob", detail: "Details for Bob", Arr: [1, 2, 3] },
+      // ],
+      // today: "2024-04-14",
       data_Vocabularies: [], //必须初始化，: [],不然会报错data_Vocabularies is not defined。但是如果重命名为data就不用
       dateArrMap: {},
       data_SenseGroup: [],

@@ -14,13 +14,8 @@ import mysql.connector
 app = Flask(__name__)
 dbDir = os.path.join(os.path.dirname(__file__), 'english.db')
 CORS(app)
-# 连接到 SQLite 数据库
-conn = mysql.connector.connect(
-    host='localhost',
-    user='root',
-    password='123456',
-    database='sqlite3')
-cursor = conn.cursor()
+
+
 
  # 创建数组
 days_to_add = [1, 2, 3, 5, 8, 13, 21]
@@ -34,7 +29,7 @@ def todayswords():
     day = today.day
     date_str = f"{year}-{month:02d}-{day:02d}" #sqlite在比较大于小于日期字符串时，默认用的格式就是这个，不然那查不出来
 
-    results=query('SELECT * FROM review_schedule WHERE "day21" >= ?',(date_str,))
+    results=Excute('SELECT * FROM review_schedule WHERE day21 >= %s',(date_str,))
 
     linkDaysArr=[]
       # 定义结构体
@@ -46,7 +41,7 @@ def todayswords():
         or r.get("day21")==date_str:
             dateStr=r.get("link_date")
             linkDaysArr.append(dateStr)
-            results=query('SELECT * FROM stardict WHERE "first_meeting_date" = ?',(dateStr,))
+            results=Excute('SELECT * FROM stardict WHERE first_meeting_date = %s',(dateStr,))
             oneDay = {
                 "dateStr": dateStr,
                 "count": len(results),
@@ -54,7 +49,7 @@ def todayswords():
             }
             allDays.append(oneDay)
     
-    # results=query('SELECT * FROM stardict WHERE "first_meeting_date" IN ({})'.format(','.join('?' for _ in range(len((linkDaysArr))))),linkDaysArr)
+    # results=query('SELECT * FROM stardict WHERE first_meeting_date IN ({})'.format(','.join('%s' for _ in range(len((linkDaysArr))))),linkDaysArr)
 
 
 
@@ -77,18 +72,19 @@ def GetTreeData(results:list, key:str,value:str="") -> list:
             # 获取 "sense_group_1" 字段的值，这里我们假设它是一个字符串
             sense_group_value = item[value]
 
-            # 如果 "sense_group_1" 字段已经是字符串数组，直接使用
-            # 如果不是，将其转换为一个字符串数组
-            if isinstance(sense_group_value, list):
-                sense_group_value = sense_group_value
-            else:
-                sense_group_value = [sense_group_value]
+            if sense_group_value!="" and sense_group_value!=None:
+                # 如果 "sense_group_1" 字段已经是字符串数组，直接使用
+                # 如果不是，将其转换为一个字符串数组
+                if isinstance(sense_group_value, list):
+                    sense_group_value = sense_group_value
+                else:
+                    sense_group_value = [sense_group_value]
 
-            # 添加到映射字典中，如果键已存在，则扩展数组，否则创建新键
-            if sense_group_key in sense_group_map:
-                sense_group_map[sense_group_key].extend(sense_group_value)
-            else:
-                sense_group_map[sense_group_key] = sense_group_value
+                # 添加到映射字典中，如果键已存在，则扩展数组，否则创建新键
+                if sense_group_key in sense_group_map:
+                    sense_group_map[sense_group_key].extend(sense_group_value)
+                else:
+                    sense_group_map[sense_group_key] = sense_group_value
         else:
             if item[key]!=None and item[key]!='':
                 sense_group_map[sense_group_key] = ""
@@ -128,30 +124,42 @@ def GetTreeData(results:list, key:str,value:str="") -> list:
         data_structure.append(current_level)
     return data_structure
 
-def query(queryStr, args=()) -> list: #*args会导致 cursor.execute(queryStr,args)出错，一直认为只传了一个参数
+def Excute(queryStr, args=()) -> list: #*args会导致 cursor.execute(queryStr,args)出错，一直认为只传了一个参数
     #  # 连接到SQLite数据库
     # conn = mysql.connector.connect(dbDir)#连不上是因为用了相对路径
     # cursor = conn.cursor()
+    # 连接到 SQLite 数据库
+    conn = mysql.connector.connect(
+        host='localhost',
+        user='root',
+        password='123456',
+        database='sqlite3')
     # 执行数据库查询操作
+    cursor = conn.cursor()
     if len(args) == 0:
         cursor.execute(queryStr)
     else:
         cursor.execute(queryStr, args)
+    
     data = cursor.fetchall()
-    # 获取字段名
-    fields = [description[0] for description in cursor.description]
-    # 将查询结果转换成包含字段名的字典列表
+    cursor.close()
+    conn.commit()
+
     results = []
-    for row in data:
-        row_dict = dict(zip(fields, row))
-        results.append(row_dict)
+    if len(data)!=0:
+        # 获取字段名
+        fields = [description[0] for description in cursor.description]
+        # 将查询结果转换成包含字段名的字典列表
+        for row in data:
+            row_dict = dict(zip(fields, row))
+            results.append(row_dict)
     return results
 
 # 获取意群中的所有一级二级目录,通过树形图tree_1to2显示
 @app.route('/query/tree_1to2', methods=['GET'])
 def tree_1to2():
     # results=query('SELECT * FROM stardict WHERE "sense_group" IS not NULL',None) #会报错TypeError: object of type 'NoneType' has no len()
-    results=query('SELECT * FROM stardict WHERE "sense_group" IS not NULL')
+    results=Excute('SELECT * FROM stardict WHERE sense_group IS not NULL')
     data_structure=GetTreeData(results,'sense_group','sense_group_1')
     return jsonify(data_structure)
 
@@ -162,7 +170,7 @@ def tree_3toN():
     data = request.get_json()
     # 从 JSON 数据中获取 'label' 字段的值
     label = data.get('label')
-    results=query('SELECT * FROM stardict WHERE "sense_group_1" = ?', (label,))
+    results=Excute('SELECT * FROM stardict WHERE sense_group_1 = %s', (label,))
     data_structure=GetTreeData(results,'sense_group_2')
     return jsonify(data_structure)
 
@@ -171,7 +179,7 @@ def tree_3toN():
 def senseGroup_2():
     data = request.get_json()
     label = data.get('label')
-    results=query('SELECT * FROM stardict WHERE "sense_group_2" = ?', (label,))
+    results=Excute('SELECT * FROM stardict WHERE sense_group_2 = %s', (label,))
     return jsonify(results)
 
 #插入从今天起的记忆曲线日历
@@ -191,10 +199,8 @@ def gen_days_to_schedule():
         new_date = today + timedelta(days=days)
         new_date_str = f"{new_date.year}-{new_date.month:02d}-{new_date.day:02d}"
         allDays.append(new_date_str)
-    cursor.execute("INSERT INTO review_schedule (link_date, day1,day2,day3,day5,day8,day13,day21) VALUES (?,?, ?, ?, ?, ?, ?, ?)", allDays)
-    # 提交更改并关闭连接
-    conn.commit()
-    # return 直接这样返回在falsk中会报错
+    Excute("INSERT INTO review_schedule (link_date, day1,day2,day3,day5,day8,day13,day21) VALUES (%s,%s, %s, %s, %s, %s, %s, %s)", allDays)
+
     return jsonify("")
 
 if __name__ == '__main__': #放到所有@app.route函数之前会导致请求过不来=404

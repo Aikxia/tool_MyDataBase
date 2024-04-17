@@ -70,7 +70,7 @@
 
           <template slot="detail">
             <!-- 使用 currentSenseGroup2 计算属性 -->
-            <h4 class="title is-4">SenseGroup:{{ currentSenseGroup2 }}</h4>
+            <!-- <h4 class="title is-4">SenseGroup</h4> -->
             <!-- <b-field grouped group-multiline>
           <div
             v-for="(column, index) in columnsTemplate"
@@ -339,6 +339,8 @@ export default {
         return "fade";
       }
     },
+    // 使用 mapState 辅助函数来映射 store 中的 currentSenseGroup2 到计算属性
+    ...mapState(["currentSenseGroup2"]),
   },
   methods: {
     details_open(label) {
@@ -366,6 +368,22 @@ export default {
   },
   mounted() {
     this.loadAsyncData();
+  },
+  watch: {
+    // 监听 sharedData 计算属性的变化
+    currentSenseGroup2(newValue, oldValue) {
+      this.$http
+        .post(`http://localhost:8081/query/sense_group_2`, { label: newValue })
+        .then(({ data }) => {
+          this.data_SenseGroup = [];
+          data.forEach((item) => {
+            this.data_SenseGroup.push(item);
+          });
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+    },
   },
 };
 </script>
