@@ -1,0 +1,8 @@
+gfcli:
+  gen:
+    dao:
+    - link: "mysql:root:123456@tcp(localhost:3306)/sqlite3"
+      overwriteDao: true
+      group: "eng"
+      prefix: "eng_"
+      jsonCase: "Snake"

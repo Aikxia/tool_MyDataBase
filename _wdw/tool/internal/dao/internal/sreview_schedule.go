@@ -1,0 +1,89 @@
+// ==========================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// ==========================================================================
+
+package internal
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
+)
+
+// SreviewScheduleDao is the data access object for table review_schedule.
+type SreviewScheduleDao struct {
+	table   string                 // table is the underlying table name of the DAO.
+	group   string                 // group is the database configuration group name of current DAO.
+	columns SreviewScheduleColumns // columns contains all the column names of Table for convenient usage.
+}
+
+// SreviewScheduleColumns defines and stores column names for table review_schedule.
+type SreviewScheduleColumns struct {
+	Id       string //
+	LinkDate string //
+	Day1     string //
+	Day2     string //
+	Day3     string //
+	Day5     string //
+	Day8     string //
+	Day13    string //
+	Day21    string //
+}
+
+// sreviewScheduleColumns holds the columns for table review_schedule.
+var sreviewScheduleColumns = SreviewScheduleColumns{
+	Id:       "id",
+	LinkDate: "link_date",
+	Day1:     "day1",
+	Day2:     "day2",
+	Day3:     "day3",
+	Day5:     "day5",
+	Day8:     "day8",
+	Day13:    "day13",
+	Day21:    "day21",
+}
+
+// NewSreviewScheduleDao creates and returns a new DAO object for table data access.
+func NewSreviewScheduleDao() *SreviewScheduleDao {
+	return &SreviewScheduleDao{
+		group:   "s",
+		table:   "review_schedule",
+		columns: sreviewScheduleColumns,
+	}
+}
+
+// DB retrieves and returns the underlying raw database management object of current DAO.
+func (dao *SreviewScheduleDao) DB() gdb.DB {
+	return g.DB(dao.group)
+}
+
+// Table returns the table name of current dao.
+func (dao *SreviewScheduleDao) Table() string {
+	return dao.table
+}
+
+// Columns returns all column names of current dao.
+func (dao *SreviewScheduleDao) Columns() SreviewScheduleColumns {
+	return dao.columns
+}
+
+// Group returns the configuration group name of database of current dao.
+func (dao *SreviewScheduleDao) Group() string {
+	return dao.group
+}
+
+// Ctx creates and returns the Model for current DAO, It automatically sets the context for current operation.
+func (dao *SreviewScheduleDao) Ctx(ctx context.Context) *gdb.Model {
+	return dao.DB().Model(dao.table).Safe().Ctx(ctx)
+}
+
+// Transaction wraps the transaction logic using function f.
+// It rollbacks the transaction and returns the error from function f if it returns non-nil error.
+// It commits the transaction and returns nil if function f returns nil.
+//
+// Note that, you should not Commit or Rollback the transaction in function f
+// as it is automatically handled by this function.
+func (dao *SreviewScheduleDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+	return dao.Ctx(ctx).Transaction(ctx, f)
+}

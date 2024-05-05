@@ -1,0 +1,18 @@
+// =================================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// =================================================================================
+
+package entity
+
+// SreviewSchedule is the golang structure for table sreview_schedule.
+type SreviewSchedule struct {
+	Id       int    `json:"id"        orm:"id"        ` //
+	LinkDate string `json:"link_date" orm:"link_date" ` //
+	Day1     string `json:"day_1"     orm:"day1"      ` //
+	Day2     string `json:"day_2"     orm:"day2"      ` //
+	Day3     string `json:"day_3"     orm:"day3"      ` //
+	Day5     string `json:"day_5"     orm:"day5"      ` //
+	Day8     string `json:"day_8"     orm:"day8"      ` //
+	Day13    string `json:"day_13"    orm:"day13"     ` //
+	Day21    string `json:"day_21"    orm:"day21"     ` //
+}

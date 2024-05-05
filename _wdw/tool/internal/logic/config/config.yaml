@@ -1,0 +1,14 @@
+database:
+  logger:
+    level: "debug"
+    stdout: true
+    ctxKeys: ["RequestId"]
+  s:
+    type: "mysql"
+    debug: true
+    host: "localhost"
+    port: "3306"
+    user: "root"
+    pass: "123456"
+    name: "sqlite3"
+    timezone: "Local"

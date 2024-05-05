@@ -58,8 +58,11 @@
 
             <template v-slot="props">
               {{ props.row[column.field] }}
+              <div
+                v-if="index == 1"
+                @details-open="(row) => details_open(row.sense_group_2)"
+              ></div>
             </template>
-
             <!--使用v-slot:header来定义列标题的自定义内容v-for后面的column和v-slot:header="{ column }"的column好像不是同一个变量，导致tooltip显示不出来？-->
             <template v-slot:header="{ column }">
               <b-tooltip :label="column.my_label" append-to-body dashed>

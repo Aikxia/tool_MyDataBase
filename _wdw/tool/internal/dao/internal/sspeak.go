@@ -1,0 +1,91 @@
+// ==========================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// ==========================================================================
+
+package internal
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
+)
+
+// SspeakDao is the data access object for table speak.
+type SspeakDao struct {
+	table   string        // table is the underlying table name of the DAO.
+	group   string        // group is the database configuration group name of current DAO.
+	columns SspeakColumns // columns contains all the column names of Table for convenient usage.
+}
+
+// SspeakColumns defines and stores column names for table speak.
+type SspeakColumns struct {
+	Id                string //
+	Sentences         string //
+	Linking           string // 连读
+	Weakening         string // 弱读
+	Contraction       string // 缩读
+	Stress            string // 重音
+	ErrToOtherWords   string // 听成的其他单词
+	FamiliarityListen string //
+	FirstMeetingDate  string //
+	Tag               string //
+}
+
+// sspeakColumns holds the columns for table speak.
+var sspeakColumns = SspeakColumns{
+	Id:                "id",
+	Sentences:         "sentences",
+	Linking:           "linking",
+	Weakening:         "weakening",
+	Contraction:       "contraction",
+	Stress:            "stress",
+	ErrToOtherWords:   "err_to_other_words",
+	FamiliarityListen: "familiarity_listen",
+	FirstMeetingDate:  "first_meeting_date",
+	Tag:               "tag",
+}
+
+// NewSspeakDao creates and returns a new DAO object for table data access.
+func NewSspeakDao() *SspeakDao {
+	return &SspeakDao{
+		group:   "s",
+		table:   "speak",
+		columns: sspeakColumns,
+	}
+}
+
+// DB retrieves and returns the underlying raw database management object of current DAO.
+func (dao *SspeakDao) DB() gdb.DB {
+	return g.DB(dao.group)
+}
+
+// Table returns the table name of current dao.
+func (dao *SspeakDao) Table() string {
+	return dao.table
+}
+
+// Columns returns all column names of current dao.
+func (dao *SspeakDao) Columns() SspeakColumns {
+	return dao.columns
+}
+
+// Group returns the configuration group name of database of current dao.
+func (dao *SspeakDao) Group() string {
+	return dao.group
+}
+
+// Ctx creates and returns the Model for current DAO, It automatically sets the context for current operation.
+func (dao *SspeakDao) Ctx(ctx context.Context) *gdb.Model {
+	return dao.DB().Model(dao.table).Safe().Ctx(ctx)
+}
+
+// Transaction wraps the transaction logic using function f.
+// It rollbacks the transaction and returns the error from function f if it returns non-nil error.
+// It commits the transaction and returns nil if function f returns nil.
+//
+// Note that, you should not Commit or Rollback the transaction in function f
+// as it is automatically handled by this function.
+func (dao *SspeakDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+	return dao.Ctx(ctx).Transaction(ctx, f)
+}
