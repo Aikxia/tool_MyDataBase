@@ -8,9 +8,9 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// Spte is the golang structure of table pte for DAO operations like Where/Data.
-type Spte struct {
-	g.Meta            `orm:"table:pte, do:true"`
+// EngListen is the golang structure of table listen for DAO operations like Where/Data.
+type EngListen struct {
+	g.Meta            `orm:"table:listen, do:true"`
 	Id                interface{} //
 	Sentences         interface{} //
 	Linking           interface{} //
@@ -20,4 +20,5 @@ type Spte struct {
 	ErrToOtherWords   interface{} //
 	FamiliarityListen interface{} //
 	FirstMeetingDate  interface{} //
+	Topic             interface{} //
 }

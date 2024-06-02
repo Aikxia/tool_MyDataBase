@@ -8,9 +8,9 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// Slisten is the golang structure of table listen for DAO operations like Where/Data.
-type Slisten struct {
-	g.Meta            `orm:"table:listen, do:true"`
+// EngPte is the golang structure of table pte for DAO operations like Where/Data.
+type EngPte struct {
+	g.Meta            `orm:"table:pte, do:true"`
 	Id                interface{} //
 	Sentences         interface{} //
 	Linking           interface{} //
@@ -20,5 +20,4 @@ type Slisten struct {
 	ErrToOtherWords   interface{} //
 	FamiliarityListen interface{} //
 	FirstMeetingDate  interface{} //
-	Topic             interface{} //
 }

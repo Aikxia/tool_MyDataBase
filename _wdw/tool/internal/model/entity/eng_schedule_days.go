@@ -4,8 +4,8 @@
 
 package entity
 
-// SreviewSchedule is the golang structure for table sreview_schedule.
-type SreviewSchedule struct {
+// EngScheduleDays is the golang structure for table eng_schedule_days.
+type EngScheduleDays struct {
 	Id       int    `json:"id"        orm:"id"        ` //
 	LinkDate string `json:"link_date" orm:"link_date" ` //
 	Day1     string `json:"day_1"     orm:"day1"      ` //
@@ -15,4 +15,5 @@ type SreviewSchedule struct {
 	Day8     string `json:"day_8"     orm:"day8"      ` //
 	Day13    string `json:"day_13"    orm:"day13"     ` //
 	Day21    string `json:"day_21"    orm:"day21"     ` //
+	Words    string `json:"words"     orm:"words"     ` //
 }

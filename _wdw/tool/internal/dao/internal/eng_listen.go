@@ -11,29 +11,29 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// SspeakDao is the data access object for table speak.
-type SspeakDao struct {
-	table   string        // table is the underlying table name of the DAO.
-	group   string        // group is the database configuration group name of current DAO.
-	columns SspeakColumns // columns contains all the column names of Table for convenient usage.
+// EngListenDao is the data access object for table listen.
+type EngListenDao struct {
+	table   string           // table is the underlying table name of the DAO.
+	group   string           // group is the database configuration group name of current DAO.
+	columns EngListenColumns // columns contains all the column names of Table for convenient usage.
 }
 
-// SspeakColumns defines and stores column names for table speak.
-type SspeakColumns struct {
+// EngListenColumns defines and stores column names for table listen.
+type EngListenColumns struct {
 	Id                string //
 	Sentences         string //
-	Linking           string // 连读
-	Weakening         string // 弱读
-	Contraction       string // 缩读
-	Stress            string // 重音
-	ErrToOtherWords   string // 听成的其他单词
+	Linking           string //
+	Weakening         string //
+	Contraction       string //
+	Stress            string //
+	ErrToOtherWords   string //
 	FamiliarityListen string //
 	FirstMeetingDate  string //
-	Tag               string //
+	Topic             string //
 }
 
-// sspeakColumns holds the columns for table speak.
-var sspeakColumns = SspeakColumns{
+// engListenColumns holds the columns for table listen.
+var engListenColumns = EngListenColumns{
 	Id:                "id",
 	Sentences:         "sentences",
 	Linking:           "linking",
@@ -43,40 +43,40 @@ var sspeakColumns = SspeakColumns{
 	ErrToOtherWords:   "err_to_other_words",
 	FamiliarityListen: "familiarity_listen",
 	FirstMeetingDate:  "first_meeting_date",
-	Tag:               "tag",
+	Topic:             "topic",
 }
 
-// NewSspeakDao creates and returns a new DAO object for table data access.
-func NewSspeakDao() *SspeakDao {
-	return &SspeakDao{
-		group:   "s",
-		table:   "speak",
-		columns: sspeakColumns,
+// NewEngListenDao creates and returns a new DAO object for table data access.
+func NewEngListenDao() *EngListenDao {
+	return &EngListenDao{
+		group:   "eng",
+		table:   "listen",
+		columns: engListenColumns,
 	}
 }
 
 // DB retrieves and returns the underlying raw database management object of current DAO.
-func (dao *SspeakDao) DB() gdb.DB {
+func (dao *EngListenDao) DB() gdb.DB {
 	return g.DB(dao.group)
 }
 
 // Table returns the table name of current dao.
-func (dao *SspeakDao) Table() string {
+func (dao *EngListenDao) Table() string {
 	return dao.table
 }
 
 // Columns returns all column names of current dao.
-func (dao *SspeakDao) Columns() SspeakColumns {
+func (dao *EngListenDao) Columns() EngListenColumns {
 	return dao.columns
 }
 
 // Group returns the configuration group name of database of current dao.
-func (dao *SspeakDao) Group() string {
+func (dao *EngListenDao) Group() string {
 	return dao.group
 }
 
 // Ctx creates and returns the Model for current DAO, It automatically sets the context for current operation.
-func (dao *SspeakDao) Ctx(ctx context.Context) *gdb.Model {
+func (dao *EngListenDao) Ctx(ctx context.Context) *gdb.Model {
 	return dao.DB().Model(dao.table).Safe().Ctx(ctx)
 }
 
@@ -86,6 +86,6 @@ func (dao *SspeakDao) Ctx(ctx context.Context) *gdb.Model {
 //
 // Note that, you should not Commit or Rollback the transaction in function f
 // as it is automatically handled by this function.
-func (dao *SspeakDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+func (dao *EngListenDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
 	return dao.Ctx(ctx).Transaction(ctx, f)
 }

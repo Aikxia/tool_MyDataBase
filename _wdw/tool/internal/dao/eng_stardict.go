@@ -8,19 +8,19 @@ import (
 	"tool/internal/dao/internal"
 )
 
-// internalSlistenDao is internal type for wrapping internal DAO implements.
-type internalSlistenDao = *internal.SlistenDao
+// internalEngStardictDao is internal type for wrapping internal DAO implements.
+type internalEngStardictDao = *internal.EngStardictDao
 
-// slistenDao is the data access object for table listen.
+// engStardictDao is the data access object for table stardict.
 // You can define custom methods on it to extend its functionality as you wish.
-type slistenDao struct {
-	internalSlistenDao
+type engStardictDao struct {
+	internalEngStardictDao
 }
 
 var (
-	// Slisten is globally public accessible object for table listen operations.
-	Slisten = slistenDao{
-		internal.NewSlistenDao(),
+	// EngStardict is globally public accessible object for table stardict operations.
+	EngStardict = engStardictDao{
+		internal.NewEngStardictDao(),
 	}
 )
 

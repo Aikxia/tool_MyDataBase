@@ -3,7 +3,7 @@ database:
     level: "debug"
     stdout: true
     ctxKeys: ["RequestId"]
-  s:
+  eng:
     type: "mysql"
     debug: true
     host: "localhost"

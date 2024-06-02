@@ -8,19 +8,19 @@ import (
 	"tool/internal/dao/internal"
 )
 
-// internalSstardictDao is internal type for wrapping internal DAO implements.
-type internalSstardictDao = *internal.SstardictDao
+// internalEngSpeakDao is internal type for wrapping internal DAO implements.
+type internalEngSpeakDao = *internal.EngSpeakDao
 
-// sstardictDao is the data access object for table stardict.
+// engSpeakDao is the data access object for table speak.
 // You can define custom methods on it to extend its functionality as you wish.
-type sstardictDao struct {
-	internalSstardictDao
+type engSpeakDao struct {
+	internalEngSpeakDao
 }
 
 var (
-	// Sstardict is globally public accessible object for table stardict operations.
-	Sstardict = sstardictDao{
-		internal.NewSstardictDao(),
+	// EngSpeak is globally public accessible object for table speak operations.
+	EngSpeak = engSpeakDao{
+		internal.NewEngSpeakDao(),
 	}
 )
 

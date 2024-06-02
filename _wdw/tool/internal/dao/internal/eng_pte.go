@@ -11,15 +11,15 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// SpteDao is the data access object for table pte.
-type SpteDao struct {
-	table   string      // table is the underlying table name of the DAO.
-	group   string      // group is the database configuration group name of current DAO.
-	columns SpteColumns // columns contains all the column names of Table for convenient usage.
+// EngPteDao is the data access object for table pte.
+type EngPteDao struct {
+	table   string        // table is the underlying table name of the DAO.
+	group   string        // group is the database configuration group name of current DAO.
+	columns EngPteColumns // columns contains all the column names of Table for convenient usage.
 }
 
-// SpteColumns defines and stores column names for table pte.
-type SpteColumns struct {
+// EngPteColumns defines and stores column names for table pte.
+type EngPteColumns struct {
 	Id                string //
 	Sentences         string //
 	Linking           string //
@@ -31,8 +31,8 @@ type SpteColumns struct {
 	FirstMeetingDate  string //
 }
 
-// spteColumns holds the columns for table pte.
-var spteColumns = SpteColumns{
+// engPteColumns holds the columns for table pte.
+var engPteColumns = EngPteColumns{
 	Id:                "id",
 	Sentences:         "sentences",
 	Linking:           "linking",
@@ -44,37 +44,37 @@ var spteColumns = SpteColumns{
 	FirstMeetingDate:  "first_meeting_date",
 }
 
-// NewSpteDao creates and returns a new DAO object for table data access.
-func NewSpteDao() *SpteDao {
-	return &SpteDao{
-		group:   "s",
+// NewEngPteDao creates and returns a new DAO object for table data access.
+func NewEngPteDao() *EngPteDao {
+	return &EngPteDao{
+		group:   "eng",
 		table:   "pte",
-		columns: spteColumns,
+		columns: engPteColumns,
 	}
 }
 
 // DB retrieves and returns the underlying raw database management object of current DAO.
-func (dao *SpteDao) DB() gdb.DB {
+func (dao *EngPteDao) DB() gdb.DB {
 	return g.DB(dao.group)
 }
 
 // Table returns the table name of current dao.
-func (dao *SpteDao) Table() string {
+func (dao *EngPteDao) Table() string {
 	return dao.table
 }
 
 // Columns returns all column names of current dao.
-func (dao *SpteDao) Columns() SpteColumns {
+func (dao *EngPteDao) Columns() EngPteColumns {
 	return dao.columns
 }
 
 // Group returns the configuration group name of database of current dao.
-func (dao *SpteDao) Group() string {
+func (dao *EngPteDao) Group() string {
 	return dao.group
 }
 
 // Ctx creates and returns the Model for current DAO, It automatically sets the context for current operation.
-func (dao *SpteDao) Ctx(ctx context.Context) *gdb.Model {
+func (dao *EngPteDao) Ctx(ctx context.Context) *gdb.Model {
 	return dao.DB().Model(dao.table).Safe().Ctx(ctx)
 }
 
@@ -84,6 +84,6 @@ func (dao *SpteDao) Ctx(ctx context.Context) *gdb.Model {
 //
 // Note that, you should not Commit or Rollback the transaction in function f
 // as it is automatically handled by this function.
-func (dao *SpteDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+func (dao *EngPteDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
 	return dao.Ctx(ctx).Transaction(ctx, f)
 }

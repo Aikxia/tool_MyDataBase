@@ -11,15 +11,15 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// SwriteTDao is the data access object for table write_t.
-type SwriteTDao struct {
-	table   string         // table is the underlying table name of the DAO.
-	group   string         // group is the database configuration group name of current DAO.
-	columns SwriteTColumns // columns contains all the column names of Table for convenient usage.
+// EngWriteTDao is the data access object for table write_t.
+type EngWriteTDao struct {
+	table   string           // table is the underlying table name of the DAO.
+	group   string           // group is the database configuration group name of current DAO.
+	columns EngWriteTColumns // columns contains all the column names of Table for convenient usage.
 }
 
-// SwriteTColumns defines and stores column names for table write_t.
-type SwriteTColumns struct {
+// EngWriteTColumns defines and stores column names for table write_t.
+type EngWriteTColumns struct {
 	Id                string //
 	Word              string //
 	Collections       string //
@@ -34,8 +34,8 @@ type SwriteTColumns struct {
 	Tag               string //
 }
 
-// swriteTColumns holds the columns for table write_t.
-var swriteTColumns = SwriteTColumns{
+// engWriteTColumns holds the columns for table write_t.
+var engWriteTColumns = EngWriteTColumns{
 	Id:                "id",
 	Word:              "word",
 	Collections:       "collections",
@@ -50,37 +50,37 @@ var swriteTColumns = SwriteTColumns{
 	Tag:               "tag",
 }
 
-// NewSwriteTDao creates and returns a new DAO object for table data access.
-func NewSwriteTDao() *SwriteTDao {
-	return &SwriteTDao{
-		group:   "s",
+// NewEngWriteTDao creates and returns a new DAO object for table data access.
+func NewEngWriteTDao() *EngWriteTDao {
+	return &EngWriteTDao{
+		group:   "eng",
 		table:   "write_t",
-		columns: swriteTColumns,
+		columns: engWriteTColumns,
 	}
 }
 
 // DB retrieves and returns the underlying raw database management object of current DAO.
-func (dao *SwriteTDao) DB() gdb.DB {
+func (dao *EngWriteTDao) DB() gdb.DB {
 	return g.DB(dao.group)
 }
 
 // Table returns the table name of current dao.
-func (dao *SwriteTDao) Table() string {
+func (dao *EngWriteTDao) Table() string {
 	return dao.table
 }
 
 // Columns returns all column names of current dao.
-func (dao *SwriteTDao) Columns() SwriteTColumns {
+func (dao *EngWriteTDao) Columns() EngWriteTColumns {
 	return dao.columns
 }
 
 // Group returns the configuration group name of database of current dao.
-func (dao *SwriteTDao) Group() string {
+func (dao *EngWriteTDao) Group() string {
 	return dao.group
 }
 
 // Ctx creates and returns the Model for current DAO, It automatically sets the context for current operation.
-func (dao *SwriteTDao) Ctx(ctx context.Context) *gdb.Model {
+func (dao *EngWriteTDao) Ctx(ctx context.Context) *gdb.Model {
 	return dao.DB().Model(dao.table).Safe().Ctx(ctx)
 }
 
@@ -90,6 +90,6 @@ func (dao *SwriteTDao) Ctx(ctx context.Context) *gdb.Model {
 //
 // Note that, you should not Commit or Rollback the transaction in function f
 // as it is automatically handled by this function.
-func (dao *SwriteTDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+func (dao *EngWriteTDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
 	return dao.Ctx(ctx).Transaction(ctx, f)
 }

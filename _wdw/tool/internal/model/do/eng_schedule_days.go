@@ -8,9 +8,9 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// SreviewSchedule is the golang structure of table review_schedule for DAO operations like Where/Data.
-type SreviewSchedule struct {
-	g.Meta   `orm:"table:review_schedule, do:true"`
+// EngScheduleDays is the golang structure of table schedule_days for DAO operations like Where/Data.
+type EngScheduleDays struct {
+	g.Meta   `orm:"table:schedule_days, do:true"`
 	Id       interface{} //
 	LinkDate interface{} //
 	Day1     interface{} //
@@ -20,4 +20,5 @@ type SreviewSchedule struct {
 	Day8     interface{} //
 	Day13    interface{} //
 	Day21    interface{} //
+	Words    interface{} //
 }

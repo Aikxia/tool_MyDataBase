@@ -8,19 +8,19 @@ import (
 	"tool/internal/dao/internal"
 )
 
-// internalSspeakDao is internal type for wrapping internal DAO implements.
-type internalSspeakDao = *internal.SspeakDao
+// internalEngListenDao is internal type for wrapping internal DAO implements.
+type internalEngListenDao = *internal.EngListenDao
 
-// sspeakDao is the data access object for table speak.
+// engListenDao is the data access object for table listen.
 // You can define custom methods on it to extend its functionality as you wish.
-type sspeakDao struct {
-	internalSspeakDao
+type engListenDao struct {
+	internalEngListenDao
 }
 
 var (
-	// Sspeak is globally public accessible object for table speak operations.
-	Sspeak = sspeakDao{
-		internal.NewSspeakDao(),
+	// EngListen is globally public accessible object for table listen operations.
+	EngListen = engListenDao{
+		internal.NewEngListenDao(),
 	}
 )
 

@@ -11,15 +11,15 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// SstardictDao is the data access object for table stardict.
-type SstardictDao struct {
-	table   string           // table is the underlying table name of the DAO.
-	group   string           // group is the database configuration group name of current DAO.
-	columns SstardictColumns // columns contains all the column names of Table for convenient usage.
+// EngStardictDao is the data access object for table stardict.
+type EngStardictDao struct {
+	table   string             // table is the underlying table name of the DAO.
+	group   string             // group is the database configuration group name of current DAO.
+	columns EngStardictColumns // columns contains all the column names of Table for convenient usage.
 }
 
-// SstardictColumns defines and stores column names for table stardict.
-type SstardictColumns struct {
+// EngStardictColumns defines and stores column names for table stardict.
+type EngStardictColumns struct {
 	Id                         string //
 	Word                       string //
 	Sw                         string //
@@ -63,8 +63,8 @@ type SstardictColumns struct {
 	Affix                      string // 词缀及解释
 }
 
-// sstardictColumns holds the columns for table stardict.
-var sstardictColumns = SstardictColumns{
+// engStardictColumns holds the columns for table stardict.
+var engStardictColumns = EngStardictColumns{
 	Id:                         "id",
 	Word:                       "word",
 	Sw:                         "sw",
@@ -108,37 +108,37 @@ var sstardictColumns = SstardictColumns{
 	Affix:                      "affix",
 }
 
-// NewSstardictDao creates and returns a new DAO object for table data access.
-func NewSstardictDao() *SstardictDao {
-	return &SstardictDao{
-		group:   "s",
+// NewEngStardictDao creates and returns a new DAO object for table data access.
+func NewEngStardictDao() *EngStardictDao {
+	return &EngStardictDao{
+		group:   "eng",
 		table:   "stardict",
-		columns: sstardictColumns,
+		columns: engStardictColumns,
 	}
 }
 
 // DB retrieves and returns the underlying raw database management object of current DAO.
-func (dao *SstardictDao) DB() gdb.DB {
+func (dao *EngStardictDao) DB() gdb.DB {
 	return g.DB(dao.group)
 }
 
 // Table returns the table name of current dao.
-func (dao *SstardictDao) Table() string {
+func (dao *EngStardictDao) Table() string {
 	return dao.table
 }
 
 // Columns returns all column names of current dao.
-func (dao *SstardictDao) Columns() SstardictColumns {
+func (dao *EngStardictDao) Columns() EngStardictColumns {
 	return dao.columns
 }
 
 // Group returns the configuration group name of database of current dao.
-func (dao *SstardictDao) Group() string {
+func (dao *EngStardictDao) Group() string {
 	return dao.group
 }
 
 // Ctx creates and returns the Model for current DAO, It automatically sets the context for current operation.
-func (dao *SstardictDao) Ctx(ctx context.Context) *gdb.Model {
+func (dao *EngStardictDao) Ctx(ctx context.Context) *gdb.Model {
 	return dao.DB().Model(dao.table).Safe().Ctx(ctx)
 }
 
@@ -148,6 +148,6 @@ func (dao *SstardictDao) Ctx(ctx context.Context) *gdb.Model {
 //
 // Note that, you should not Commit or Rollback the transaction in function f
 // as it is automatically handled by this function.
-func (dao *SstardictDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+func (dao *EngStardictDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
 	return dao.Ctx(ctx).Transaction(ctx, f)
 }

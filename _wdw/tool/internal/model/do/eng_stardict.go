@@ -8,8 +8,8 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// Sstardict is the golang structure of table stardict for DAO operations like Where/Data.
-type Sstardict struct {
+// EngStardict is the golang structure of table stardict for DAO operations like Where/Data.
+type EngStardict struct {
 	g.Meta                     `orm:"table:stardict, do:true"`
 	Id                         interface{} //
 	Word                       interface{} //

@@ -4,8 +4,8 @@
 
 package entity
 
-// Sstardict is the golang structure for table sstardict.
-type Sstardict struct {
+// EngStardict is the golang structure for table eng_stardict.
+type EngStardict struct {
 	Id                         int    `json:"id"                            orm:"id"                           ` //
 	Word                       string `json:"word"                          orm:"word"                         ` //
 	Sw                         string `json:"sw"                            orm:"sw"                           ` //

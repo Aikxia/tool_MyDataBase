@@ -8,19 +8,19 @@ import (
 	"tool/internal/dao/internal"
 )
 
-// internalSpteDao is internal type for wrapping internal DAO implements.
-type internalSpteDao = *internal.SpteDao
+// internalEngWriteTDao is internal type for wrapping internal DAO implements.
+type internalEngWriteTDao = *internal.EngWriteTDao
 
-// spteDao is the data access object for table pte.
+// engWriteTDao is the data access object for table write_t.
 // You can define custom methods on it to extend its functionality as you wish.
-type spteDao struct {
-	internalSpteDao
+type engWriteTDao struct {
+	internalEngWriteTDao
 }
 
 var (
-	// Spte is globally public accessible object for table pte operations.
-	Spte = spteDao{
-		internal.NewSpteDao(),
+	// EngWriteT is globally public accessible object for table write_t operations.
+	EngWriteT = engWriteTDao{
+		internal.NewEngWriteTDao(),
 	}
 )
 

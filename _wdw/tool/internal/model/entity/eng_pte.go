@@ -4,8 +4,8 @@
 
 package entity
 
-// Slisten is the golang structure for table slisten.
-type Slisten struct {
+// EngPte is the golang structure for table eng_pte.
+type EngPte struct {
 	Id                int    `json:"id"                 orm:"id"                 ` //
 	Sentences         string `json:"sentences"          orm:"sentences"          ` //
 	Linking           string `json:"linking"            orm:"linking"            ` //
@@ -15,5 +15,4 @@ type Slisten struct {
 	ErrToOtherWords   string `json:"err_to_other_words" orm:"err_to_other_words" ` //
 	FamiliarityListen int    `json:"familiarity_listen" orm:"familiarity_listen" ` //
 	FirstMeetingDate  string `json:"first_meeting_date" orm:"first_meeting_date" ` //
-	Topic             string `json:"topic"              orm:"topic"              ` //
 }

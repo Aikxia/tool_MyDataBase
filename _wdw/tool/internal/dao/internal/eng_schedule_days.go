@@ -11,15 +11,15 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// SreviewScheduleDao is the data access object for table review_schedule.
-type SreviewScheduleDao struct {
+// EngScheduleDaysDao is the data access object for table schedule_days.
+type EngScheduleDaysDao struct {
 	table   string                 // table is the underlying table name of the DAO.
 	group   string                 // group is the database configuration group name of current DAO.
-	columns SreviewScheduleColumns // columns contains all the column names of Table for convenient usage.
+	columns EngScheduleDaysColumns // columns contains all the column names of Table for convenient usage.
 }
 
-// SreviewScheduleColumns defines and stores column names for table review_schedule.
-type SreviewScheduleColumns struct {
+// EngScheduleDaysColumns defines and stores column names for table schedule_days.
+type EngScheduleDaysColumns struct {
 	Id       string //
 	LinkDate string //
 	Day1     string //
@@ -29,10 +29,11 @@ type SreviewScheduleColumns struct {
 	Day8     string //
 	Day13    string //
 	Day21    string //
+	Words    string //
 }
 
-// sreviewScheduleColumns holds the columns for table review_schedule.
-var sreviewScheduleColumns = SreviewScheduleColumns{
+// engScheduleDaysColumns holds the columns for table schedule_days.
+var engScheduleDaysColumns = EngScheduleDaysColumns{
 	Id:       "id",
 	LinkDate: "link_date",
 	Day1:     "day1",
@@ -42,39 +43,40 @@ var sreviewScheduleColumns = SreviewScheduleColumns{
 	Day8:     "day8",
 	Day13:    "day13",
 	Day21:    "day21",
+	Words:    "words",
 }
 
-// NewSreviewScheduleDao creates and returns a new DAO object for table data access.
-func NewSreviewScheduleDao() *SreviewScheduleDao {
-	return &SreviewScheduleDao{
-		group:   "s",
-		table:   "review_schedule",
-		columns: sreviewScheduleColumns,
+// NewEngScheduleDaysDao creates and returns a new DAO object for table data access.
+func NewEngScheduleDaysDao() *EngScheduleDaysDao {
+	return &EngScheduleDaysDao{
+		group:   "eng",
+		table:   "schedule_days",
+		columns: engScheduleDaysColumns,
 	}
 }
 
 // DB retrieves and returns the underlying raw database management object of current DAO.
-func (dao *SreviewScheduleDao) DB() gdb.DB {
+func (dao *EngScheduleDaysDao) DB() gdb.DB {
 	return g.DB(dao.group)
 }
 
 // Table returns the table name of current dao.
-func (dao *SreviewScheduleDao) Table() string {
+func (dao *EngScheduleDaysDao) Table() string {
 	return dao.table
 }
 
 // Columns returns all column names of current dao.
-func (dao *SreviewScheduleDao) Columns() SreviewScheduleColumns {
+func (dao *EngScheduleDaysDao) Columns() EngScheduleDaysColumns {
 	return dao.columns
 }
 
 // Group returns the configuration group name of database of current dao.
-func (dao *SreviewScheduleDao) Group() string {
+func (dao *EngScheduleDaysDao) Group() string {
 	return dao.group
 }
 
 // Ctx creates and returns the Model for current DAO, It automatically sets the context for current operation.
-func (dao *SreviewScheduleDao) Ctx(ctx context.Context) *gdb.Model {
+func (dao *EngScheduleDaysDao) Ctx(ctx context.Context) *gdb.Model {
 	return dao.DB().Model(dao.table).Safe().Ctx(ctx)
 }
 
@@ -84,6 +86,6 @@ func (dao *SreviewScheduleDao) Ctx(ctx context.Context) *gdb.Model {
 //
 // Note that, you should not Commit or Rollback the transaction in function f
 // as it is automatically handled by this function.
-func (dao *SreviewScheduleDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+func (dao *EngScheduleDaysDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
 	return dao.Ctx(ctx).Transaction(ctx, f)
 }

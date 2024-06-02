@@ -8,16 +8,18 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// Sspeak is the golang structure of table speak for DAO operations like Where/Data.
-type Sspeak struct {
-	g.Meta            `orm:"table:speak, do:true"`
+// EngWriteT is the golang structure of table write_t for DAO operations like Where/Data.
+type EngWriteT struct {
+	g.Meta            `orm:"table:write_t, do:true"`
 	Id                interface{} //
+	Word              interface{} //
+	Collections       interface{} //
 	Sentences         interface{} //
-	Linking           interface{} // 连读
-	Weakening         interface{} // 弱读
-	Contraction       interface{} // 缩读
-	Stress            interface{} // 重音
-	ErrToOtherWords   interface{} // 听成的其他单词
+	Linking           interface{} //
+	Weakening         interface{} //
+	Contraction       interface{} //
+	Stress            interface{} //
+	ErrToOtherWords   interface{} //
 	FamiliarityListen interface{} //
 	FirstMeetingDate  interface{} //
 	Tag               interface{} //
