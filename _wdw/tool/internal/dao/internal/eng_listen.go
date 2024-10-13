@@ -22,14 +22,15 @@ type EngListenDao struct {
 type EngListenColumns struct {
 	Id                string //
 	Sentences         string //
-	Linking           string //
-	Weakening         string //
-	Contraction       string //
-	Stress            string //
-	ErrToOtherWords   string //
+	Linking           string // 连读
+	Weakening         string // 弱读
+	Contraction       string // 缩读
+	Stress            string // 重音
+	ErrToOtherWords   string // 听成的其他单词
 	FamiliarityListen string //
 	FirstMeetingDate  string //
 	Topic             string //
+	Link              string // 网络链接
 }
 
 // engListenColumns holds the columns for table listen.
@@ -44,6 +45,7 @@ var engListenColumns = EngListenColumns{
 	FamiliarityListen: "familiarity_listen",
 	FirstMeetingDate:  "first_meeting_date",
 	Topic:             "topic",
+	Link:              "link",
 }
 
 // NewEngListenDao creates and returns a new DAO object for table data access.

@@ -44,6 +44,7 @@ type EngStardictColumns struct {
 	SenseGroup                 string //
 	SenseGroup1                string //
 	SenseGroup2                string //
+	SenseGroup2Desc            string //
 	SimilarWordSpelling        string // 形近区分
 	SynonymGroup               string // 近义区分所属词组
 	SynonymGroupDesc           string // 近义区分所属词描述
@@ -61,6 +62,7 @@ type EngStardictColumns struct {
 	Root                       string // 含义或者已经不是单词型的词根
 	RootExchange               string // 单词词性变化后的变形所属于的词根分组
 	Affix                      string // 词缀及解释
+	PrimaryInSenseGroup        string // 在意群里是领头羊的地位，根节点。格式：0,1,2 表示在三个意群里都是根节点
 }
 
 // engStardictColumns holds the columns for table stardict.
@@ -89,6 +91,7 @@ var engStardictColumns = EngStardictColumns{
 	SenseGroup:                 "sense_group",
 	SenseGroup1:                "sense_group_1",
 	SenseGroup2:                "sense_group_2",
+	SenseGroup2Desc:            "sense_group_2_desc",
 	SimilarWordSpelling:        "similar_word_spelling",
 	SynonymGroup:               "synonym_group",
 	SynonymGroupDesc:           "synonym_group_desc",
@@ -106,6 +109,7 @@ var engStardictColumns = EngStardictColumns{
 	Root:                       "root",
 	RootExchange:               "root_exchange",
 	Affix:                      "affix",
+	PrimaryInSenseGroup:        "primary_in_sense_group",
 }
 
 // NewEngStardictDao creates and returns a new DAO object for table data access.

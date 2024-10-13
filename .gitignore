@@ -11,6 +11,7 @@ debug.log*
 cypress/videos/
 cypress/screenshots/
 .vscode/
+.history
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

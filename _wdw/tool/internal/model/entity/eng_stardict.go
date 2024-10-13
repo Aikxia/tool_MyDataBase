@@ -30,6 +30,7 @@ type EngStardict struct {
 	SenseGroup                 string `json:"sense_group"                   orm:"sense_group"                  ` //
 	SenseGroup1                string `json:"sense_group_1"                 orm:"sense_group_1"                ` //
 	SenseGroup2                string `json:"sense_group_2"                 orm:"sense_group_2"                ` //
+	SenseGroup2Desc            string `json:"sense_group_2_desc"            orm:"sense_group_2_desc"           ` //
 	SimilarWordSpelling        string `json:"similar_word_spelling"         orm:"similar_word_spelling"        ` // 形近区分
 	SynonymGroup               string `json:"synonym_group"                 orm:"synonym_group"                ` // 近义区分所属词组
 	SynonymGroupDesc           string `json:"synonym_group_desc"            orm:"synonym_group_desc"           ` // 近义区分所属词描述
@@ -47,4 +48,5 @@ type EngStardict struct {
 	Root                       string `json:"root"                          orm:"root"                         ` // 含义或者已经不是单词型的词根
 	RootExchange               string `json:"root_exchange"                 orm:"root_exchange"                ` // 单词词性变化后的变形所属于的词根分组
 	Affix                      string `json:"affix"                         orm:"affix"                        ` // 词缀及解释
+	PrimaryInSenseGroup        string `json:"primary_in_sense_group"        orm:"primary_in_sense_group"       ` // 在意群里是领头羊的地位，根节点。格式：0,1,2 表示在三个意群里都是根节点
 }

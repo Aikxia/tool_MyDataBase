@@ -35,6 +35,7 @@ type EngStardict struct {
 	SenseGroup                 interface{} //
 	SenseGroup1                interface{} //
 	SenseGroup2                interface{} //
+	SenseGroup2Desc            interface{} //
 	SimilarWordSpelling        interface{} // 形近区分
 	SynonymGroup               interface{} // 近义区分所属词组
 	SynonymGroupDesc           interface{} // 近义区分所属词描述
@@ -52,4 +53,5 @@ type EngStardict struct {
 	Root                       interface{} // 含义或者已经不是单词型的词根
 	RootExchange               interface{} // 单词词性变化后的变形所属于的词根分组
 	Affix                      interface{} // 词缀及解释
+	PrimaryInSenseGroup        interface{} // 在意群里是领头羊的地位，根节点。格式：0,1,2 表示在三个意群里都是根节点
 }

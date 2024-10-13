@@ -20,30 +20,32 @@ type EngScheduleDaysDao struct {
 
 // EngScheduleDaysColumns defines and stores column names for table schedule_days.
 type EngScheduleDaysColumns struct {
-	Id       string //
-	LinkDate string //
-	Day1     string //
-	Day2     string //
-	Day3     string //
-	Day5     string //
-	Day8     string //
-	Day13    string //
-	Day21    string //
-	Words    string //
+	Id               string //
+	LinkDate         string //
+	Day1             string //
+	Day2             string //
+	Day3             string //
+	Day5             string //
+	Day8             string //
+	Day13            string //
+	Day21            string //
+	Words            string //
+	FlashAssociation string // 背单词时联想到的中文含义但是就是想不起来对应的英文
 }
 
 // engScheduleDaysColumns holds the columns for table schedule_days.
 var engScheduleDaysColumns = EngScheduleDaysColumns{
-	Id:       "id",
-	LinkDate: "link_date",
-	Day1:     "day1",
-	Day2:     "day2",
-	Day3:     "day3",
-	Day5:     "day5",
-	Day8:     "day8",
-	Day13:    "day13",
-	Day21:    "day21",
-	Words:    "words",
+	Id:               "id",
+	LinkDate:         "link_date",
+	Day1:             "day1",
+	Day2:             "day2",
+	Day3:             "day3",
+	Day5:             "day5",
+	Day8:             "day8",
+	Day13:            "day13",
+	Day21:            "day21",
+	Words:            "words",
+	FlashAssociation: "flashAssociation",
 }
 
 // NewEngScheduleDaysDao creates and returns a new DAO object for table data access.
