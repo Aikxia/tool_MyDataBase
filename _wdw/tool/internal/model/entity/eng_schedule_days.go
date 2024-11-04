@@ -17,4 +17,5 @@ type EngScheduleDays struct {
 	Day21            string `json:"day_21"            orm:"day21"            ` //
 	Words            string `json:"words"             orm:"words"            ` //
 	FlashAssociation string `json:"flash_association" orm:"flashAssociation" ` // 背单词时联想到的中文含义但是就是想不起来对应的英文
+	Sentences        string `json:"sentences"         orm:"sentences"        ` // 方便记忆这些词的组句
 }

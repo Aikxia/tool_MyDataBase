@@ -48,5 +48,6 @@ type EngStardict struct {
 	Root                       string `json:"root"                          orm:"root"                         ` // 含义或者已经不是单词型的词根
 	RootExchange               string `json:"root_exchange"                 orm:"root_exchange"                ` // 单词词性变化后的变形所属于的词根分组
 	Affix                      string `json:"affix"                         orm:"affix"                        ` // 词缀及解释
+	Suffix                     string `json:"suffix"                        orm:"suffix"                       ` //
 	PrimaryInSenseGroup        string `json:"primary_in_sense_group"        orm:"primary_in_sense_group"       ` // 在意群里是领头羊的地位，根节点。格式：0,1,2 表示在三个意群里都是根节点
 }

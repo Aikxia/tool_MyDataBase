@@ -6,14 +6,10 @@ package entity
 
 // EngSpeak is the golang structure for table eng_speak.
 type EngSpeak struct {
-	Id                int    `json:"id"                 orm:"id"                 ` //
-	Sentences         string `json:"sentences"          orm:"sentences"          ` //
-	Linking           string `json:"linking"            orm:"linking"            ` // 连读
-	Weakening         string `json:"weakening"          orm:"weakening"          ` // 弱读
-	Contraction       string `json:"contraction"        orm:"contraction"        ` // 缩读
-	Stress            string `json:"stress"             orm:"stress"             ` // 重音
-	ErrToOtherWords   string `json:"err_to_other_words" orm:"err_to_other_words" ` // 听成的其他单词
-	FamiliarityListen int    `json:"familiarity_listen" orm:"familiarity_listen" ` //
-	FirstMeetingDate  string `json:"first_meeting_date" orm:"first_meeting_date" ` //
-	Tag               string `json:"tag"                orm:"tag"                ` //
+	Id           int    `json:"id"             orm:"id"           ` //
+	Conversation string `json:"conversation"   orm:"conversation" ` //
+	Familiarity  int    `json:"familiarity"    orm:"familiarity"  ` //
+	Tag          string `json:"tag"            orm:"tag"          ` //
+	Tag1         string `json:"tag_1"          orm:"tag1"         ` //
+	PeiceTableId int    `json:"peice_table_id" orm:"peiceTableId" ` // 对应peice的id
 }

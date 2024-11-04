@@ -20,30 +20,22 @@ type EngSpeakDao struct {
 
 // EngSpeakColumns defines and stores column names for table speak.
 type EngSpeakColumns struct {
-	Id                string //
-	Sentences         string //
-	Linking           string // 连读
-	Weakening         string // 弱读
-	Contraction       string // 缩读
-	Stress            string // 重音
-	ErrToOtherWords   string // 听成的其他单词
-	FamiliarityListen string //
-	FirstMeetingDate  string //
-	Tag               string //
+	Id           string //
+	Conversation string //
+	Familiarity  string //
+	Tag          string //
+	Tag1         string //
+	PeiceTableId string // 对应peice的id
 }
 
 // engSpeakColumns holds the columns for table speak.
 var engSpeakColumns = EngSpeakColumns{
-	Id:                "id",
-	Sentences:         "sentences",
-	Linking:           "linking",
-	Weakening:         "weakening",
-	Contraction:       "contraction",
-	Stress:            "stress",
-	ErrToOtherWords:   "err_to_other_words",
-	FamiliarityListen: "familiarity_listen",
-	FirstMeetingDate:  "first_meeting_date",
-	Tag:               "tag",
+	Id:           "id",
+	Conversation: "conversation",
+	Familiarity:  "familiarity",
+	Tag:          "tag",
+	Tag1:         "tag1",
+	PeiceTableId: "peiceTableId",
 }
 
 // NewEngSpeakDao creates and returns a new DAO object for table data access.

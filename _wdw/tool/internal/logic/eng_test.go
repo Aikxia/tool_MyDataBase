@@ -14,21 +14,20 @@ import (
 
 	"github.com/gogf/gf/container/gset"
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	"github.com/gogf/gf/util/gconv"
 )
 
 var (
-	days_to_add []int = []int{1, 2, 3, 5, 8, 13, 21}
+	days_to_add []int  = []int{1, 2, 3, 5, 8, 13, 21}
+	PIECE       string = "PIECE"
 )
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-announce 多指首次宣布大家感兴趣或可满足大家好奇心的事情。
-declare 侧重正式就某事清楚明白地宣布。
-proclaim 指官方宣布重大事件或施政方针，语体比announce正式。
-pronounce 词义与announce,declare接近，但较多用于指法律判决方面的宣布。
-advertise 指通过文字和图像资料等的反复宣传而引起公众的注意，有时隐含令人不快或言过其实的意味。
-broadcast 专指利用广播或电视传播消息或发表见解。
-publish 专指通过报刊或其它媒介向公众公布事情。
+colour 普通用词，含义笼统。可指人工的着色，也可指天然的着色。
+dye 多指使用染料改变物体的颜色，如染织品或头发等。
+paint 指为装饰等目的而把油漆或涂料等物涂于物体表面。
+stain 多指用化学或其它方法使物体着色
 `
 	isCheckFreq := false
 
@@ -40,7 +39,7 @@ publish 专指通过报刊或其它媒介向公众公布事情。
 		}
 	}
 
-	groups := `语言,交流,宣布`
+	groups := `工业,,染色`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -132,7 +131,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 	dateStr := ""
 	today := time.Time{}
 	if false {
-		dateStr = "2024-06-08"
+		dateStr = "2023-09-24"
 		today, _ = time.Parse("2006-01-02", dateStr)
 	} else {
 		today = time.Now()
@@ -158,12 +157,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 			Day8:     allDays[5],
 			Day13:    allDays[6],
 			Day21:    allDays[7],
-			Words: `franchise,franchiser,nominate,nominal,checklist,succession,successive,ethic,affirmative,affirm,proclaim,
-clarification,implement,Latin,Jewish,Arabian,Portuguese,Swiss,soviet,euro,endow,endowment,slogan,
-lease,leaseholder,commercialise,discounter,voucher,coupon,invoice,taxation,levy,tariff,dutiable,
-,,vote,ambition,hint,declare,viewpoint,standpoint,outlook,suggest,state,,announce,clarify,assist,encourage,
-monitor,admit,African,European,harmony,steadily,finance,fund,donate,advertise,purchase,afford,
-,retailer,promotion,swap,receipt,tax,duty`,
+			Words:    `proverb,extra-curricular,dull,qustion,bracket,cheerleader,screenplay,productively,Assess,distraction,commas,eye-catching,recruit,shanty,elder,admire,reservation,stall,statue,sightseeing,tomb,unearthe,Summarise,samurai,paint,glory`,
 		})
 }
 
@@ -174,13 +168,17 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	var results []*entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(context.Background()).WhereGTE(dao.EngScheduleDays.Columns().Day21, date_str).Scan(&results)
 	words, eudic, group2 := []string{}, gset.New(), gset.New()
+	pieceDays := []string{}
 	for _, v := range results {
-		if v.Day1 == date_str || v.Day2 == date_str || v.Day3 == date_str || v.Day5 == date_str || v.Day8 == date_str || v.Day13 == date_str || v.Day21 == date_str {
+		if v.Day1 == date_str || v.Day2 == date_str || v.Day3 == date_str || v.Day5 == date_str || v.Day8 == date_str {
 			d := entity.EngScheduleDays{}
-			dao.EngScheduleDays.Ctx(context.Background()).Where(do.EngScheduleDays{LinkDate: v.LinkDate}).Fields(
-				dao.EngScheduleDays.Columns().Words).Scan(&d)
-			words = append(words, d.Words)
-
+			if v.Words != PIECE {
+				dao.EngScheduleDays.Ctx(context.Background()).Where(do.EngScheduleDays{LinkDate: v.LinkDate}).Fields(
+					dao.EngScheduleDays.Columns().Words).Scan(&d)
+				words = append(words, d.Words)
+			} else {
+				pieceDays = append(pieceDays, v.LinkDate)
+			}
 		}
 	}
 	wordsStr := strings.Join(words, ",")
@@ -211,4 +209,51 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	}
 	//SenseGroup2
 	println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(words, ",")))
+
+	//听力，写作，mindMap
+	pieceTableIds := []string{}
+	EngPiece := []*entity.EngPiece{}
+	dao.EngPiece.Ctx(context.Background()).WhereIn(dao.EngPiece.Columns().FirstMeetingDate, pieceDays).Scan(&EngPiece)
+	for _, v := range EngPiece {
+		pieceTableIds = append(pieceTableIds, gconv.String(v.Id))
+	}
+	pieceTableIds1 := strings.Join(pieceTableIds, ",")
+	println(fmt.Sprintf("select * from listen where pieceTableId in (%s);", pieceTableIds1))
+	println(fmt.Sprintf("select * from write_t where pieceTableId in (%s);", pieceTableIds1))
+	println(fmt.Sprintf("select * from mind_map where pieceTableId in (%s);", pieceTableIds1))
+}
+
+func Test_根据piece表生成schedule_days数据(t *testing.T) {
+	piece := []entity.EngPiece{}
+	dao.EngPiece.Ctx(context.Background()).Scan(&piece)
+	for _, v := range piece {
+		var s *entity.EngScheduleDays
+		dao.EngScheduleDays.Ctx(context.Background()).Where(do.EngScheduleDays{LinkDate: v.FirstMeetingDate, Words: PIECE}).Scan(&s)
+		if s == nil {
+			dateStr := v.FirstMeetingDate
+			today, _ := time.Parse("2006-01-02", dateStr)
+			allDays := []string{dateStr}
+			for _, days := range days_to_add {
+				days -= 1
+				newDate := today.AddDate(0, 0, days)
+				newDateStr := newDate.Format("2006-01-02")
+				allDays = append(allDays, newDateStr)
+			}
+
+			dao.EngScheduleDays.Ctx(context.Background()).Insert(
+				do.EngScheduleDays{
+					LinkDate: allDays[0],
+					Day1:     allDays[1],
+					Day2:     allDays[2],
+					Day3:     allDays[3],
+					Day5:     allDays[4],
+					Day8:     allDays[5],
+					Day13:    allDays[6],
+					Day21:    allDays[7],
+					Words:    PIECE,
+				})
+		}
+
+	}
+
 }

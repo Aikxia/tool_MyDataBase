@@ -31,6 +31,7 @@ type EngScheduleDaysColumns struct {
 	Day21            string //
 	Words            string //
 	FlashAssociation string // 背单词时联想到的中文含义但是就是想不起来对应的英文
+	Sentences        string // 方便记忆这些词的组句
 }
 
 // engScheduleDaysColumns holds the columns for table schedule_days.
@@ -46,6 +47,7 @@ var engScheduleDaysColumns = EngScheduleDaysColumns{
 	Day21:            "day21",
 	Words:            "words",
 	FlashAssociation: "flashAssociation",
+	Sentences:        "sentences",
 }
 
 // NewEngScheduleDaysDao creates and returns a new DAO object for table data access.

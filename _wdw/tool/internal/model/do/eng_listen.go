@@ -12,14 +12,19 @@ import (
 type EngListen struct {
 	g.Meta            `orm:"table:listen, do:true"`
 	Id                interface{} //
-	Sentences         interface{} //
+	FiratSentences    interface{} // 最开始听出的句子
+	CorrectSentences  interface{} // 正确真正的句子
+	ErrToOtherWords   interface{} // 听成的其他单词
+	Note              interface{} // 笔记，记录改句的问题
+	Translation       interface{} // 不懂中文意思
 	Linking           interface{} // 连读
 	Weakening         interface{} // 弱读
 	Contraction       interface{} // 缩读
 	Stress            interface{} // 重音
-	ErrToOtherWords   interface{} // 听成的其他单词
+	Repeat            interface{} // 需要我反复读提高熟练度
 	FamiliarityListen interface{} //
-	FirstMeetingDate  interface{} //
-	Topic             interface{} //
-	Link              interface{} // 网络链接
+	WrongMean         interface{} // 1=会错意了
+	NewWords          interface{} // 生词
+	PieceTableId      interface{} // 对应peice的id
+	Source1           interface{} // 更细的来源比如视频的时间戳
 }

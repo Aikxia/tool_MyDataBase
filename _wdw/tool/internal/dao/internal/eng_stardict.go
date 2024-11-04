@@ -62,6 +62,7 @@ type EngStardictColumns struct {
 	Root                       string // 含义或者已经不是单词型的词根
 	RootExchange               string // 单词词性变化后的变形所属于的词根分组
 	Affix                      string // 词缀及解释
+	Suffix                     string //
 	PrimaryInSenseGroup        string // 在意群里是领头羊的地位，根节点。格式：0,1,2 表示在三个意群里都是根节点
 }
 
@@ -109,6 +110,7 @@ var engStardictColumns = EngStardictColumns{
 	Root:                       "root",
 	RootExchange:               "root_exchange",
 	Affix:                      "affix",
+	Suffix:                     "suffix",
 	PrimaryInSenseGroup:        "primary_in_sense_group",
 }
 

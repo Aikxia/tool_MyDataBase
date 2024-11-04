@@ -22,4 +22,5 @@ type EngScheduleDays struct {
 	Day21            interface{} //
 	Words            interface{} //
 	FlashAssociation interface{} // 背单词时联想到的中文含义但是就是想不起来对应的英文
+	Sentences        interface{} // 方便记忆这些词的组句
 }
