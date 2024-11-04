@@ -210,7 +210,7 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	//SenseGroup2
 	println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(words, ",")))
 
-	//听力，写作，mindMap
+	//听力，写作，读
 	pieceTableIds := []string{}
 	EngPiece := []*entity.EngPiece{}
 	dao.EngPiece.Ctx(context.Background()).WhereIn(dao.EngPiece.Columns().FirstMeetingDate, pieceDays).Scan(&EngPiece)
@@ -218,9 +218,13 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		pieceTableIds = append(pieceTableIds, gconv.String(v.Id))
 	}
 	pieceTableIds1 := strings.Join(pieceTableIds, ",")
-	println(fmt.Sprintf("select * from listen where pieceTableId in (%s);", pieceTableIds1))
-	println(fmt.Sprintf("select * from write_t where pieceTableId in (%s);", pieceTableIds1))
-	println(fmt.Sprintf("select * from mind_map where pieceTableId in (%s);", pieceTableIds1))
+
+	println(fmt.Sprintf(`	
+	select * FROM 
+	listen
+	--writting
+	--reading 
+	where pieceTableId in (%s);`, pieceTableIds1))
 }
 
 func Test_根据piece表生成schedule_days数据(t *testing.T) {
