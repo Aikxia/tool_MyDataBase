@@ -41,7 +41,7 @@ def todayswords():
         or r.get("day21")==date_str:
             dateStr=r.get("link_date")
             linkDaysArr.append(dateStr)
-            results=Excute('SELECT * FROM stardict WHERE first_meeting_date = %s',(dateStr,))
+            results=Excute('SELECT * FROM stardict WHERE firstMeetingDate = %s',(dateStr,))
             oneDay = {
                 "dateStr": dateStr,
                 "count": len(results),
@@ -49,7 +49,7 @@ def todayswords():
             }
             allDays.append(oneDay)
     
-    # results=query('SELECT * FROM stardict WHERE first_meeting_date IN ({})'.format(','.join('%s' for _ in range(len((linkDaysArr))))),linkDaysArr)
+    # results=query('SELECT * FROM stardict WHERE firstMeetingDate IN ({})'.format(','.join('%s' for _ in range(len((linkDaysArr))))),linkDaysArr)
 
 
 
@@ -65,15 +65,15 @@ def GetTreeData(results:list, key:str,value:str="") -> list:
     sense_group_map = {}
     # 遍历结果列表
     for item in results:
-        # 获取 "sense_group" 字段的值作为键
+        # 获取 "senseGroup" 字段的值作为键
         sense_group_key = item[key]
 
         if value!="":
-            # 获取 "sense_group_1" 字段的值，这里我们假设它是一个字符串
+            # 获取 "senseGroup1" 字段的值，这里我们假设它是一个字符串
             sense_group_value = item[value]
 
             if sense_group_value!="" and sense_group_value!=None:
-                # 如果 "sense_group_1" 字段已经是字符串数组，直接使用
+                # 如果 "senseGroup1" 字段已经是字符串数组，直接使用
                 # 如果不是，将其转换为一个字符串数组
                 if isinstance(sense_group_value, list):
                     sense_group_value = sense_group_value
@@ -158,9 +158,9 @@ def Excute(queryStr, args=()) -> list: #*args会导致 cursor.execute(queryStr,a
 # 获取意群中的所有一级二级目录,通过树形图tree_1to2显示
 @app.route('/query/tree_1to2', methods=['GET'])
 def tree_1to2():
-    # results=query('SELECT * FROM stardict WHERE "sense_group" IS not NULL',None) #会报错TypeError: object of type 'NoneType' has no len()
-    results=Excute('SELECT * FROM stardict WHERE sense_group IS not NULL')
-    data_structure=GetTreeData(results,'sense_group','sense_group_1')
+    # results=query('SELECT * FROM stardict WHERE "senseGroup" IS not NULL',None) #会报错TypeError: object of type 'NoneType' has no len()
+    results=Excute('SELECT * FROM stardict WHERE senseGroup IS not NULL')
+    data_structure=GetTreeData(results,'senseGroup','senseGroup1')
     return jsonify(data_structure)
 
 # 获取意群中的所有三级及其以上目录,通过树形图tree_3toN显示
@@ -170,16 +170,16 @@ def tree_3toN():
     data = request.get_json()
     # 从 JSON 数据中获取 'label' 字段的值
     label = data.get('label')
-    results=Excute('SELECT * FROM stardict WHERE sense_group_1 = %s', (label,))
-    data_structure=GetTreeData(results,'sense_group_2')
+    results=Excute('SELECT * FROM stardict WHERE senseGroup1 = %s', (label,))
+    data_structure=GetTreeData(results,'senseGroup2')
     return jsonify(data_structure)
 
 # 获取3级意群的信息
-@app.route('/query/sense_group_2', methods=['POST'])
+@app.route('/query/senseGroup2', methods=['POST'])
 def senseGroup_2():
     data = request.get_json()
     label = data.get('label')
-    results=Excute('SELECT * FROM stardict WHERE sense_group_2 = %s', (label,))
+    results=Excute('SELECT * FROM stardict WHERE senseGroup2 = %s', (label,))
     return jsonify(results)
 
 #插入从今天起的记忆曲线日历

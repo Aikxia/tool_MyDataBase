@@ -24,10 +24,13 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-colour 普通用词，含义笼统。可指人工的着色，也可指天然的着色。
-dye 多指使用染料改变物体的颜色，如染织品或头发等。
-paint 指为装饰等目的而把油漆或涂料等物涂于物体表面。
-stain 多指用化学或其它方法使物体着色
+break 常用词，含义广泛，多指猛然用力将坚硬物打破或损坏。
+burst 指某物因内部外部压力过大而出现严重破裂、爆开或胀破。
+crack 多指因长期使用或经受压力，物体表面呈现裂纹、裂口或破裂、裂开，但一般没成碎片。
+crush 指用力把东西压破或变形。
+fracture 比crack的破裂程度更深更严重，常指断裂，医学上指骨折。
+shatter 指破裂为许多支离破碎的碎片，多用指易碎事物。
+smash 指突然而猛烈地重击某物，使之破碎或完全变形。
 `
 	isCheckFreq := false
 
@@ -39,7 +42,7 @@ stain 多指用化学或其它方法使物体着色
 		}
 	}
 
-	groups := `工业,,染色`
+	groups := `学习,物理,破裂`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -100,15 +103,15 @@ func Test_生成意群json文件(t *testing.T) {
 
 	//3个意群都不为空的
 	var results []*entity.EngStardict
-	dao.EngStardict.Ctx(context.Background()).WhereNotNull(dao.EngStardict.Columns().SenseGroup).Fields("DISTINCT sense_group").Scan(&results)
+	dao.EngStardict.Ctx(context.Background()).WhereNotNull(dao.EngStardict.Columns().SenseGroup).Fields("DISTINCT senseGroup").Scan(&results)
 	for _, v := range results {
 		data[v.SenseGroup] = make(map[string][]string)
 		var results1 []*entity.EngStardict
-		dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().SenseGroup, v.SenseGroup).Fields("DISTINCT sense_group_1,sense_group_2,sense_group").Scan(&results1)
+		dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().SenseGroup, v.SenseGroup).Fields("DISTINCT senseGroup1,senseGroup2,senseGroup").Scan(&results1)
 		for _, v1 := range results1 {
 			var results2 []*entity.EngStardict
 			dao.EngStardict.Ctx(context.Background()).Where(do.EngStardict{SenseGroup: v1.SenseGroup, SenseGroup1: v1.SenseGroup1}).WhereNotNull(dao.EngStardict.Columns().SenseGroup2).
-				Fields("DISTINCT sense_group_2").Scan(&results2)
+				Fields("DISTINCT senseGroup2").Scan(&results2)
 			res := []string{}
 			for _, v2 := range results2 {
 				res = append(res, v2.SenseGroup2)
@@ -157,7 +160,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 			Day8:     allDays[5],
 			Day13:    allDays[6],
 			Day21:    allDays[7],
-			Words:    `proverb,extra-curricular,dull,qustion,bracket,cheerleader,screenplay,productively,Assess,distraction,commas,eye-catching,recruit,shanty,elder,admire,reservation,stall,statue,sightseeing,tomb,unearthe,Summarise,samurai,paint,glory`,
+			Words:    `italicise,ham,pineapple,muffin,Sweetmeat,sweetbread,quicksand,hammer,restroom,carve,era,symbolise,civilised,whereby,phrasal`,
 		})
 }
 
@@ -171,11 +174,8 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	pieceDays := []string{}
 	for _, v := range results {
 		if v.Day1 == date_str || v.Day2 == date_str || v.Day3 == date_str || v.Day5 == date_str || v.Day8 == date_str {
-			d := entity.EngScheduleDays{}
 			if v.Words != PIECE {
-				dao.EngScheduleDays.Ctx(context.Background()).Where(do.EngScheduleDays{LinkDate: v.LinkDate}).Fields(
-					dao.EngScheduleDays.Columns().Words).Scan(&d)
-				words = append(words, d.Words)
+				words = append(words, v.Words)
 			} else {
 				pieceDays = append(pieceDays, v.LinkDate)
 			}
@@ -222,8 +222,8 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	println(fmt.Sprintf(`	
 	select * FROM 
 	listen
-	--writting
-	--reading 
+	-- writting
+	-- reading 
 	where pieceTableId in (%s);`, pieceTableIds1))
 }
 

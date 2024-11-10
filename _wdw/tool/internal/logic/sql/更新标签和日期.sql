@@ -1,20 +1,18 @@
-SET @my_list = 'implication';
+SET @my_list = '';
 
 UPDATE stardict
 
 SET
     tag = CASE
-        WHEN tag NOT LIKE '%真经%' THEN CONCAT(tag, ' 真经')
+        WHEN tag NOT LIKE '%真经%' THEN CONCAT(tag, '')
         ELSE tag
         -- 替换多余的标签
         -- tag = REPLACE(tag, '807', '真经')
     END,
-    first_meeting_date = CASE
-        WHEN (
-            first_meeting_date IS NULL
-            OR first_meeting_date = ''
-        ) THEN '2023-06-02'
-        ELSE first_meeting_date
+    firstMeetingDate = CASE
+        WHEN (firstMeetingDate IS NULL OR firstMeetingDate='') THEN '2024-11-05'
+        ELSE firstMeetingDate
     END
 WHERE
-    FIND_IN_SET(sw, @my_list) > 0;
+    FIND_IN_SET(word, @my_list) > 0;
+    

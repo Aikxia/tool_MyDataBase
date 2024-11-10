@@ -8,19 +8,19 @@ import (
 	"tool/internal/dao/internal"
 )
 
-// internalEngMindMapDao is internal type for wrapping internal DAO implements.
-type internalEngMindMapDao = *internal.EngMindMapDao
+// internalEngNetworkDao is internal type for wrapping internal DAO implements.
+type internalEngNetworkDao = *internal.EngNetworkDao
 
-// engMindMapDao is the data access object for table mind_map.
+// engNetworkDao is the data access object for table network.
 // You can define custom methods on it to extend its functionality as you wish.
-type engMindMapDao struct {
-	internalEngMindMapDao
+type engNetworkDao struct {
+	internalEngNetworkDao
 }
 
 var (
-	// EngMindMap is globally public accessible object for table mind_map operations.
-	EngMindMap = engMindMapDao{
-		internal.NewEngMindMapDao(),
+	// EngNetwork is globally public accessible object for table network operations.
+	EngNetwork = engNetworkDao{
+		internal.NewEngNetworkDao(),
 	}
 )
 

@@ -322,45 +322,45 @@ export default {
         },
         // 音频
         {
-          title: "sense_group_eudic",
+          title: "senseGroupEudic",
           label: "所属意群(欧路词典)",
-          field: "sense_group_eudic",
+          field: "senseGroupEudic",
           visible: true,
         },
         {
-          title: "sense_group_desc_eudic",
+          title: "senseGroupEudicDesc",
           label: "所属意群(欧路词典)描述",
-          field: "sense_group_desc_eudic",
+          field: "senseGroupEudicDesc",
           visible: false,
         },
         {
-          title: "sense_group",
+          title: "senseGroup",
           label: "所属意群,顶级目录",
-          field: "sense_group",
+          field: "senseGroup",
           visible: true,
         },
         {
-          title: "sense_group_1",
+          title: "senseGroup1",
           label: "所属意群,次级目录",
-          field: "sense_group_1",
+          field: "senseGroup1",
           visible: true,
         },
         {
-          title: "sense_group_2",
+          title: "senseGroup2",
           label: "所属意群,次次",
-          field: "sense_group_2",
+          field: "senseGroup2",
           visible: true,
         },
         {
-          title: "similar_word_spelling",
+          title: "spellSimilar",
           label: "结构类似的词",
-          field: "similar_word_spelling",
+          field: "spellSimilar",
           visible: false,
         },
         {
-          title: "first_meeting_date",
+          title: "firstMeetingDate",
           label: "首次记忆日期",
-          field: "first_meeting_date",
+          field: "firstMeetingDate",
           visible: false,
         },
         {
@@ -376,39 +376,39 @@ export default {
           visible: false,
         },
         {
-          title: "familiarity_read",
+          title: "familiarityRead",
           label: "读的熟悉度",
-          field: "familiarity_read",
+          field: "familiarityRead",
           visible: true,
         },
         {
-          title: "familiarity_listen",
+          title: "familiarityListen",
           label: "听的熟悉度",
-          field: "familiarity_listen",
+          field: "familiarityListen",
           visible: true,
         },
         {
-          title: "familiarity_write",
+          title: "familiarityWrite",
           label: "写的熟悉度",
-          field: "familiarity_write",
+          field: "familiarityWrite",
           visible: true,
         },
         {
-          title: "familiarity_speak",
+          title: "familiaritySpeak",
           label: "说的熟悉度",
-          field: "familiarity_speak",
+          field: "familiaritySpeak",
           visible: true,
         },
         {
-          title: "translation_myself_inChinese",
+          title: "transCN",
           label: "我认为的中文释义,结合了所读资料以及实际应用",
-          field: "translation_myself_inChinese",
+          field: "transCN",
           visible: true,
         },
         {
-          title: "translation_myself_inEnglish",
+          title: "transEN",
           label: "我自己的英文释义",
-          field: "translation_myself_inEnglish",
+          field: "transEN",
           visible: true,
         },
       ],
@@ -507,7 +507,7 @@ export default {
     },
     details_open(label) {
       this.$http
-        .post(`http://localhost:8081/query/sense_group_2`, { label: label })
+        .post(`http://localhost:8081/query/senseGroup2`, { label: label })
         .then(({ data }) => {
           this.data_SenseGroup_inner = [];
           data.forEach((item) => {
@@ -526,7 +526,7 @@ export default {
     // 监听 sharedData 计算属性的变化
     currentSenseGroup2(newValue, oldValue) {
       this.$http
-        .post(`http://localhost:8081/query/sense_group_2`, { label: newValue })
+        .post(`http://localhost:8081/query/senseGroup2`, { label: newValue })
         .then(({ data }) => {
           this.data_SenseGroup = [];
           data.forEach((item) => {
