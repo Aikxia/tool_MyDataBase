@@ -64,7 +64,12 @@ type EngStardictColumns struct {
 	RootExchange        string // 单词词性变化后的变形所属于的词根分组
 	Affix               string // 词缀及解释
 	Suffix              string //
-	PrimaryInSenseGroup string // 在意群里是领头羊的地位，根节点。格式：0,1,2 表示在三个意群里都是根节点
+	Association         string // 联想，连接旧知识点
+	Output              string // 输出
+	CompressAndTeach    string // 压缩知识点, 教别人这个知识点时我会说
+	Custom              string // 符合习俗和习惯
+	AssociationTips     string // 可能用得到的联想关键词
+	CheckEveryday       string // 暂时需要每天都看的单词
 }
 
 // engStardictColumns holds the columns for table stardict.
@@ -113,7 +118,12 @@ var engStardictColumns = EngStardictColumns{
 	RootExchange:        "root_exchange",
 	Affix:               "affix",
 	Suffix:              "suffix",
-	PrimaryInSenseGroup: "primary_in_sense_group",
+	Association:         "association",
+	Output:              "output",
+	CompressAndTeach:    "compressAndTeach",
+	Custom:              "custom",
+	AssociationTips:     "associationTips",
+	CheckEveryday:       "checkEveryday",
 }
 
 // NewEngStardictDao creates and returns a new DAO object for table data access.

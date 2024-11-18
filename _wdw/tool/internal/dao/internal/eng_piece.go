@@ -20,28 +20,30 @@ type EngPieceDao struct {
 
 // EngPieceColumns defines and stores column names for table piece.
 type EngPieceColumns struct {
-	Id               string //
-	Level            string // 难度等级
-	FirstMeetingDate string //
-	Source           string // 来源
-	Source1          string // 来源1
-	Content          string //
-	Link             string // 网络链接
-	Topic            string //
-	Type             string // 1=是听力相关 2=阅读完整文章
+	Id                   string //
+	Level                string // 难度等级
+	FirstMeetingDate     string //
+	Source               string // 来源
+	Source1              string // 来源1
+	Content              string // 内容，听力文章的总结
+	Link                 string // 网络链接
+	Topic                string //
+	Type                 string // 1=是听力相关 2=阅读完整文章
+	MainIdeaAndShorthand string // 主旨和速记
 }
 
 // engPieceColumns holds the columns for table piece.
 var engPieceColumns = EngPieceColumns{
-	Id:               "id",
-	Level:            "level",
-	FirstMeetingDate: "first_meeting_date",
-	Source:           "source",
-	Source1:          "source1",
-	Content:          "content",
-	Link:             "link",
-	Topic:            "topic",
-	Type:             "type",
+	Id:                   "id",
+	Level:                "level",
+	FirstMeetingDate:     "first_meeting_date",
+	Source:               "source",
+	Source1:              "source1",
+	Content:              "content",
+	Link:                 "link",
+	Topic:                "topic",
+	Type:                 "type",
+	MainIdeaAndShorthand: "mainIdeaAndShorthand",
 }
 
 // NewEngPieceDao creates and returns a new DAO object for table data access.

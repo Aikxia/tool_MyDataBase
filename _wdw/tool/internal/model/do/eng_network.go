@@ -12,6 +12,7 @@ import (
 type EngNetwork struct {
 	g.Meta           `orm:"table:network, do:true"`
 	Id               interface{} //
+	FirstMeetDate    interface{} //
 	Idea             interface{} // 单词或中文知识点
 	Inputs           interface{} //
 	Group            interface{} //
@@ -34,7 +35,6 @@ type EngNetwork struct {
 	Forecast         interface{} // 预测会在哪里出错,比如是发音还是语法
 	Custom           interface{} // 符合习俗和习惯
 	Netspeak         interface{} // 网络用语
-	FirstMeetingDate interface{} //
 	QA               interface{} // 提问和找到的答案
 	Other            interface{} //
 	Level            interface{} // 级别数字越小越花时间了解

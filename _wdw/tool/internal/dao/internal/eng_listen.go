@@ -38,6 +38,7 @@ type EngListenColumns struct {
 	PieceTableId               string // 对应peice的id
 	Source1                    string // 更细的来源比如视频的时间戳
 	LinkWhenListen             string // 做听力时可以从这些方面联想
+	RetellAndContrast          string // 复述并对比
 }
 
 // engListenColumns holds the columns for table listen.
@@ -60,6 +61,7 @@ var engListenColumns = EngListenColumns{
 	PieceTableId:               "pieceTableId",
 	Source1:                    "source1",
 	LinkWhenListen:             "linkWhenListen",
+	RetellAndContrast:          "retellAndContrast",
 }
 
 // NewEngListenDao creates and returns a new DAO object for table data access.

@@ -55,5 +55,10 @@ type EngStardict struct {
 	RootExchange        interface{} // 单词词性变化后的变形所属于的词根分组
 	Affix               interface{} // 词缀及解释
 	Suffix              interface{} //
-	PrimaryInSenseGroup interface{} // 在意群里是领头羊的地位，根节点。格式：0,1,2 表示在三个意群里都是根节点
+	Association         interface{} // 联想，连接旧知识点
+	Output              interface{} // 输出
+	CompressAndTeach    interface{} // 压缩知识点, 教别人这个知识点时我会说
+	Custom              interface{} // 符合习俗和习惯
+	AssociationTips     interface{} // 可能用得到的联想关键词
+	CheckEveryday       interface{} // 暂时需要每天都看的单词
 }

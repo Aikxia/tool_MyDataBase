@@ -24,13 +24,11 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-break 常用词，含义广泛，多指猛然用力将坚硬物打破或损坏。
-burst 指某物因内部外部压力过大而出现严重破裂、爆开或胀破。
-crack 多指因长期使用或经受压力，物体表面呈现裂纹、裂口或破裂、裂开，但一般没成碎片。
-crush 指用力把东西压破或变形。
-fracture 比crack的破裂程度更深更严重，常指断裂，医学上指骨折。
-shatter 指破裂为许多支离破碎的碎片，多用指易碎事物。
-smash 指突然而猛烈地重击某物，使之破碎或完全变形。
+explain 含义广，最普通用词，指把某事向原来不了解、不清楚的人解释明白、说清楚等。
+interpret 着重以特殊的知识、经验来解释难理解的事情。
+illustrate 多指用实例或插图、图表加以说明。
+clarify 指把已发生的事件。情况和现状说清楚。
+account 说明某事物如何符合自然法则或逻辑。
 `
 	isCheckFreq := false
 
@@ -42,7 +40,7 @@ smash 指突然而猛烈地重击某物，使之破碎或完全变形。
 		}
 	}
 
-	groups := `学习,物理,破裂`
+	groups := `语言,交流,解释说明`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -160,7 +158,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 			Day8:     allDays[5],
 			Day13:    allDays[6],
 			Day21:    allDays[7],
-			Words:    `italicise,ham,pineapple,muffin,Sweetmeat,sweetbread,quicksand,hammer,restroom,carve,era,symbolise,civilised,whereby,phrasal`,
+			Words:    `relic,Cypress,archaeologist,flowerbed,flowerport,pajamas,dying,tusk,trunk,antelopes,binocular,cut-out,,Cultural,fact,wind,participation,habitat`,
 		})
 }
 
@@ -223,8 +221,54 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	select * FROM 
 	listen
 	-- writting
-	-- reading 
+	-- reading
+	-- speak 
 	where pieceTableId in (%s);`, pieceTableIds1))
+
+	//network 从first_meeting_date暂时只记忆4天
+	networkDays := []string{}
+	before4days := time.Now().AddDate(0, 0, -4)
+	DistinctDays, _ := dao.EngStardict.Ctx(context.Background()).WhereGTE(dao.EngStardict.Columns().CheckEveryday, before4days).Fields(dao.EngStardict.Columns().CheckEveryday).Distinct().All()
+	for _, v := range DistinctDays {
+		n := entity.EngStardict{}
+		gconv.Struct(v, &n)
+		networkDays = append(networkDays, "'"+n.CheckEveryday+"'")
+	}
+	println(fmt.Sprintf(`
+	SELECT  
+	id,
+    word, 
+    phonetic,
+    checkEveryday,
+    phoneticSimilar,
+    exchange,
+    primary_association,
+    translation,  
+     otherTrans, 
+    frq,
+    senseGroup,  
+    senseGroup1,  
+    senseGroup2, 
+    senseGroup2Desc, 
+    firstMeetingDate,  
+    familiarityRead,   
+    familiarityListen,  
+    transCN,  
+    phoneticSimilar,
+	  word,   
+    spellSimilar, 
+    synonymGroup, 
+    synonymGroupDesc,
+    antonym, 
+    common_collection, 
+    sentences,  
+    root, 
+    root_exchange,
+    affix
+	FROM sqlite3.stardict 
+	WHERE checkEveryday in (%s)
+	ORDER BY checkEveryday,frq;`, strings.Join(networkDays, ",")))
+
 }
 
 func Test_根据piece表生成schedule_days数据(t *testing.T) {

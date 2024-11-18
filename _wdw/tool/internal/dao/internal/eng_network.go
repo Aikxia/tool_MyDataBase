@@ -21,6 +21,7 @@ type EngNetworkDao struct {
 // EngNetworkColumns defines and stores column names for table network.
 type EngNetworkColumns struct {
 	Id               string //
+	FirstMeetDate    string //
 	Idea             string // 单词或中文知识点
 	Inputs           string //
 	Group            string //
@@ -43,7 +44,6 @@ type EngNetworkColumns struct {
 	Forecast         string // 预测会在哪里出错,比如是发音还是语法
 	Custom           string // 符合习俗和习惯
 	Netspeak         string // 网络用语
-	FirstMeetingDate string //
 	QA               string // 提问和找到的答案
 	Other            string //
 	Level            string // 级别数字越小越花时间了解
@@ -52,6 +52,7 @@ type EngNetworkColumns struct {
 // engNetworkColumns holds the columns for table network.
 var engNetworkColumns = EngNetworkColumns{
 	Id:               "id",
+	FirstMeetDate:    "firstMeetDate",
 	Idea:             "idea",
 	Inputs:           "inputs",
 	Group:            "group",
@@ -74,7 +75,6 @@ var engNetworkColumns = EngNetworkColumns{
 	Forecast:         "forecast",
 	Custom:           "custom",
 	Netspeak:         "netspeak",
-	FirstMeetingDate: "first_meeting_date",
 	QA:               "QA",
 	Other:            "other",
 	Level:            "level",

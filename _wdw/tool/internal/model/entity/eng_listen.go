@@ -24,4 +24,5 @@ type EngListen struct {
 	PieceTableId               int    `json:"piece_table_id"                orm:"pieceTableId"               ` // 对应peice的id
 	Source1                    string `json:"source_1"                      orm:"source1"                    ` // 更细的来源比如视频的时间戳
 	LinkWhenListen             string `json:"link_when_listen"              orm:"linkWhenListen"             ` // 做听力时可以从这些方面联想
+	RetellAndContrast          string `json:"retell_and_contrast"           orm:"retellAndContrast"          ` // 复述并对比
 }

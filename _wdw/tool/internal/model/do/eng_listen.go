@@ -29,4 +29,5 @@ type EngListen struct {
 	PieceTableId               interface{} // 对应peice的id
 	Source1                    interface{} // 更细的来源比如视频的时间戳
 	LinkWhenListen             interface{} // 做听力时可以从这些方面联想
+	RetellAndContrast          interface{} // 复述并对比
 }
