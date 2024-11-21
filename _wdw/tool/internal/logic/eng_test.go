@@ -24,11 +24,8 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-explain 含义广，最普通用词，指把某事向原来不了解、不清楚的人解释明白、说清楚等。
-interpret 着重以特殊的知识、经验来解释难理解的事情。
-illustrate 多指用实例或插图、图表加以说明。
-clarify 指把已发生的事件。情况和现状说清楚。
-account 说明某事物如何符合自然法则或逻辑。
+equal 指几个物或事在数目、数量、重量、程度或价值等方面完全相等。
+equivalent 指几个物或事彼此对等，或者具有同等的价值、效果或意义等。
 `
 	isCheckFreq := false
 
@@ -40,7 +37,7 @@ account 说明某事物如何符合自然法则或逻辑。
 		}
 	}
 
-	groups := `语言,交流,解释说明`
+	groups := `描述形容,情况分析,经受`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -131,8 +128,8 @@ func Test_生成意群json文件(t *testing.T) {
 func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 	dateStr := ""
 	today := time.Time{}
-	if false {
-		dateStr = "2023-09-24"
+	if true {
+		dateStr = "2023-11-20"
 		today, _ = time.Parse("2006-01-02", dateStr)
 	} else {
 		today = time.Now()
@@ -158,7 +155,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 			Day8:     allDays[5],
 			Day13:    allDays[6],
 			Day21:    allDays[7],
-			Words:    `relic,Cypress,archaeologist,flowerbed,flowerport,pajamas,dying,tusk,trunk,antelopes,binocular,cut-out,,Cultural,fact,wind,participation,habitat`,
+			Words:    `aspect,insist,presidential,muscle,catholic,pursue,investigate,combination,somewhat,contemporary,criminal,abortion,beneath,liberal,legislation,accuse,characteristic,prosecutor,agenda,arrest,opponent,Arab,album,coalition,Mexican,manufacturer,quote,investigator,reduction,numerous,elsewhere,enforcement,congressional,enhance,evaluate,missile,commission,veteran,tablespoon,ally`,
 		})
 }
 
@@ -199,7 +196,7 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		words = append(words, v.Sw)
 	}
 	//欧陆意群
-	println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(words, ",")))
+	// println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(words, ",")))
 	s, words = []entity.EngStardict{}, []string{}
 	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().SenseGroup2, group2.Slice()).Scan(&s)
 	for _, v := range s {
@@ -235,7 +232,6 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		networkDays = append(networkDays, "'"+n.CheckEveryday+"'")
 	}
 	println(fmt.Sprintf(`
-	SELECT  
 	id,
     word, 
     phonetic,
@@ -264,10 +260,23 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
     sentences,  
     root, 
     root_exchange,
-    affix
+    affix,
+   suffix,
+	association,
+	output,
+	compressAndTeach,
+	custom,
+   checkEveryday
 	FROM sqlite3.stardict 
 	WHERE checkEveryday in (%s)
 	ORDER BY checkEveryday,frq;`, strings.Join(networkDays, ",")))
+
+	println(fmt.Sprintf(`
+	SELECT  
+	*
+	FROM network
+	WHERE firstMeetDate in (%s)
+	ORDER BY firstMeetDate;`, strings.Join(networkDays, ",")))
 
 }
 
@@ -304,4 +313,15 @@ func Test_根据piece表生成schedule_days数据(t *testing.T) {
 
 	}
 
+}
+
+func Test_根据标记生词顺序单词数据(t *testing.T) {
+	s, words := []entity.EngStardict{}, []string{}
+	d := time.Now().Format("2006-01-02")
+	dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().FirstMeetingDate, d).Order(dao.EngStardict.Columns().Frq).Scan(&s)
+	for _, v := range s {
+		words = append(words, v.Word)
+	}
+	println(len(words))
+	println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(words, ",")))
 }

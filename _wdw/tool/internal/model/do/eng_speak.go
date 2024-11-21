@@ -16,5 +16,5 @@ type EngSpeak struct {
 	Familiarity  interface{} //
 	Tag          interface{} //
 	Tag1         interface{} //
-	PeiceTableId interface{} // 对应peice的id
+	PieceTableId interface{} // 对应peice的id
 }

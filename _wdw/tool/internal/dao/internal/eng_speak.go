@@ -25,7 +25,7 @@ type EngSpeakColumns struct {
 	Familiarity  string //
 	Tag          string //
 	Tag1         string //
-	PeiceTableId string // 对应peice的id
+	PieceTableId string // 对应peice的id
 }
 
 // engSpeakColumns holds the columns for table speak.
@@ -35,7 +35,7 @@ var engSpeakColumns = EngSpeakColumns{
 	Familiarity:  "familiarity",
 	Tag:          "tag",
 	Tag1:         "tag1",
-	PeiceTableId: "peiceTableId",
+	PieceTableId: "pieceTableId",
 }
 
 // NewEngSpeakDao creates and returns a new DAO object for table data access.

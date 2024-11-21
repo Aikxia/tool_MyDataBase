@@ -11,5 +11,5 @@ type EngSpeak struct {
 	Familiarity  int    `json:"familiarity"    orm:"familiarity"  ` //
 	Tag          string `json:"tag"            orm:"tag"          ` //
 	Tag1         string `json:"tag_1"          orm:"tag1"         ` //
-	PeiceTableId int    `json:"peice_table_id" orm:"peiceTableId" ` // 对应peice的id
+	PieceTableId int    `json:"piece_table_id" orm:"pieceTableId" ` // 对应peice的id
 }
