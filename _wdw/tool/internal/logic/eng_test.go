@@ -15,6 +15,7 @@ import (
 	"github.com/gogf/gf/container/gset"
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/util/gconv"
+	"github.com/gogf/gf/v2/frame/g"
 )
 
 var (
@@ -24,8 +25,12 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-equal 指几个物或事在数目、数量、重量、程度或价值等方面完全相等。
-equivalent 指几个物或事彼此对等，或者具有同等的价值、效果或意义等。
+accumulate 几乎可用于指任何事物量的增加，侧重连续不断地，一点一滴地聚积。
+amass 着重大量地积聚，尤指对如金钱、珠宝等有价值东西的大量积聚。
+collect 普通用词，多用于指物，侧重指有区别地作选择或有安排有计划地把零散物集中起来。
+gather 普通用词，指人或物或抽象事物都可用。侧重于围绕一个中心的集合、聚集。
+heap 主要指把沙、石、煤、草等堆高，不强调整齐。
+pile 着重指比较整齐地把东西堆积在一起。
 `
 	isCheckFreq := false
 
@@ -37,13 +42,13 @@ equivalent 指几个物或事彼此对等，或者具有同等的价值、效果
 		}
 	}
 
-	groups := `描述形容,情况分析,经受`
+	groups := `动作,,聚集`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
 		v1 := strings.Split(v, " ")
 		s := &entity.EngStardict{}
-		dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().Word, v).Scan(&s)
+		dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().Word, v1[0]).Scan(&s)
 		if s == nil {
 			println("找不到单词", v)
 			continue
@@ -129,7 +134,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 	dateStr := ""
 	today := time.Time{}
 	if true {
-		dateStr = "2023-11-20"
+		dateStr = "2024-11-25"
 		today, _ = time.Parse("2006-01-02", dateStr)
 	} else {
 		today = time.Now()
@@ -155,7 +160,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 			Day8:     allDays[5],
 			Day13:    allDays[6],
 			Day21:    allDays[7],
-			Words:    `aspect,insist,presidential,muscle,catholic,pursue,investigate,combination,somewhat,contemporary,criminal,abortion,beneath,liberal,legislation,accuse,characteristic,prosecutor,agenda,arrest,opponent,Arab,album,coalition,Mexican,manufacturer,quote,investigator,reduction,numerous,elsewhere,enforcement,congressional,enhance,evaluate,missile,commission,veteran,tablespoon,ally`,
+			Words:    `aide,infant,heel,contest,organic,proposed,propose,sophisticated,cow,etc,nerve,narrative,Islam,modest,curious,flavor,cholesterol,adjustment,sue,assert,naked,shrug,institutional,borrow,mortgage,sanction,consciousness,devote,province,ease,seize,nomination,discourse,subsequent,exceed,sin,tactic,headline,invasion,quarterback,exhibit,rope,chase,colonial,gaze,pregnancy,reinforce,swear,dare,sigh,defendant,virtue,couch,alliance,mess,shine,adolescent,resign,counseling,salmon,surgeon,rape,continuous,integrate,presidency,slam,curve,integrity,evident,essence,suburban,estimated,fold,humanity`,
 		})
 }
 
@@ -214,13 +219,15 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	}
 	pieceTableIds1 := strings.Join(pieceTableIds, ",")
 
-	println(fmt.Sprintf(`	
-	select * FROM 
-	listen
-	-- writting
-	-- reading
-	-- speak 
-	where pieceTableId in (%s);`, pieceTableIds1))
+	if len(pieceTableIds) > 0 {
+		println(fmt.Sprintf(`	
+		select * FROM 
+		listen
+		-- writting
+		-- reading
+		-- speak 
+		where pieceTableId in (%s);`, pieceTableIds1))
+	}
 
 	//network 从first_meeting_date暂时只记忆4天
 	networkDays := []string{}
@@ -231,52 +238,68 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		gconv.Struct(v, &n)
 		networkDays = append(networkDays, "'"+n.CheckEveryday+"'")
 	}
-	println(fmt.Sprintf(`
-	id,
-    word, 
-    phonetic,
-    checkEveryday,
-    phoneticSimilar,
-    exchange,
-    primary_association,
-    translation,  
-     otherTrans, 
-    frq,
-    senseGroup,  
-    senseGroup1,  
-    senseGroup2, 
-    senseGroup2Desc, 
-    firstMeetingDate,  
-    familiarityRead,   
-    familiarityListen,  
-    transCN,  
-    phoneticSimilar,
-	  word,   
-    spellSimilar, 
-    synonymGroup, 
-    synonymGroupDesc,
-    antonym, 
-    common_collection, 
-    sentences,  
-    root, 
-    root_exchange,
-    affix,
-   suffix,
-	association,
-	output,
-	compressAndTeach,
-	custom,
-   checkEveryday
-	FROM sqlite3.stardict 
-	WHERE checkEveryday in (%s)
-	ORDER BY checkEveryday,frq;`, strings.Join(networkDays, ",")))
+	if len(networkDays) > 0 {
+		println("四天内需要每日记忆的单词")
+		// 	println(fmt.Sprintf(`
+		// 	SELECT
+		// 	id,
+		// 	word,
+		// 	phonetic,
+		// 	checkEveryday,
+		// 	phoneticSimilar,
+		// 	exchange,
+		// 	primary_association,
+		// 	translation,
+		// 	 otherTrans,
+		// 	frq,
+		// 	senseGroup,
+		// 	senseGroup1,
+		// 	senseGroup2,
+		// 	senseGroup2Desc,
+		// 	firstMeetingDate,
+		// 	familiarityRead,
+		// 	familiarityListen,
+		// 	transCN,
+		// 	phoneticSimilar,
+		// 	  word,
+		// 	spellSimilar,
+		// 	synonymGroup,
+		// 	synonymGroupDesc,
+		// 	antonym,
+		// 	common_collection,
+		// 	sentences,
+		// 	root,
+		// 	root_exchange,
+		// 	affix,
+		//    suffix,
+		// 	association,
+		// 	output,
+		// 	compressAndTeach,
+		// 	custom,
+		//    checkEveryday
+		// 	FROM sqlite3.stardict
+		// 	WHERE checkEveryday in (%s)
+		// 	ORDER BY checkEveryday,frq;`, strings.Join(networkDays, ",")))
 
-	println(fmt.Sprintf(`
-	SELECT  
-	*
-	FROM network
-	WHERE firstMeetDate in (%s)
-	ORDER BY firstMeetDate;`, strings.Join(networkDays, ",")))
+		println(fmt.Sprintf(`WHERE checkEveryday in (%s)`, strings.Join(networkDays, ",")))
+
+		DistinctDays, _ = dao.EngNetwork.Ctx(context.Background()).WhereGTE(dao.EngNetwork.Columns().FirstMeetDate, before4days).Fields(dao.EngNetwork.Columns().FirstMeetDate).Distinct().All()
+		networkDays = []string{}
+		for _, v := range DistinctDays {
+			n := entity.EngNetwork{}
+			gconv.Struct(v, &n)
+			networkDays = append(networkDays, "'"+n.FirstMeetDate+"'")
+		}
+		if len(networkDays) > 0 {
+			println(fmt.Sprintf(`
+			SELECT  
+			*
+			FROM network
+			WHERE firstMeetDate in (%s)
+			ORDER BY firstMeetDate;`, strings.Join(networkDays, ",")))
+		}
+
+	}
 
 }
 
@@ -318,10 +341,108 @@ func Test_根据piece表生成schedule_days数据(t *testing.T) {
 func Test_根据标记生词顺序单词数据(t *testing.T) {
 	s, words := []entity.EngStardict{}, []string{}
 	d := time.Now().Format("2006-01-02")
-	dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().FirstMeetingDate, d).Order(dao.EngStardict.Columns().Frq).Scan(&s)
+	if true {
+		d = "2024-11-26"
+	}
+	dao.EngStardict.Ctx(context.Background()).WhereLike(dao.EngStardict.Columns().FirstMeetingDate, d).Order(dao.EngStardict.Columns().Frq).Scan(&s)
 	for _, v := range s {
 		words = append(words, v.Word)
 	}
 	println(len(words))
+	println()
 	println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(words, ",")))
+}
+
+func Test_批量更新阅读熟练度(t *testing.T) {
+	level, words := 4, `abortion, arrest, opponent, coalition, Mexican, numerous, congressional, commission, embrace, refugee, hip, penalty, innocent, protest ,treaty, prior, funeral, prominent,
+representation, mere, pale, flee, counselor, pile,sue, assert, mortgage, sanction, discourse, tactic, invasion, virtue, alliance, counseling, salmon, surgeon, essence,,,,,,,,,`
+	wordsA := strings.Split(words, ", ")
+	for i := 0; i < len(wordsA); i++ {
+		w := wordsA[i]
+		if strings.Contains(w, "\n") {
+			wordsA[i] = ""
+			wordsA1 := strings.Split(w, ",\n")
+			wordsA = append(wordsA, wordsA1...)
+		} else if strings.Contains(w, ",") {
+			wordsA[i] = ""
+			wordsA1 := strings.Split(w, ",")
+			wordsA = append(wordsA, wordsA1...)
+		}
+	}
+	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Word, wordsA).Update(do.EngStardict{FamiliarityRead: level})
+
+}
+
+func Test_批量更新首次遇见时间(t *testing.T) {
+
+	res, _ := g.DB("eng").Query(context.Background(), `	SELECT  
+		   ROW_NUMBER() OVER (ORDER BY frq) AS row_num,
+		id,
+		word, 
+		phonetic,
+		checkEveryday,
+		phoneticSimilar,
+		exchange,
+		primary_association,
+		translation,  
+		otherTrans, 
+		frq,
+		senseGroup,  
+		senseGroup1,  
+		senseGroup2, 
+		senseGroup2Desc, 
+		phoneticSimilar, 
+		spellSimilar, 
+		antonym, 
+		common_collection, 
+		sentences,  
+		root, 
+		root_exchange,
+		association,
+		output,
+		compressAndTeach,
+		custom,
+		firstMeetingDate,
+	   checkEveryday
+		FROM sqlite3.stardict 
+		
+WHERE frq!=0 AND frq<=4000 AND firstMeetingDate!='0000-00-00' AND length(word)<=6;`)
+
+	arr := `church,victim,stock,reveal`
+	all := []int{}
+	for i, v := range res {
+		s := entity.EngStardict{}
+		gconv.Struct(v, &s)
+		if i <= 150 && !strings.Contains(arr, s.Word) {
+			all = append(all, s.Id)
+		}
+	}
+	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Id, all).Update(do.EngStardict{FirstMeetingDate: "0000-00-00"})
+
+}
+
+func Test_更新所有双逗号后面的熟悉词汇的首次遇见时间(t *testing.T) {
+
+	res, _ := dao.EngScheduleDays.Ctx(context.Background()).All()
+
+	all := []string{}
+	for _, v := range res {
+		s := entity.EngScheduleDays{}
+		gconv.Struct(v, &s)
+		// if strings.Contains(s.Words, "motion") {
+		// 	break
+		// }
+		s.Words = strings.Replace(s.Words, "\n", "", -1)
+		s.Words = strings.Replace(s.Words, "\r", "", -1)
+		arr := strings.Split(s.Words, ",,")
+		if len(arr) >= 2 {
+			arr1 := strings.Split(arr[1], ",")
+			all = append(all, arr1...)
+			if len(arr) > 2 {
+				fmt.Printf("s.LinkDate: %v\n", s.LinkDate)
+			}
+		}
+	}
+	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Word, all).Update(do.EngStardict{FirstMeetingDate: "0000-00-00"})
+
 }
