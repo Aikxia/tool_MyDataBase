@@ -82,7 +82,7 @@ func main() {
 			}
 		}
 	}
-	len1, result, HearedCount, zql := len(randMap), "", 0, 0
+	len1, errResult, rightResult, HearedCount, errInput, rightInput := len(randMap), "", "", 0, 0, 0
 	for {
 	newRand:
 		if HearedCount == len1 {
@@ -97,7 +97,6 @@ func main() {
 			for _, w1 := range w.EngStardicts {
 			speak: //判断频率，先念单词再念短语然后输入一次作为听写结果
 				if w1.Frq <= frq {
-					result += (w1.Word + "：")
 					golang_tts.SpeakText(w1.Word + "。")
 					if w1.PrimaryAssociation != "" {
 						golang_tts.SpeakText(w1.PrimaryAssociation)
@@ -113,21 +112,33 @@ func main() {
 						continue
 					case "n": //nerver dictate
 						nerverDictate = 1
+					case "e": //end
+						goto end
 					default:
-						result += (input + "\n")
 						if input != w1.Word {
+							errResult += (w1.Word + "：" + input + "\n")
 							w1.ErrDictation++
 							w1.ErrRecordDictation += (input + "。")
+							rightInput++
 						} else {
-							zql++
+							rightResult += (w1.Word + "：" + input + "\n")
+							errInput++
 						}
 						w1.AllDictation += 1
 					}
-					dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: w1.Id}).Update(do.EngStardict{AllDictation: w1.AllDictation, ErrDictation: w1.ErrDictation, ErrRecordDictation: w1.ErrRecordDictation, NeedntDictation: nerverDictate})
+					// dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: w1.Id}).Update(do.EngStardict{AllDictation: w1.AllDictation, ErrDictation: w1.ErrDictation, ErrRecordDictation: w1.ErrRecordDictation, NeedntDictation: nerverDictate})
 				}
 			}
 			goto newRand
 		}
 	}
-	fmt.Printf("\n正确率:%.2f，错误汇总："+result, float64(zql)/float64(len(all)))
+end:
+	zqlFloat := float64(errInput) / float64(rightInput+errInput)
+	fmt.Printf("\n正确率:%.2f，正确汇总：%s\n错误汇总：%s", zqlFloat, rightResult, errResult)
+	dao.EngDictation.Ctx(ctx).Insert(do.EngDictation{
+		StartTime: gtime.Now().String(),
+		Right:     rightResult,
+		Err:       errResult,
+		Zql:       zqlFloat,
+	})
 }
