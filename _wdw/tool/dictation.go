@@ -13,7 +13,12 @@ import (
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/os/gtime"
 	"github.com/gogf/gf/v2/util/grand"
-	golang_tts "github.com/zhaopuyang/golang-tts"
+
+	// golang_tts "github.com/zhaopuyang/golang-tts"
+
+	htgotts "github.com/hegedustibor/htgo-tts"
+	handlers "github.com/hegedustibor/htgo-tts/handlers"
+	voices "github.com/hegedustibor/htgo-tts/voices"
 )
 
 //Google TTS API  收费不贵
@@ -51,7 +56,6 @@ import (
 */
 
 func main() {
-
 	ctx := context.Background()
 	frq := 8000                                               //大于改频率的不听写
 	before3days := gtime.Now().AddDate(0, 0, -7).StartOfDay() //目前听写前三天的
@@ -83,6 +87,7 @@ func main() {
 		}
 	}
 	len1, errResult, rightResult, HearedCount, errInput, rightInput := len(randMap), "", "", 0, 0, 0
+	speech := htgotts.Speech{Folder: "audio", Language: voices.EnglishUK, Handler: &handlers.Native{}}
 	for {
 	newRand:
 		if HearedCount == len1 {
@@ -97,9 +102,10 @@ func main() {
 			for _, w1 := range w.EngStardicts {
 			speak: //判断频率，先念单词再念短语然后输入一次作为听写结果
 				if w1.Frq <= frq {
-					golang_tts.SpeakText(w1.Word + "。")
+					// golang_tts.SpeakText(w1.Word + "。")
+					speech.Speak(w1.Word + "。")
 					if w1.PrimaryAssociation != "" {
-						golang_tts.SpeakText(w1.PrimaryAssociation)
+						speech.Speak(w1.PrimaryAssociation)
 					}
 					input := ""
 					var nerverDictate interface{}
