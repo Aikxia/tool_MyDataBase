@@ -16,15 +16,15 @@ type EngStardict struct {
 	Definition          string `json:"definition"             orm:"definition"          ` //
 	Translation         string `json:"translation"            orm:"translation"         ` //
 	OtherTrans          string `json:"other_trans"            orm:"otherTrans"          ` //
-	TransCN             string `json:"trans_cn"               orm:"transCN"             ` //
-	TransEN             string `json:"trans_en"               orm:"transEN"             ` //
+	TransCN             string `json:"trans_cn"               orm:"transCN"             ` // 自己觉得实用的翻译的意思集合的顺序
+	TransEN             string `json:"trans_en"               orm:"transEN"             ` // 自己翻译的英英互译
 	Pos                 string `json:"pos"                    orm:"pos"                 ` //
 	Collins             int    `json:"collins"                orm:"collins"             ` //
 	Oxford              int    `json:"oxford"                 orm:"oxford"              ` //
 	Tag                 string `json:"tag"                    orm:"tag"                 ` //
 	Bnc                 int    `json:"bnc"                    orm:"bnc"                 ` //
 	Frq                 int    `json:"frq"                    orm:"frq"                 ` //
-	Exchange            string `json:"exchange"               orm:"exchange"            ` //
+	Exchange            string `json:"exchange"               orm:"exchange"            ` // | 类型 | 说明                                                       |  | ---- | ---------------------------------------------------------- |  | p    | 过去式（did）                                              |  | d    | 过去分词（done）                                           |  | i    | 现在分词（doing）                                          |  | 3    | 第三人称单数（does）                                       |  | r    | 形容词比较级（-er）                                        |  | t    | 形容词最高级（-est）                                       |  | s    | 名词复数形式                                               |  | 0    | Lemma，如 perceived 的 Lemma 是 perceive                   |  | 1    | Lemma 的变换形式，比如 s 代表 apples 是其 lemma 的复数形式 |
 	Detail              string `json:"detail"                 orm:"detail"              ` //
 	Audio               string `json:"audio"                  orm:"audio"               ` //
 	SenseGroupEudic     string `json:"sense_group_eudic"      orm:"senseGroupEudic"     ` //
@@ -56,4 +56,10 @@ type EngStardict struct {
 	Custom              string `json:"custom"                 orm:"custom"              ` // 符合习俗和习惯
 	AssociationTips     string `json:"association_tips"       orm:"associationTips"     ` // 可能用得到的联想关键词
 	CheckEveryday       string `json:"check_everyday"         orm:"checkEveryday"       ` // 暂时需要每天都看的单词
+	Mark                string `json:"mark"                   orm:"mark"                ` // 标记，比如已经进行过联想（4000频率以下）
+	DictationExtra      string `json:"dictation_extra"        orm:"dictationExtra"      ` // 额外的补充信息
+	NeedntDictation     int    `json:"neednt_dictation"       orm:"needntDictation"     ` // 1=不用再听写
+	ErrRecordDictation  string `json:"err_record_dictation"   orm:"errRecordDictation"  ` // 经常写错的记录
+	AllDictation        int    `json:"all_dictation"          orm:"allDictation"        ` // 听写次数
+	ErrDictation        int    `json:"err_dictation"          orm:"errDictation"        ` // 错误次数
 }

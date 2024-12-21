@@ -14,6 +14,7 @@ import (
 
 	"github.com/gogf/gf/container/gset"
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	"github.com/gogf/gf/os/gtime"
 	"github.com/gogf/gf/util/gconv"
 	"github.com/gogf/gf/v2/frame/g"
 )
@@ -25,12 +26,10 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-accumulate 几乎可用于指任何事物量的增加，侧重连续不断地，一点一滴地聚积。
-amass 着重大量地积聚，尤指对如金钱、珠宝等有价值东西的大量积聚。
-collect 普通用词，多用于指物，侧重指有区别地作选择或有安排有计划地把零散物集中起来。
-gather 普通用词，指人或物或抽象事物都可用。侧重于围绕一个中心的集合、聚集。
-heap 主要指把沙、石、煤、草等堆高，不强调整齐。
-pile 着重指比较整齐地把东西堆积在一起。
+inform 普通用词，指传达事实或信息，或指经过研究或调查而获得的事实或信息。
+acquaint 指提供有关信息或情况使某人熟悉某些过程或复杂的情况。
+notify 指正式通知需要注意的事情。
+advise 指正式通知某件重要事，所通知的事情与被通知的人有关。
 `
 	isCheckFreq := false
 
@@ -42,7 +41,7 @@ pile 着重指比较整齐地把东西堆积在一起。
 		}
 	}
 
-	groups := `动作,,聚集`
+	groups := `工作,,通知`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -133,7 +132,7 @@ func Test_生成意群json文件(t *testing.T) {
 func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 	dateStr := ""
 	today := time.Time{}
-	if true {
+	if false {
 		dateStr = "2024-11-25"
 		today, _ = time.Parse("2006-01-02", dateStr)
 	} else {
@@ -160,7 +159,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 			Day8:     allDays[5],
 			Day13:    allDays[6],
 			Day21:    allDays[7],
-			Words:    `aide,infant,heel,contest,organic,proposed,propose,sophisticated,cow,etc,nerve,narrative,Islam,modest,curious,flavor,cholesterol,adjustment,sue,assert,naked,shrug,institutional,borrow,mortgage,sanction,consciousness,devote,province,ease,seize,nomination,discourse,subsequent,exceed,sin,tactic,headline,invasion,quarterback,exhibit,rope,chase,colonial,gaze,pregnancy,reinforce,swear,dare,sigh,defendant,virtue,couch,alliance,mess,shine,adolescent,resign,counseling,salmon,surgeon,rape,continuous,integrate,presidency,slam,curve,integrity,evident,essence,suburban,estimated,fold,humanity`,
+			Words:    `repave,high-schoolers,cost-effective,Directorship,skyrocket,insult,terrific,start-off,managerial,electronics,bacon,loneliness,habitual,socializing,irrationally,strip,kindergarten,near-sighted,up-to-date,Porter,corp,Corps`,
 		})
 }
 
@@ -229,17 +228,17 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		where pieceTableId in (%s);`, pieceTableIds1))
 	}
 
-	//network 从first_meeting_date暂时只记忆4天
+	//network 从first_meeting_date暂时只记忆3天
 	networkDays := []string{}
-	before4days := time.Now().AddDate(0, 0, -4)
-	DistinctDays, _ := dao.EngStardict.Ctx(context.Background()).WhereGTE(dao.EngStardict.Columns().CheckEveryday, before4days).Fields(dao.EngStardict.Columns().CheckEveryday).Distinct().All()
+	before3days := gtime.Now().AddDate(0, 0, -3).StartOfDay()
+	DistinctDays, _ := dao.EngStardict.Ctx(context.Background()).WhereGT(dao.EngStardict.Columns().CheckEveryday, before3days).Fields(dao.EngStardict.Columns().CheckEveryday).Distinct().All()
 	for _, v := range DistinctDays {
 		n := entity.EngStardict{}
 		gconv.Struct(v, &n)
 		networkDays = append(networkDays, "'"+n.CheckEveryday+"'")
 	}
 	if len(networkDays) > 0 {
-		println("四天内需要每日记忆的单词")
+		// println("四天内需要每日记忆的单词")
 		// 	println(fmt.Sprintf(`
 		// 	SELECT
 		// 	id,
@@ -283,7 +282,7 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 
 		println(fmt.Sprintf(`WHERE checkEveryday in (%s)`, strings.Join(networkDays, ",")))
 
-		DistinctDays, _ = dao.EngNetwork.Ctx(context.Background()).WhereGTE(dao.EngNetwork.Columns().FirstMeetDate, before4days).Fields(dao.EngNetwork.Columns().FirstMeetDate).Distinct().All()
+		DistinctDays, _ = dao.EngNetwork.Ctx(context.Background()).WhereGT(dao.EngNetwork.Columns().FirstMeetDate, before3days).Fields(dao.EngNetwork.Columns().FirstMeetDate).Distinct().All()
 		networkDays = []string{}
 		for _, v := range DistinctDays {
 			n := entity.EngNetwork{}
@@ -300,6 +299,17 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		}
 
 	}
+
+	//marked words 3 days ago
+	markedkDaysWords := []string{}
+	yesterday := gtime.Now().AddDate(0, 0, -1).StartOfDay()
+	all, _ := dao.EngStardict.Ctx(context.Background()).WhereNotNull(dao.EngStardict.Columns().Mark).WhereGT(dao.EngStardict.Columns().Mark, before3days).WhereNot(dao.EngStardict.Columns().Mark, yesterday).Fields(dao.EngStardict.Columns().Word).All()
+	for _, v := range all {
+		n := entity.EngStardict{}
+		gconv.Struct(v, &n)
+		markedkDaysWords = append(markedkDaysWords, n.Word)
+	}
+	println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(markedkDaysWords, ",")))
 
 }
 
@@ -444,5 +454,19 @@ func Test_更新所有双逗号后面的熟悉词汇的首次遇见时间(t *tes
 		}
 	}
 	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Word, all).Update(do.EngStardict{FirstMeetingDate: "0000-00-00"})
+
+}
+
+func Test_批量更新首次遇见时间1(t *testing.T) {
+
+	data := []entity.EngStardict{}
+	dao.EngStardict.Ctx(context.Background()).WhereNotNull(dao.EngStardict.Columns().PrimaryAssociation).WhereNot(dao.EngStardict.Columns().PrimaryAssociation, "").Scan(&data)
+
+	for _, v := range data {
+		if v.CommonCollection == "" {
+			dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().Id, v.Id).Update(do.EngStardict{CommonCollection: v.PrimaryAssociation})
+
+		}
+	}
 
 }

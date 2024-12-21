@@ -21,22 +21,23 @@ type EngListenDao struct {
 // EngListenColumns defines and stores column names for table listen.
 type EngListenColumns struct {
 	Id                         string //
+	Source1                    string // 更细的来源比如视频的时间戳
 	FiratSentences             string // 最开始听出的句子
 	CorrectSentences           string // 正确真正的句子
 	FirstAndCorrectCollections string //
-	ErrToOtherWords            string // 听成的其他单词
-	Note                       string // 笔记，记录改句的问题
-	Translation                string // 不懂中文意思
-	Linking                    string // 连读
+	Trans                      string // 不懂中文意思
+	Note                       string // 笔记记录听写，读法，选项总结等
+	NewWords                   string // 生词
+	Collections                string // 组词
+	Err2Others                 string // 听成的其他单词
 	Weakening                  string // 弱读
-	Contraction                string // 缩读
+	Rewrite                    string // 改写
+	GeneralConj                string // 总结听不出来的连词
 	Stress                     string // 重音
 	Repeat                     string // 需要我反复读提高熟练度
 	FamiliarityListen          string //
 	WrongMean                  string // 1=会错意了
-	NewWords                   string // 生词
 	PieceTableId               string // 对应peice的id
-	Source1                    string // 更细的来源比如视频的时间戳
 	LinkWhenListen             string // 做听力时可以从这些方面联想
 	RetellAndContrast          string // 复述并对比
 }
@@ -44,22 +45,23 @@ type EngListenColumns struct {
 // engListenColumns holds the columns for table listen.
 var engListenColumns = EngListenColumns{
 	Id:                         "id",
+	Source1:                    "source1",
 	FiratSentences:             "firatSentences",
 	CorrectSentences:           "correctSentences",
 	FirstAndCorrectCollections: "firstAndCorrectCollections",
-	ErrToOtherWords:            "err_to_other_words",
+	Trans:                      "trans",
 	Note:                       "note",
-	Translation:                "translation",
-	Linking:                    "linking",
+	NewWords:                   "newWords",
+	Collections:                "collections",
+	Err2Others:                 "err2others",
 	Weakening:                  "weakening",
-	Contraction:                "contraction",
+	Rewrite:                    "rewrite",
+	GeneralConj:                "generalConj",
 	Stress:                     "stress",
 	Repeat:                     "repeat",
 	FamiliarityListen:          "familiarity_listen",
 	WrongMean:                  "wrongMean",
-	NewWords:                   "newWords",
 	PieceTableId:               "pieceTableId",
-	Source1:                    "source1",
 	LinkWhenListen:             "linkWhenListen",
 	RetellAndContrast:          "retellAndContrast",
 }

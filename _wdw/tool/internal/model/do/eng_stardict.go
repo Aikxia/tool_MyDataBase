@@ -21,15 +21,15 @@ type EngStardict struct {
 	Definition          interface{} //
 	Translation         interface{} //
 	OtherTrans          interface{} //
-	TransCN             interface{} //
-	TransEN             interface{} //
+	TransCN             interface{} // 自己觉得实用的翻译的意思集合的顺序
+	TransEN             interface{} // 自己翻译的英英互译
 	Pos                 interface{} //
 	Collins             interface{} //
 	Oxford              interface{} //
 	Tag                 interface{} //
 	Bnc                 interface{} //
 	Frq                 interface{} //
-	Exchange            interface{} //
+	Exchange            interface{} // | 类型 | 说明                                                       |  | ---- | ---------------------------------------------------------- |  | p    | 过去式（did）                                              |  | d    | 过去分词（done）                                           |  | i    | 现在分词（doing）                                          |  | 3    | 第三人称单数（does）                                       |  | r    | 形容词比较级（-er）                                        |  | t    | 形容词最高级（-est）                                       |  | s    | 名词复数形式                                               |  | 0    | Lemma，如 perceived 的 Lemma 是 perceive                   |  | 1    | Lemma 的变换形式，比如 s 代表 apples 是其 lemma 的复数形式 |
 	Detail              interface{} //
 	Audio               interface{} //
 	SenseGroupEudic     interface{} //
@@ -61,4 +61,10 @@ type EngStardict struct {
 	Custom              interface{} // 符合习俗和习惯
 	AssociationTips     interface{} // 可能用得到的联想关键词
 	CheckEveryday       interface{} // 暂时需要每天都看的单词
+	Mark                interface{} // 标记，比如已经进行过联想（4000频率以下）
+	DictationExtra      interface{} // 额外的补充信息
+	NeedntDictation     interface{} // 1=不用再听写
+	ErrRecordDictation  interface{} // 经常写错的记录
+	AllDictation        interface{} // 听写次数
+	ErrDictation        interface{} // 错误次数
 }

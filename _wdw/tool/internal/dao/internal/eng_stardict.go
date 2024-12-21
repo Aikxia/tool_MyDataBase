@@ -30,15 +30,15 @@ type EngStardictColumns struct {
 	Definition          string //
 	Translation         string //
 	OtherTrans          string //
-	TransCN             string //
-	TransEN             string //
+	TransCN             string // 自己觉得实用的翻译的意思集合的顺序
+	TransEN             string // 自己翻译的英英互译
 	Pos                 string //
 	Collins             string //
 	Oxford              string //
 	Tag                 string //
 	Bnc                 string //
 	Frq                 string //
-	Exchange            string //
+	Exchange            string // | 类型 | 说明                                                       |  | ---- | ---------------------------------------------------------- |  | p    | 过去式（did）                                              |  | d    | 过去分词（done）                                           |  | i    | 现在分词（doing）                                          |  | 3    | 第三人称单数（does）                                       |  | r    | 形容词比较级（-er）                                        |  | t    | 形容词最高级（-est）                                       |  | s    | 名词复数形式                                               |  | 0    | Lemma，如 perceived 的 Lemma 是 perceive                   |  | 1    | Lemma 的变换形式，比如 s 代表 apples 是其 lemma 的复数形式 |
 	Detail              string //
 	Audio               string //
 	SenseGroupEudic     string //
@@ -70,6 +70,12 @@ type EngStardictColumns struct {
 	Custom              string // 符合习俗和习惯
 	AssociationTips     string // 可能用得到的联想关键词
 	CheckEveryday       string // 暂时需要每天都看的单词
+	Mark                string // 标记，比如已经进行过联想（4000频率以下）
+	DictationExtra      string // 额外的补充信息
+	NeedntDictation     string // 1=不用再听写
+	ErrRecordDictation  string // 经常写错的记录
+	AllDictation        string // 听写次数
+	ErrDictation        string // 错误次数
 }
 
 // engStardictColumns holds the columns for table stardict.
@@ -124,6 +130,12 @@ var engStardictColumns = EngStardictColumns{
 	Custom:              "custom",
 	AssociationTips:     "associationTips",
 	CheckEveryday:       "checkEveryday",
+	Mark:                "mark",
+	DictationExtra:      "dictationExtra",
+	NeedntDictation:     "needntDictation",
+	ErrRecordDictation:  "errRecordDictation",
+	AllDictation:        "allDictation",
+	ErrDictation:        "errDictation",
 }
 
 // NewEngStardictDao creates and returns a new DAO object for table data access.
