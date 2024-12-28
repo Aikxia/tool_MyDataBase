@@ -19,6 +19,8 @@ import (
 	htgotts "github.com/hegedustibor/htgo-tts"
 	handlers "github.com/hegedustibor/htgo-tts/handlers"
 	voices "github.com/hegedustibor/htgo-tts/voices"
+
+	"tool/internal/logic"
 )
 
 //Google TTS API  收费不贵
@@ -67,6 +69,7 @@ func main() {
 	randMap := make(map[int]string)
 	all := []entity.EngStardict{}
 	dao.EngStardict.Ctx(ctx).WhereGT(dao.EngStardict.Columns().Mark, before3days).WhereLT(dao.EngStardict.Columns().Frq, frq+1).
+		WhereGT(dao.EngStardict.Columns().Frq, 0).
 		WhereNotNull(dao.EngStardict.Columns().PrimaryAssociation).
 		WhereNull(dao.EngStardict.Columns().NeedntDictation).Order().Scan(&all)
 	i := 0
@@ -88,6 +91,7 @@ func main() {
 	}
 	len1, errResult, rightResult, HearedCount, errInput, rightInput := len(randMap), "", "", 0, 0, 0
 	speech := htgotts.Speech{Folder: "audio", Language: voices.EnglishUK, Handler: &handlers.Native{}}
+	_ = speech
 	for {
 	newRand:
 		if HearedCount == len1 {
@@ -103,10 +107,11 @@ func main() {
 			speak: //判断频率，先念单词再念短语然后输入一次作为听写结果
 				if w1.Frq <= frq {
 					// golang_tts.SpeakText(w1.Word + "。")
-					speech.Speak(w1.Word + "。")
-					if w1.PrimaryAssociation != "" {
-						speech.Speak(w1.PrimaryAssociation)
-					}
+					// speech.Speak(w1.Word + "。")
+					// if w1.PrimaryAssociation != "" {
+					// 	speech.Speak(w1.PrimaryAssociation)
+					// }
+					logic.FindAudioAndSpeak("./audio/edge-tts/", w1.Word)
 					input := ""
 					var nerverDictate interface{}
 					_ = nerverDictate
@@ -147,4 +152,5 @@ end:
 		Err:       errResult,
 		Zql:       zqlFloat,
 	})
+
 }

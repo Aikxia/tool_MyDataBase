@@ -1,10 +1,12 @@
 package logic
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
 	"testing"
 	"time"
@@ -16,7 +18,6 @@ import (
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/os/gtime"
 	"github.com/gogf/gf/util/gconv"
-	"github.com/gogf/gf/v2/frame/g"
 )
 
 var (
@@ -26,10 +27,12 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-inform 普通用词，指传达事实或信息，或指经过研究或调查而获得的事实或信息。
-acquaint 指提供有关信息或情况使某人熟悉某些过程或复杂的情况。
-notify 指正式通知需要注意的事情。
-advise 指正式通知某件重要事，所通知的事情与被通知的人有关。
+contempt 比“disdain”更为直接，表现出明显的贬低或鄙视。
+contemn 。
+disdain 语气比“look down upon”更加强烈，暗含不屑或不值得理睬的态度。
+defiance 尽管它也有轻视的成分，但更突出的特点是公开的挑战或反抗，态度最为激烈。
+despise 指由于卑鄙、软弱，渺小或无价值等而被轻视。强烈的蔑视，通常包含对某人或事物的极度厌恶或不屑。
+scorn 语气较强，指极端的蔑视，常伴有愤怒或恼怒的情感。语气更为尖锐，带有一种嘲讽和贬低的成分。
 `
 	isCheckFreq := false
 
@@ -41,7 +44,7 @@ advise 指正式通知某件重要事，所通知的事情与被通知的人有�
 		}
 	}
 
-	groups := `工作,,通知`
+	groups := `语言,态度,蔑视轻蔑`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -133,7 +136,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 	dateStr := ""
 	today := time.Time{}
 	if false {
-		dateStr = "2024-11-25"
+		dateStr = "2024-12-22"
 		today, _ = time.Parse("2006-01-02", dateStr)
 	} else {
 		today = time.Now()
@@ -159,7 +162,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 			Day8:     allDays[5],
 			Day13:    allDays[6],
 			Day21:    allDays[7],
-			Words:    `repave,high-schoolers,cost-effective,Directorship,skyrocket,insult,terrific,start-off,managerial,electronics,bacon,loneliness,habitual,socializing,irrationally,strip,kindergarten,near-sighted,up-to-date,Porter,corp,Corps`,
+			Words:    `intimidated,execution,seldom,thriving,thrive,antibiotics,columnist,transformative,upward,mobility,instant,tackling,tackle,looming,budgetary`,
 		})
 }
 
@@ -348,7 +351,7 @@ func Test_根据piece表生成schedule_days数据(t *testing.T) {
 
 }
 
-func Test_根据标记生词顺序单词数据(t *testing.T) {
+func Test_根据标记生成顺序单词sql语句(t *testing.T) {
 	s, words := []entity.EngStardict{}, []string{}
 	d := time.Now().Format("2006-01-02")
 	if true {
@@ -383,90 +386,99 @@ representation, mere, pale, flee, counselor, pile,sue, assert, mortgage, sanctio
 
 }
 
-func Test_批量更新首次遇见时间(t *testing.T) {
+// // 也就是将ScheduleDays里记录的非常熟悉的词的首次遇见时间全部改为"0000-00-00"
+// func Test_更新所有双逗号后面的熟悉词汇的首次遇见时间(t *testing.T) {
 
-	res, _ := g.DB("eng").Query(context.Background(), `	SELECT  
-		   ROW_NUMBER() OVER (ORDER BY frq) AS row_num,
-		id,
-		word, 
-		phonetic,
-		checkEveryday,
-		phoneticSimilar,
-		exchange,
-		primary_association,
-		translation,  
-		otherTrans, 
-		frq,
-		senseGroup,  
-		senseGroup1,  
-		senseGroup2, 
-		senseGroup2Desc, 
-		phoneticSimilar, 
-		spellSimilar, 
-		antonym, 
-		common_collection, 
-		sentences,  
-		root, 
-		root_exchange,
-		association,
-		output,
-		compressAndTeach,
-		custom,
-		firstMeetingDate,
-	   checkEveryday
-		FROM sqlite3.stardict 
-		
-WHERE frq!=0 AND frq<=4000 AND firstMeetingDate!='0000-00-00' AND length(word)<=6;`)
+// 	res, _ := dao.EngScheduleDays.Ctx(context.Background()).All()
 
-	arr := `church,victim,stock,reveal`
-	all := []int{}
-	for i, v := range res {
-		s := entity.EngStardict{}
-		gconv.Struct(v, &s)
-		if i <= 150 && !strings.Contains(arr, s.Word) {
-			all = append(all, s.Id)
+// 	all := []string{}
+// 	for _, v := range res {
+// 		s := entity.EngScheduleDays{}
+// 		gconv.Struct(v, &s)
+// 		// if strings.Contains(s.Words, "motion") {
+// 		// 	break
+// 		// }
+// 		s.Words = strings.Replace(s.Words, "\n", "", -1)
+// 		s.Words = strings.Replace(s.Words, "\r", "", -1)
+// 		arr := strings.Split(s.Words, ",,")
+// 		if len(arr) >= 2 {
+// 			arr1 := strings.Split(arr[1], ",")
+// 			all = append(all, arr1...)
+// 			if len(arr) > 2 {
+// 				fmt.Printf("s.LinkDate: %v\n", s.LinkDate)
+// 			}
+// 		}
+// 	}
+// 	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Word, all).Update(do.EngStardict{FirstMeetingDate: "0000-00-00"})
+
+// }
+
+func Test_更新构想词的mark时间(t *testing.T) {
+	words := `tape,strip,videotape,cassette,slip,tip,jut,cusp,drag,haul,tug,tow,jerk,traction,Arrest,Apprehend,curve,bend,crook,twist,cop,constable,lawman,sergeant,mutual,joint,reciprocal,phase,impose,tallage,taxation,levy`
+	wordsA := strings.Split(words, ", ")
+	for i := 0; i < len(wordsA); i++ {
+		w := wordsA[i]
+		if strings.Contains(w, "\n") {
+			wordsA[i] = ""
+			wordsA1 := strings.Split(w, ",\n")
+			wordsA = append(wordsA, wordsA1...)
+		} else if strings.Contains(w, ",") {
+			wordsA[i] = ""
+			wordsA1 := strings.Split(w, ",")
+			wordsA = append(wordsA, wordsA1...)
 		}
 	}
-	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Id, all).Update(do.EngStardict{FirstMeetingDate: "0000-00-00"})
-
+	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Word, wordsA).Update(do.EngStardict{Mark: "2024-12-27"})
 }
 
-func Test_更新所有双逗号后面的熟悉词汇的首次遇见时间(t *testing.T) {
-
-	res, _ := dao.EngScheduleDays.Ctx(context.Background()).All()
-
-	all := []string{}
-	for _, v := range res {
-		s := entity.EngScheduleDays{}
-		gconv.Struct(v, &s)
-		// if strings.Contains(s.Words, "motion") {
-		// 	break
-		// }
-		s.Words = strings.Replace(s.Words, "\n", "", -1)
-		s.Words = strings.Replace(s.Words, "\r", "", -1)
-		arr := strings.Split(s.Words, ",,")
-		if len(arr) >= 2 {
-			arr1 := strings.Split(arr[1], ",")
-			all = append(all, arr1...)
-			if len(arr) > 2 {
-				fmt.Printf("s.LinkDate: %v\n", s.LinkDate)
+func Test_批量生成音频(t *testing.T) {
+	rate, route, file, PrimaryAssociation := "", "../../audio/edge-tts/", "", ""
+	// rate = "--rate=+30%" //1.3倍速
+	s := []entity.EngStardict{}
+	//有PrimaryAssociation的
+	dao.EngStardict.Ctx(context.Background()).WhereNotNull(dao.EngStardict.Columns().PrimaryAssociation).Order(dao.EngStardict.Columns().Frq).Scan(&s)
+	for _, v := range s {
+		// speaking := "\"" + v.Word + "。" + v.PrimaryAssociation + "\""
+		PrimaryAssociation = strings.Replace(v.PrimaryAssociation, "/", " or ", -1)
+		speaking := v.Word + "。" + PrimaryAssociation
+		speaking = strings.Replace(speaking, "   ", " ", -1)
+		speaking = strings.Replace(speaking, "  ", " ", -1)
+		//文件名处理
+		PrimaryAssociation = strings.Replace(PrimaryAssociation, "   ", "_", -1)
+		PrimaryAssociation = strings.Replace(PrimaryAssociation, "  ", "_", -1)
+		PrimaryAssociation = strings.Replace(PrimaryAssociation, " ", "_", -1)
+		PrimaryAssociation = strings.Replace(PrimaryAssociation, "?", "", -1)
+		file = fmt.Sprintf("%s-%s-%s.mp3", v.Word, PrimaryAssociation, "1")
+		if !FindPrimaryAssociationAudio(route, file) {
+			cmd := exec.Command("edge-tts-go", "--voice", "en-GB-LibbyNeural", rate, "--text", speaking, "--write-media", route+file)
+			err := cmd.Run()
+			if err != nil {
+				var stderr bytes.Buffer
+				cmd.Stderr = &stderr //看到更具体的错误
+				fmt.Printf("speaking:%s\n err: %v\n stderr: %v\n", speaking, err, stderr.String())
 			}
 		}
-	}
-	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Word, all).Update(do.EngStardict{FirstMeetingDate: "0000-00-00"})
 
+	}
+	// 频率在1到8k之间的
 }
 
-func Test_批量更新首次遇见时间1(t *testing.T) {
-
-	data := []entity.EngStardict{}
-	dao.EngStardict.Ctx(context.Background()).WhereNotNull(dao.EngStardict.Columns().PrimaryAssociation).WhereNot(dao.EngStardict.Columns().PrimaryAssociation, "").Scan(&data)
-
-	for _, v := range data {
-		if v.CommonCollection == "" {
-			dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().Id, v.Id).Update(do.EngStardict{CommonCollection: v.PrimaryAssociation})
-
+func Test_按照顺序朗读音频(t *testing.T) {
+	words := `tape,strip,slip`
+	wordsA := strings.Split(words, ", ")
+	for i := 0; i < len(wordsA); i++ {
+		w := wordsA[i]
+		if strings.Contains(w, "\n") {
+			wordsA[i] = ""
+			wordsA1 := strings.Split(w, ",\n")
+			wordsA = append(wordsA, wordsA1...)
+		} else if strings.Contains(w, ",") {
+			wordsA[i] = ""
+			wordsA1 := strings.Split(w, ",")
+			wordsA = append(wordsA, wordsA1...)
 		}
 	}
-
+	for _, v := range wordsA {
+		FindAudioAndSpeak("../../audio/edge-tts/", v)
+	}
 }
