@@ -99,14 +99,6 @@ func main() {
 				d.EngStardicts[v2] = EngStardict
 			}
 		}
-		for _, v1 := range strings.Split(v.SWordDictation, ",") { //处理没有意群的单独词汇
-			d := &Dictation{EngStardicts: make(map[string]entity.EngStardict)}
-			randMap[i] = d
-			EngStardict := entity.EngStardict{}
-			dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v1).Scan(&EngStardict)
-			d.EngStardicts[v1] = EngStardict
-			i++
-		}
 		SWordsSql[v.SWordsSql] = v.SAssociation
 	}
 
@@ -159,7 +151,7 @@ endSpeakSentence:
 					}
 					w1.AllDictation += 1
 				}
-				// dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: w1.Id}).Update(do.EngStardict{AllDictation: w1.AllDictation, ErrDictation: w1.ErrDictation, ErrRecordDictation: w1.ErrRecordDictation, NeedntDictation: nerverDictate})
+				dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: w1.Id}).Update(do.EngStardict{AllDictation: w1.AllDictation, ErrDictation: w1.ErrDictation, ErrRecordDictation: w1.ErrRecordDictation, NeedntDictation: nerverDictate})
 			}
 		}
 	}

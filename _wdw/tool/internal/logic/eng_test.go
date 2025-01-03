@@ -684,37 +684,146 @@ they pay for the amount of power they tap off the grid, less the kilowatts they 
 func Test_今日词汇分类处理(t *testing.T) {
 	ctx := context.Background()
 	today := strings.Split(gtime.Now().String(), " ")[0]
-	today = "2025-01-02"
+	today = "2025-01-01"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
 	s_wordsSql := `
-SET @my_list = 'frown,grand,dozen,appliance,panel,utility,grid,meter,excess';
+SET @my_list = 'pace,stride,,composition,essay,thesis,dissertation,,stake,pole,,minor,negligible,,draft,outline,diagram,plot,sketch,blueprint,,yell,roar,,spin,rotate,,crop,harvest,yield,,fence,enclose,barrier,,resort,deck,Jew,volume,cable,peak,hip,wipe,cap,arise,wage,snap,gear';
 `
 	s_association := `
-frown
-眉
-	eyebrow
-	brow n. 眉，眉毛；表情；额
+essay
+composition 多指学校里老师给学生的作文练习。
+article 多指在报刊、杂志上发表的非文艺性的文章，包括新闻报导、学术论文等。
+essay 指任何一种非小说性的，篇幅不长、结构简练的文章，如论说文、报道、评论、讽刺性杂文等。
+    essay test n. 申论方式测验
+paper 正式用词，多指在学术刊物上发表或在学术会议上宣读的专题论文，也指高等学校的学期论文，或学校里的作文练习。
+prose 专指散文。
+thesis 既可指毕业论文、学位论文，又可指一般的为阐述学术观点而写的论文。
+    graduation thesis 毕业论文；毕业设计
+    thesis defense 论文答辩
+theme 一般指大学或高中生作为作业所写的篇幅有限、较完整论述某个观点的文章。也可指作品或谈话的主要论题。
+dissertation 书面语用词，指独立研究后所写的较为详细的专题文章；也可指学位论文。
+    academic dissertation 学位论文；学术论文
 
-dozen
-特殊数词
-dozen 一打，12个
-handful一把
-score（二十打）：**20
-gross（大打）：**12 打，即 144
-great gross（巨打）：**12 打 gross，即 1728
-hundredweight（英担）：**112 磅
-stone（英石）：**14 磅
-ream（令）：**500 张纸
-quire（捆）：**25 张纸
-bolt（匹）：**布料长度单位，具体长度因布料类型而异
-bale（包）：**货物包装单位，具体重量因货物类型而异
-barrel（桶）：**液体或干货体积单位，具体容量因物品类型而异
-cord（绳）：**木柴体积单位，为 128 立方英尺
+yell
+cry 一般指因恐惧、痛苦、惊奇等而喊叫。
+shout 指有意识地高声喊叫，常用于提出警告、发命令或唤起注意等。
+exclaim 多指因高兴、愤怒、痛苦、惊讶等突发感情而高声喊叫。
+roar 指发出大而深沉的声音、吼叫或咆哮。
+    roar and growl
+scream 指因恐具、快乐或痛苦而发出的尖叫声。
+shriek 指因惊恐、痛苦等或其它感情而发出比scream更为尖锐、刺耳的叫声。
+yell 多指求援、鼓励时的呼叫。也可指因外界因素刺激而发出尖厉声音。
+    yell for help
+    yell to encourage
+call 指大声说话或喊叫，以引起某人的注意。
 
-grid
-格
-grid
-lattice n. 格子；格架；晶格 vt. 使成格子状
+draft
+draft 用作动词时指按准确比例设计或打样；作名词时专指精确的草图或草案。
+    first draft 初稿
+    draft beer 生啤酒
+    on draft (啤酒)散装的，可从容器中随时直接汲出的;(啤酒)散装的，可从容器中随时直接汲出的;
+    bank draft [经]银行汇票，银行票据
+    draft plan 草图，草案
+outline 主要给出事物要点或轮廓，强调简化了的整体。
+    in outline ◎画…的草图(或轮廓);◎概括地，扼要地;
+    general outline 大纲，概要
+    outline view n. 大纲视图
+    outline map 略图
+diagram 侧重指用图形、图表等来说明。
+    block diagram 框图；方块图
+    flow diagram 流程图；作业图
+plot 可与draft和diagram换用，但侧重于表示具体的点、面、部分或目标，从而使相互关系以及和整体的关系得以明确。
+    n. 故事情节,(秘密)计划，密谋,小块地皮 vt. 把…分成小块；划分;绘制；标出 vt. & vi. 密谋
+    plot of land 地块；基址
+    plot against 暗算；阴谋策划
+    plot ratio 容积率；地积比率；建造比率
+    main plot 主要情节
+sketch 指用图、模型或语言描述来表示某一事物的整体情况。
+    sketch map 示意图，草图
+    design sketch 设计图
+    sketch out v. 概略地叙述；草拟
+    sketch in 约略地补充
+    rough sketch 草图
+     sketch book 素描簿
+blueprint 主要指绘制蓝图或制定纲领或规划。这个词引申用来指详细而具体的行动计划。
+
+minor
+marginal 指处于边缘，幅度、范围小，故价值或重要性不大。
+minor 多指与别的比较后显得不重要，或指较少、较小。
+    minor and major
+    minor in 辅修；兼修
+    minor crime 未成年人犯罪
+negligible 指数量小，不重要，微不足道或可忽略不计。
+    negligible and valuable
+minimal 指最少、最低或最小。
+
+cable
+cable
+steel wire rope 钢丝绳：由多股钢丝绞合而成的绳索，通常用于吊装、牵引、运输等领域。
+
+yield
+农作物
+crop 普通用词，侧重指农作物一次收割或一季的收成。
+harvest 主要指农作物或水果的收获量，有时也指收割的行为。
+yield 指生产物，农作物的总产量。
+    high yield 高产；高收益
+    yield strength 屈服强度；屈变力；抗屈强度
+    crop yield 粮食产量，作物产量；谷物收获量
+    yield up 被迫放弃；交出；展现；放纵
+
+fence
+围墙栅栏
+enclose 指把某物四周围住或封闭起来，使之与外界隔绝。
+   enclose the check in envelope
+encircle 侧重在某事物周围围成圈状。
+envelop 着重指把某个物体完全包起来或整个封起来。
+fence 通常指用栅栏栏开或围起来。
+surround 普通用词，既可指环绕、围绕，也可指军事上的包围。
+barrier
+    trade barrier 贸易壁垒
+    language barrier n. 语言障碍
+    barrier reef 堡礁；堤礁
+wall
+enclosure 围场，围墙，圈占地；附件；围住，圈起；
+railings 栅栏；围栏
+
+spin
+旋转
+spin
+    high spin 高自旋
+rotate
+    rotate the energy
+revolution
+gyrate
+    vi. 旋转,回旋
+
+stake
+桩
+stake
+pole
+
+arise
+站立
+arise
+On one's feet
+
+pace
+走：
+walk 最常用词，中性词，指除跑、跳之外所有移步的动作。
+stride 着重步子大而且节奏有力，流露出匆忙、烦恼、得意等情绪。
+    in stride ◎不影响正常活动地;◎泰然自若地;
+    stride over v. 跨过
+    hit one's stride 使出干劲
+stroll 多指走走停停，步子缓慢，悠闲自得，漫无目的。 nv. 闲逛；漫步；巡回演出
+strut 指大摇大摆地走，含过分自信或自高自大意味。
+    strutted your dance 炫耀舞姿
+pace 指踱步，走步。
+    keep pace 并驾齐驱；齐步并进
+    set the pace v. 领先；起领头作用；定速度
+    off the pace 在第一名之后
+
+resort
+重新排序 reorder
 `
 	d := GetEngScheduleDays(today)
 	// 更新联想
