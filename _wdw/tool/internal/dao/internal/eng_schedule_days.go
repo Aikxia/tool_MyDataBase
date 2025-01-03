@@ -20,34 +20,46 @@ type EngScheduleDaysDao struct {
 
 // EngScheduleDaysColumns defines and stores column names for table schedule_days.
 type EngScheduleDaysColumns struct {
-	Id               string //
-	LinkDate         string //
-	Day1             string //
-	Day2             string //
-	Day3             string //
-	Day5             string //
-	Day8             string //
-	Day13            string //
-	Day21            string //
-	Words            string //
-	FlashAssociation string // 背单词时联想到的中文含义但是就是想不起来对应的英文
-	Sentences        string // 方便记忆这些词的组句
+	Id                string //
+	LinkDate          string //
+	Day1              string //
+	Day2              string //
+	Day3              string //
+	Day5              string //
+	Day8              string //
+	Day13             string //
+	Day21             string //
+	Words             string //
+	FlashAssociation  string // 背单词时联想到的中文含义但是就是想不起来对应的英文
+	Sentences         string // 方便记忆这些词的组句,a_=article
+	ASourceAndWords   string // 列举出所有单词的sql
+	AWordAndSentences string // 词汇分类相关自此开始
+	AWordDictation    string // 需要听写的有句子的单词
+	SWordsSql         string // 词汇原始记录sql,s_=sort
+	SAssociation      string // 联想的具体内容
+	SWordDictation    string //
 }
 
 // engScheduleDaysColumns holds the columns for table schedule_days.
 var engScheduleDaysColumns = EngScheduleDaysColumns{
-	Id:               "id",
-	LinkDate:         "link_date",
-	Day1:             "day1",
-	Day2:             "day2",
-	Day3:             "day3",
-	Day5:             "day5",
-	Day8:             "day8",
-	Day13:            "day13",
-	Day21:            "day21",
-	Words:            "words",
-	FlashAssociation: "flashAssociation",
-	Sentences:        "sentences",
+	Id:                "id",
+	LinkDate:          "link_date",
+	Day1:              "day1",
+	Day2:              "day2",
+	Day3:              "day3",
+	Day5:              "day5",
+	Day8:              "day8",
+	Day13:             "day13",
+	Day21:             "day21",
+	Words:             "words",
+	FlashAssociation:  "flashAssociation",
+	Sentences:         "sentences",
+	ASourceAndWords:   "a_sourceAndWords",
+	AWordAndSentences: "a_wordAndSentences",
+	AWordDictation:    "a_wordDictation",
+	SWordsSql:         "s_wordsSql",
+	SAssociation:      "s_association",
+	SWordDictation:    "s_wordDictation",
 }
 
 // NewEngScheduleDaysDao creates and returns a new DAO object for table data access.

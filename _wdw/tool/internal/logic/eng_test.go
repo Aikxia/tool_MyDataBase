@@ -14,6 +14,7 @@ import (
 	"tool/internal/model/do"
 	"tool/internal/model/entity"
 
+	"github.com/360EntSecGroup-Skylar/excelize"
 	"github.com/gogf/gf/container/gset"
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/os/gtime"
@@ -27,12 +28,8 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-contempt 比“disdain”更为直接，表现出明显的贬低或鄙视。
-contemn 。
-disdain 语气比“look down upon”更加强烈，暗含不屑或不值得理睬的态度。
-defiance 尽管它也有轻视的成分，但更突出的特点是公开的挑战或反抗，态度最为激烈。
-despise 指由于卑鄙、软弱，渺小或无价值等而被轻视。强烈的蔑视，通常包含对某人或事物的极度厌恶或不屑。
-scorn 语气较强，指极端的蔑视，常伴有愤怒或恼怒的情感。语气更为尖锐，带有一种嘲讽和贬低的成分。
+excess 指超过了限度、标准或界线。
+surplus 通常指数量或量的过剩。
 `
 	isCheckFreq := false
 
@@ -44,7 +41,7 @@ scorn 语气较强，指极端的蔑视，常伴有愤怒或恼怒的情感。�
 		}
 	}
 
-	groups := `语言,态度,蔑视轻蔑`
+	groups := `描述形容,,过多无节制`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -132,11 +129,9 @@ func Test_生成意群json文件(t *testing.T) {
 	_ = err
 }
 
-func Test_插入从今天起的记忆曲线日历(t *testing.T) {
-	dateStr := ""
+func GetEngScheduleDays(dateStr string) (res entity.EngScheduleDays) {
 	today := time.Time{}
-	if false {
-		dateStr = "2024-12-22"
+	if dateStr != "" {
 		today, _ = time.Parse("2006-01-02", dateStr)
 	} else {
 		today = time.Now()
@@ -152,18 +147,24 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 		allDays = append(allDays, newDateStr)
 	}
 
-	dao.EngScheduleDays.Ctx(context.Background()).Insert(
-		do.EngScheduleDays{
-			LinkDate: allDays[0],
-			Day1:     allDays[1],
-			Day2:     allDays[2],
-			Day3:     allDays[3],
-			Day5:     allDays[4],
-			Day8:     allDays[5],
-			Day13:    allDays[6],
-			Day21:    allDays[7],
-			Words:    `intimidated,execution,seldom,thriving,thrive,antibiotics,columnist,transformative,upward,mobility,instant,tackling,tackle,looming,budgetary`,
-		})
+	res = entity.EngScheduleDays{
+		LinkDate: allDays[0],
+		Day1:     allDays[1],
+		Day2:     allDays[2],
+		Day3:     allDays[3],
+		Day5:     allDays[4],
+		Day8:     allDays[5],
+		Day13:    allDays[6],
+		Day21:    allDays[7],
+	}
+	return
+}
+
+func Test_插入从今天起的记忆曲线日历(t *testing.T) {
+	d := GetEngScheduleDays("")
+	d.Words = `uphold,contempt,consolidate,consolidation,plumbing,coincide`
+
+	dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
 }
 
 func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
@@ -414,7 +415,7 @@ representation, mere, pale, flee, counselor, pile,sue, assert, mortgage, sanctio
 // }
 
 func Test_更新构想词的mark时间(t *testing.T) {
-	words := `tape,strip,videotape,cassette,slip,tip,jut,cusp,drag,haul,tug,tow,jerk,traction,Arrest,Apprehend,curve,bend,crook,twist,cop,constable,lawman,sergeant,mutual,joint,reciprocal,phase,impose,tallage,taxation,levy`
+	words := `cap,peek,pace,stride,composition,essay,prose,thesis,dissertation,arise,wage,stake,snap,gear,minor,negligible,draft,outline,diagram,plot,sketch,blueprint,yell,roar,spin,rotate,crop,harvest,yield,fence,enclose,barrier,resort,deck,Jew,volume,cable`
 	wordsA := strings.Split(words, ", ")
 	for i := 0; i < len(wordsA); i++ {
 		w := wordsA[i]
@@ -428,29 +429,31 @@ func Test_更新构想词的mark时间(t *testing.T) {
 			wordsA = append(wordsA, wordsA1...)
 		}
 	}
-	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Word, wordsA).Update(do.EngStardict{Mark: "2024-12-27"})
+	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Word, wordsA).Update(do.EngStardict{Mark: "2025-01-01"})
 }
 
-func Test_批量生成音频(t *testing.T) {
-	rate, route, file, PrimaryAssociation := "", "../../audio/edge-tts/", "", ""
+func genAudio(s []entity.EngStardict) {
+	rate, route, filePrimaryAssociation, PrimaryAssociation := "", "../../audio/edge-tts/", "", ""
 	// rate = "--rate=+30%" //1.3倍速
-	s := []entity.EngStardict{}
-	//有PrimaryAssociation的
-	dao.EngStardict.Ctx(context.Background()).WhereNotNull(dao.EngStardict.Columns().PrimaryAssociation).Order(dao.EngStardict.Columns().Frq).Scan(&s)
 	for _, v := range s {
+		// if v.Frq > 8000 {
+		// 	continue
+		// }
 		// speaking := "\"" + v.Word + "。" + v.PrimaryAssociation + "\""
 		PrimaryAssociation = strings.Replace(v.PrimaryAssociation, "/", " or ", -1)
-		speaking := v.Word + "。" + PrimaryAssociation
-		speaking = strings.Replace(speaking, "   ", " ", -1)
-		speaking = strings.Replace(speaking, "  ", " ", -1)
+		PrimaryAssociation = strings.Replace(PrimaryAssociation, "   ", " ", -1)
+		PrimaryAssociation = strings.Replace(PrimaryAssociation, "  ", " ", -1)
+		speaking := fmt.Sprintf(`%s
+		%s`, v.Word, PrimaryAssociation)
 		//文件名处理
 		PrimaryAssociation = strings.Replace(PrimaryAssociation, "   ", "_", -1)
 		PrimaryAssociation = strings.Replace(PrimaryAssociation, "  ", "_", -1)
 		PrimaryAssociation = strings.Replace(PrimaryAssociation, " ", "_", -1)
 		PrimaryAssociation = strings.Replace(PrimaryAssociation, "?", "", -1)
-		file = fmt.Sprintf("%s-%s-%s.mp3", v.Word, PrimaryAssociation, "1")
-		if !FindPrimaryAssociationAudio(route, file) {
-			cmd := exec.Command("edge-tts-go", "--voice", "en-GB-LibbyNeural", rate, "--text", speaking, "--write-media", route+file)
+		filePrimaryAssociation = fmt.Sprintf("%s-%s-%s.mp3", v.Word, PrimaryAssociation, "1")
+		fileWord := fmt.Sprintf("%s-%s.mp3", v.Word, "1")
+		if PrimaryAssociation != "" && !FindPrimaryAssociationAudio(route, filePrimaryAssociation) {
+			cmd := exec.Command("edge-tts-go", "--voice", "en-GB-LibbyNeural", rate, "--text", speaking, "--write-media", route+filePrimaryAssociation)
 			err := cmd.Run()
 			if err != nil {
 				var stderr bytes.Buffer
@@ -458,9 +461,22 @@ func Test_批量生成音频(t *testing.T) {
 				fmt.Printf("speaking:%s\n err: %v\n stderr: %v\n", speaking, err, stderr.String())
 			}
 		}
-
+		if PrimaryAssociation == "" && !FindPrimaryAssociationAudio(route, fileWord) {
+			cmd := exec.Command("edge-tts-go", "--voice", "en-GB-LibbyNeural", rate, "--text", speaking, "--write-media", route+fileWord)
+			err := cmd.Run()
+			if err != nil {
+				var stderr bytes.Buffer
+				cmd.Stderr = &stderr //看到更具体的错误
+				fmt.Printf("speaking:%s\n err: %v\n stderr: %v\n", speaking, err, stderr.String())
+			}
+		}
 	}
-	// 频率在1到8k之间的
+}
+func Test_批量生成音频(t *testing.T) {
+	s := []entity.EngStardict{}
+	//有PrimaryAssociation的
+	dao.EngStardict.Ctx(context.Background()).WhereNotNull(dao.EngStardict.Columns().PrimaryAssociation).Order(dao.EngStardict.Columns().Frq).Scan(&s)
+	genAudio(s)
 }
 
 func Test_按照顺序朗读音频(t *testing.T) {
@@ -480,5 +496,237 @@ func Test_按照顺序朗读音频(t *testing.T) {
 	}
 	for _, v := range wordsA {
 		FindAudioAndSpeak("../../audio/edge-tts/", v)
+	}
+}
+
+func Test_单词excel导入(t *testing.T) {
+	file, err := excelize.OpenFile(`D:\STUDY\英语\王定武\词汇表\538考点词.xlsx`)
+	if err != nil {
+		fmt.Printf("err: %v\n", err)
+		return
+	}
+	SheetMap := file.GetSheetMap()
+	for _, v := range SheetMap {
+		rows := file.GetRows(v)
+		for _, v1 := range rows {
+			word := v1[1]
+			if word == "" {
+				continue
+			}
+			var EngStardict *entity.EngStardict
+			dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().Word, word).Scan(&EngStardict)
+			if EngStardict != nil && !strings.Contains(EngStardict.Tag, "538") {
+				dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().Id, EngStardict.Id).Update(do.EngStardict{Tag: EngStardict.Tag + " 538"})
+			}
+		}
+	}
+
+}
+
+func Test_文章单词分类以及打标签(t *testing.T) {
+	//若4k频率以上又想记录，则单独处理
+	ctx := context.Background()
+	all := []entity.EngStardict{}
+	words := `frown,subdivision,grand,dozen,half-dozen,appliance,panel,excess,utility,grid,metering,kilowatt,prohibitive,meter,low-power`
+	wordsA := strings.Split(words, ", ")
+	results := ""
+	for i := 0; i < len(wordsA); i++ {
+		w := wordsA[i]
+		if strings.Contains(w, ",") {
+			wordsA[i] = ""
+			wordsA1 := strings.Split(w, ",")
+			wordsA = append(wordsA, wordsA1...)
+		}
+	}
+	dao.EngStardict.Ctx(ctx).
+		WhereIn(dao.EngStardict.Columns().Word, wordsA).
+		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
+		Scan(&all)
+	for _, v1 := range wordsA {
+		for _, v := range all {
+			if v.Word == v1 {
+				results += (v.Word + ",")
+				break
+			}
+		}
+	}
+	println(fmt.Sprintf("SET @my_list = '%s';", results))
+}
+
+// 新词都用fst，旧词都用mark标记起始日期，一开始用mark是因为fst可以标记0000-00-00所以不能合并这两个字段,mark还有我已经认真分类过的含义
+func OperateWordsFromSql(ctx context.Context, sql, today string, newWords *string) (wordList string) {
+	org := strings.Split(sql, "\n")
+	res := *newWords
+	allEngStardict := []entity.EngStardict{}
+	for _, v := range org {
+		if strings.Contains(v, "SET @my_list") {
+			s := strings.TrimLeft(v, "SET @my_list = '")
+			s = strings.TrimRight(s, "';")
+			wordList = s
+			for _, v := range strings.Split(s, ",") {
+				EngStardict := entity.EngStardict{}
+				dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Scan(&EngStardict)
+				allEngStardict = append(allEngStardict, EngStardict)
+				if EngStardict.FirstMeetingDate == "" {
+					dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{FirstMeetingDate: today})
+					res += (v + ",")
+				} else if EngStardict.FirstMeetingDate != today && EngStardict.Mark == "" {
+					dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{Mark: today})
+				}
+			}
+		}
+	}
+	newWords = &res
+
+	//音频生成
+	// return
+	genAudio(allEngStardict)
+
+	//分组处理，不同组通过",,"分隔
+	wordList = strings.Replace(wordList, ",,", "\n", -1)
+	return
+}
+func Test_今日的文章处理(t *testing.T) {
+	ctx := context.Background()
+	today := strings.Split(gtime.Now().String(), " ")[0]
+	today = "2025-01-02"
+	d := GetEngScheduleDays(today)
+	//文章内的词一定都是范围内的词，或者你认可的词
+	sourceAndWords := `
+D:\STUDY\英语\四六级\英语四级历年真题及答案解析（1989-2023年）\英语四级历年真题答案\2013年6月CET4\2013年6月第一套\2013年6月四级考试真题与精析(第1套) - 副本.doc
+SET @my_list = 'frown,grand,dozen,appliance,panel,utility,grid,meter,excess';
+	`
+	a_wordAndSentences := `
+frown
+The Gatais used to frown when they received power bills that routinely topped $200
+dozen
+one of a half-dozen resident area
+appliance
+mostly by using low-power appliances and solar panels
+excess
+the excess flows into the utility’s power grid. The residents are billed by “net metering”
+grid
+they pay for the amount of power they tap off the grid, less the kilowatts they feed into it
+`
+
+	all := strings.Split(a_wordAndSentences, "\n")
+	Word, route, file, sntc := "", "../../audio/articles/", "", ""
+	for i := 1; i < len(all)-2; i += 2 {
+		Word, sntc = all[i], all[i+1]
+		d.AWordDictation += (Word + ",")
+		speaking := fmt.Sprintf(`%s
+%s`, Word, sntc)
+		// 文件名处理
+		sntc = strings.Replace(sntc, "   ", "_", -1)
+		sntc = strings.Replace(sntc, "  ", "_", -1)
+		sntc = strings.Replace(sntc, " ", "_", -1)
+		sntc = strings.Replace(sntc, "?", "", -1)
+		if len(sntc) > 200 {
+			sntc = sntc[:200]
+		}
+		file = fmt.Sprintf("%s-%s-%s-%s.mp3", today, Word, "1", sntc)
+		if !FindPrimaryAssociationAudio(route, file) {
+			continue
+			var err error
+			cmd := exec.Command("edge-tts-go", "--voice", "en-GB-LibbyNeural", "--text", speaking, "--write-media", route+file)
+			err = cmd.Run()
+			// fmt.Printf("cmd: %v\n", cmd)
+			if err != nil {
+				var stderr bytes.Buffer
+				cmd.Stderr = &stderr //看到更具体的错误
+				fmt.Printf("speaking:%s\n err: %v\n stderr: %v\n", speaking, err, stderr.String())
+			}
+		}
+	}
+
+	//汇总
+	newWords := ""
+	OperateWordsFromSql(ctx, sourceAndWords, today, &newWords)
+	d.AWordDictation = strings.TrimRight(d.AWordDictation, ",")
+	var EngScheduleDays *entity.EngScheduleDays
+	dao.EngScheduleDays.Ctx(ctx).Where(dao.EngScheduleDays.Columns().LinkDate, today).Scan(&EngScheduleDays)
+	if EngScheduleDays == nil {
+		d.ASourceAndWords = sourceAndWords
+		d.AWordAndSentences = a_wordAndSentences
+		dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
+	} else {
+		if EngScheduleDays.Words != "" {
+			newWords = EngScheduleDays.Words + newWords
+		}
+		dao.EngScheduleDays.Ctx(ctx).Where(do.EngScheduleDays{LinkDate: today}).Update(do.EngScheduleDays{
+			ASourceAndWords:   sourceAndWords,
+			AWordAndSentences: a_wordAndSentences,
+			Words:             newWords,
+			AWordDictation:    d.AWordDictation,
+		})
+	}
+}
+
+func Test_今日词汇分类处理(t *testing.T) {
+	ctx := context.Background()
+	today := strings.Split(gtime.Now().String(), " ")[0]
+	today = "2025-01-02"
+	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
+	s_wordsSql := `
+SET @my_list = 'frown,grand,dozen,appliance,panel,utility,grid,meter,excess';
+`
+	s_association := `
+frown
+眉
+	eyebrow
+	brow n. 眉，眉毛；表情；额
+
+dozen
+特殊数词
+dozen 一打，12个
+handful一把
+score（二十打）：**20
+gross（大打）：**12 打，即 144
+great gross（巨打）：**12 打 gross，即 1728
+hundredweight（英担）：**112 磅
+stone（英石）：**14 磅
+ream（令）：**500 张纸
+quire（捆）：**25 张纸
+bolt（匹）：**布料长度单位，具体长度因布料类型而异
+bale（包）：**货物包装单位，具体重量因货物类型而异
+barrel（桶）：**液体或干货体积单位，具体容量因物品类型而异
+cord（绳）：**木柴体积单位，为 128 立方英尺
+
+grid
+格
+grid
+lattice n. 格子；格架；晶格 vt. 使成格子状
+`
+	d := GetEngScheduleDays(today)
+	// 更新联想
+	s_association = strings.TrimLeft(s_association, "\n")
+	d.SAssociation = s_association
+	EngStardict := entity.EngStardict{}
+	for _, v := range strings.Split(s_association, "\n\n") {
+		word := strings.Split(v, "\n")[0]
+		if dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, word).Scan(&EngStardict); !strings.Contains(EngStardict.Association, v) {
+			dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, word).Update(do.EngStardict{Association: (EngStardict.Association + "\n" + v)})
+		}
+	}
+
+	newWords := ""
+	wordList := OperateWordsFromSql(ctx, s_wordsSql, today, &newWords)
+	var EngScheduleDays *entity.EngScheduleDays
+	dao.EngScheduleDays.Ctx(ctx).Where(dao.EngScheduleDays.Columns().LinkDate, today).Scan(&EngScheduleDays)
+	if EngScheduleDays == nil {
+		d.SWordsSql = s_wordsSql
+		d.SAssociation = s_association
+		d.SWordDictation = wordList
+		dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
+	} else {
+		if EngScheduleDays.Words != "" {
+			newWords = EngScheduleDays.Words + newWords
+		}
+		dao.EngScheduleDays.Ctx(ctx).Where(do.EngScheduleDays{LinkDate: today}).Update(do.EngScheduleDays{
+			SWordsSql:      s_wordsSql,
+			SAssociation:   s_association,
+			Words:          newWords,
+			SWordDictation: wordList,
+		})
 	}
 }

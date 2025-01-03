@@ -76,6 +76,7 @@ type EngStardictColumns struct {
 	ErrRecordDictation  string // 经常写错的记录
 	AllDictation        string // 听写次数
 	ErrDictation        string // 错误次数
+	BackTrans           string // 回译
 }
 
 // engStardictColumns holds the columns for table stardict.
@@ -136,6 +137,7 @@ var engStardictColumns = EngStardictColumns{
 	ErrRecordDictation:  "errRecordDictation",
 	AllDictation:        "allDictation",
 	ErrDictation:        "errDictation",
+	BackTrans:           "backTrans",
 }
 
 // NewEngStardictDao creates and returns a new DAO object for table data access.

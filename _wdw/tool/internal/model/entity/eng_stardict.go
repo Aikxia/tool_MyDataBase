@@ -62,4 +62,5 @@ type EngStardict struct {
 	ErrRecordDictation  string `json:"err_record_dictation"   orm:"errRecordDictation"  ` // 经常写错的记录
 	AllDictation        int    `json:"all_dictation"          orm:"allDictation"        ` // 听写次数
 	ErrDictation        int    `json:"err_dictation"          orm:"errDictation"        ` // 错误次数
+	BackTrans           string `json:"back_trans"             orm:"backTrans"           ` // 回译
 }

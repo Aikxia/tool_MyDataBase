@@ -67,4 +67,5 @@ type EngStardict struct {
 	ErrRecordDictation  interface{} // 经常写错的记录
 	AllDictation        interface{} // 听写次数
 	ErrDictation        interface{} // 错误次数
+	BackTrans           interface{} // 回译
 }

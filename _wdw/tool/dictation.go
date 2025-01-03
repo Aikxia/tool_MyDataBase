@@ -3,9 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"math"
 
-	// "tool/internal/dao"
-	// "tool/internal/model/entity"
 	"tool/internal/dao"
 	"tool/internal/model/do"
 	"tool/internal/model/entity"
@@ -13,12 +12,6 @@ import (
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/os/gtime"
 	"github.com/gogf/gf/v2/util/grand"
-
-	// golang_tts "github.com/zhaopuyang/golang-tts"
-
-	htgotts "github.com/hegedustibor/htgo-tts"
-	handlers "github.com/hegedustibor/htgo-tts/handlers"
-	voices "github.com/hegedustibor/htgo-tts/voices"
 
 	"tool/internal/logic"
 )
@@ -56,11 +49,26 @@ import (
 	    // 这里你可以使用库将其直接播放，而不是保存为文件。
 	    fmt.Printf("Audio content length: %v bytes.\n", len(resp.AudioContent))
 */
+/*
+	htgotts "github.com/hegedustibor/htgo-tts"
+	handlers "github.com/hegedustibor/htgo-tts/handlers"
+	voices "github.com/hegedustibor/htgo-tts/voices"
+
+	speech := htgotts.Speech{Folder: "audio", Language: voices.EnglishUK, Handler: &handlers.Native{}}
+	_ = speech
+	if w1.PrimaryAssociation != "" {
+		speech.Speak(w1.PrimaryAssociation)
+	}
+*/
+/*
+	golang_tts "github.com/zhaopuyang/golang-tts"
+	golang_tts.SpeakText(w1.Word + "。")
+*/
 
 func main() {
 	ctx := context.Background()
 	frq := 8000                                               //大于改频率的不听写
-	before3days := gtime.Now().AddDate(0, 0, -7).StartOfDay() //目前听写前三天的
+	before3days := gtime.Now().AddDate(0, 0, -3).StartOfDay() //目前听写前三天的
 	type Dictation struct {
 		EngStardicts []entity.EngStardict
 		Heared       bool
@@ -68,11 +76,13 @@ func main() {
 	markedkDaysWords := make(map[string]*Dictation)
 	randMap := make(map[int]string)
 	all := []entity.EngStardict{}
-	dao.EngStardict.Ctx(ctx).WhereGT(dao.EngStardict.Columns().Mark, before3days).WhereLT(dao.EngStardict.Columns().Frq, frq+1).
-		WhereGT(dao.EngStardict.Columns().Frq, 0).
+	dao.EngStardict.Ctx(ctx).WhereGT(dao.EngStardict.Columns().Mark, before3days).
 		WhereNotNull(dao.EngStardict.Columns().PrimaryAssociation).
-		WhereNull(dao.EngStardict.Columns().NeedntDictation).Order().Scan(&all)
+		WhereNull(dao.EngStardict.Columns().NeedntDictation).
+		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
+		Order().Scan(&all)
 	i := 0
+	asctSet := ""
 	for _, v := range all { //按照意群整理词汇
 		if v.SenseGroup == "" && v.SenseGroup1 == "" && v.SenseGroup2 == "" {
 			markedkDaysWords[v.Word] = &Dictation{EngStardicts: []entity.EngStardict{v}} //未分配意群的词本身就作为map的key
@@ -88,10 +98,12 @@ func main() {
 				i++
 			}
 		}
+		if v.Association != "" {
+			asctSet += (v.Association + "\n\n")
+		}
 	}
 	len1, errResult, rightResult, HearedCount, errInput, rightInput := len(randMap), "", "", 0, 0, 0
-	speech := htgotts.Speech{Folder: "audio", Language: voices.EnglishUK, Handler: &handlers.Native{}}
-	_ = speech
+
 	for {
 	newRand:
 		if HearedCount == len1 {
@@ -106,11 +118,7 @@ func main() {
 			for _, w1 := range w.EngStardicts {
 			speak: //判断频率，先念单词再念短语然后输入一次作为听写结果
 				if w1.Frq <= frq {
-					// golang_tts.SpeakText(w1.Word + "。")
-					// speech.Speak(w1.Word + "。")
-					// if w1.PrimaryAssociation != "" {
-					// 	speech.Speak(w1.PrimaryAssociation)
-					// }
+
 					logic.FindAudioAndSpeak("./audio/edge-tts/", w1.Word)
 					input := ""
 					var nerverDictate interface{}
@@ -137,7 +145,7 @@ func main() {
 						}
 						w1.AllDictation += 1
 					}
-					// dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: w1.Id}).Update(do.EngStardict{AllDictation: w1.AllDictation, ErrDictation: w1.ErrDictation, ErrRecordDictation: w1.ErrRecordDictation, NeedntDictation: nerverDictate})
+					dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: w1.Id}).Update(do.EngStardict{AllDictation: w1.AllDictation, ErrDictation: w1.ErrDictation, ErrRecordDictation: w1.ErrRecordDictation, NeedntDictation: nerverDictate})
 				}
 			}
 			goto newRand
@@ -145,12 +153,15 @@ func main() {
 	}
 end:
 	zqlFloat := float64(errInput) / float64(rightInput+errInput)
+	zqlFloatRounded := math.Round(zqlFloat*100) / 100
 	fmt.Printf("\n正确率:%.2f，正确汇总：%s\n错误汇总：%s", zqlFloat, rightResult, errResult)
 	dao.EngDictation.Ctx(ctx).Insert(do.EngDictation{
 		StartTime: gtime.Now().String(),
 		Right:     rightResult,
 		Err:       errResult,
-		Zql:       zqlFloat,
+		Zql:       zqlFloatRounded,
 	})
 
+	//打印最原始的构想短语集
+	fmt.Printf("最原始的构想短语集: %v\n", asctSet)
 }
