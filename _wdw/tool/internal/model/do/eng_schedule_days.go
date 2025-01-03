@@ -29,4 +29,5 @@ type EngScheduleDays struct {
 	SWordsSql         interface{} // 词汇原始记录sql,s_=sort
 	SAssociation      interface{} // 联想的具体内容
 	SWordDictation    interface{} //
+	WordsSql          interface{} // 汇总不重复的词语sql
 }

@@ -554,7 +554,7 @@ func Test_文章单词分类以及打标签(t *testing.T) {
 }
 
 // 新词都用fst，旧词都用mark标记起始日期，一开始用mark是因为fst可以标记0000-00-00所以不能合并这两个字段,mark还有我已经认真分类过的含义
-func OperateWordsFromSql(ctx context.Context, sql, today string, newWords *string) (wordList string) {
+func OperateWordsFromSql(ctx context.Context, sql, today string, newWords *string) (SWordDictation, wordList string) {
 	org := strings.Split(sql, "\n")
 	res := *newWords
 	allEngStardict := []entity.EngStardict{}
@@ -562,7 +562,7 @@ func OperateWordsFromSql(ctx context.Context, sql, today string, newWords *strin
 		if strings.Contains(v, "SET @my_list") {
 			s := strings.TrimLeft(v, "SET @my_list = '")
 			s = strings.TrimRight(s, "';")
-			wordList = s
+			SWordDictation = s
 			for _, v := range strings.Split(s, ",") {
 				EngStardict := entity.EngStardict{}
 				dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Scan(&EngStardict)
@@ -583,16 +583,30 @@ func OperateWordsFromSql(ctx context.Context, sql, today string, newWords *strin
 	genAudio(allEngStardict)
 
 	//分组处理，不同组通过",,"分隔
-	wordList = strings.Replace(wordList, ",,", "\n", -1)
+	SWordDictation = strings.Replace(SWordDictation, ",,", "\n", -1)
+	wordList = strings.Replace(SWordDictation, "\n", ",", -1)
 	return
 }
+
+func distinctWordsSql(a ...string) (res string) {
+
+	set := gset.NewStrSet()
+	for _, v := range a {
+		for _, v1 := range strings.Split(v, ",") {
+			set.Add(v1)
+		}
+	}
+	res = set.Join(",")
+	return
+}
+
 func Test_今日的文章处理(t *testing.T) {
 	ctx := context.Background()
 	today := strings.Split(gtime.Now().String(), " ")[0]
 	today = "2025-01-02"
 	d := GetEngScheduleDays(today)
 	//文章内的词一定都是范围内的词，或者你认可的词
-	sourceAndWords := `
+	ASourceAndWords := `
 D:\STUDY\英语\四六级\英语四级历年真题及答案解析（1989-2023年）\英语四级历年真题答案\2013年6月CET4\2013年6月第一套\2013年6月四级考试真题与精析(第1套) - 副本.doc
 SET @my_list = 'frown,grand,dozen,appliance,panel,utility,grid,meter,excess';
 	`
@@ -624,7 +638,7 @@ they pay for the amount of power they tap off the grid, less the kilowatts they 
 		if len(sntc) > 200 {
 			sntc = sntc[:200]
 		}
-		file = fmt.Sprintf("%s-%s-%s-%s.mp3", today, Word, "1", sntc)
+		file = fmt.Sprintf("%s-%s-%s.mp3", Word, "1", sntc)
 		if !FindPrimaryAssociationAudio(route, file) {
 			continue
 			var err error
@@ -641,23 +655,28 @@ they pay for the amount of power they tap off the grid, less the kilowatts they 
 
 	//汇总
 	newWords := ""
-	OperateWordsFromSql(ctx, sourceAndWords, today, &newWords)
+	_, distinctList := OperateWordsFromSql(ctx, ASourceAndWords, today, &newWords)
 	d.AWordDictation = strings.TrimRight(d.AWordDictation, ",")
 	var EngScheduleDays *entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(ctx).Where(dao.EngScheduleDays.Columns().LinkDate, today).Scan(&EngScheduleDays)
 	if EngScheduleDays == nil {
-		d.ASourceAndWords = sourceAndWords
+		d.ASourceAndWords = ASourceAndWords
 		d.AWordAndSentences = a_wordAndSentences
+		d.WordsSql = distinctList
 		dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
 	} else {
 		if EngScheduleDays.Words != "" {
 			newWords = EngScheduleDays.Words + newWords
 		}
+		if EngScheduleDays.WordsSql != "" {
+			distinctList = distinctWordsSql(EngScheduleDays.WordsSql, distinctList) //旧与新融合
+		}
 		dao.EngScheduleDays.Ctx(ctx).Where(do.EngScheduleDays{LinkDate: today}).Update(do.EngScheduleDays{
-			ASourceAndWords:   sourceAndWords,
+			ASourceAndWords:   ASourceAndWords,
 			AWordAndSentences: a_wordAndSentences,
-			Words:             newWords,
 			AWordDictation:    d.AWordDictation,
+			Words:             newWords,
+			WordsSql:          distinctList,
 		})
 	}
 }
@@ -710,23 +729,28 @@ lattice n. 格子；格架；晶格 vt. 使成格子状
 	}
 
 	newWords := ""
-	wordList := OperateWordsFromSql(ctx, s_wordsSql, today, &newWords)
+	SWordDictation, distinctList := OperateWordsFromSql(ctx, s_wordsSql, today, &newWords)
 	var EngScheduleDays *entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(ctx).Where(dao.EngScheduleDays.Columns().LinkDate, today).Scan(&EngScheduleDays)
 	if EngScheduleDays == nil {
 		d.SWordsSql = s_wordsSql
 		d.SAssociation = s_association
-		d.SWordDictation = wordList
+		d.SWordDictation = SWordDictation
+		d.WordsSql = distinctList
 		dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
 	} else {
 		if EngScheduleDays.Words != "" {
 			newWords = EngScheduleDays.Words + newWords
 		}
+		if EngScheduleDays.WordsSql != "" {
+			distinctList = distinctWordsSql(EngScheduleDays.WordsSql, distinctList) //旧与新融合
+		}
 		dao.EngScheduleDays.Ctx(ctx).Where(do.EngScheduleDays{LinkDate: today}).Update(do.EngScheduleDays{
 			SWordsSql:      s_wordsSql,
 			SAssociation:   s_association,
+			SWordDictation: SWordDictation,
 			Words:          newWords,
-			SWordDictation: wordList,
+			WordsSql:       distinctList,
 		})
 	}
 }
