@@ -68,7 +68,7 @@ import (
 func main() {
 	ctx := context.Background()
 	frq := 8000                                               //大于改频率的不听写
-	before3days := gtime.Now().AddDate(0, 0, -3).StartOfDay() //目前听写前三天的
+	before3days := gtime.Now().AddDate(0, 0, -4).StartOfDay() //目前听写前三天的
 	type Dictation struct {
 		EngStardicts map[string]entity.EngStardict //这样可以内部随机
 		Heared       bool
@@ -87,9 +87,6 @@ func main() {
 		AWordSql[v.ASourceAndWords] = v.AWordAndSentences
 		arr := strings.Split(v.SWordDictation, "\n")
 		for _, v1 := range arr {
-			if len(arr) == 1 {
-				break
-			}
 			d := &Dictation{EngStardicts: make(map[string]entity.EngStardict)}
 			randMap[i] = d
 			i++

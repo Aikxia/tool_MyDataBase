@@ -28,8 +28,11 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-excess 指超过了限度、标准或界线。
-surplus 通常指数量或量的过剩。
+correct 指纠正或改正不正确、不真实或有缺点的东西。
+rectify 正式用词，意义较抽象，侧重指彻底改正偏离子正确标准或规则的东西。
+remedy 正式用词，通常指在局部范围内进行纠正，尤指对困难或棘手问题的解决。
+revise 指通过仔细阅读、反复思考后而进行改正、订正或修订，使趋于完善。
+amend 书面语用词。指进行更正或改变，使之更好，符合更高的要求。
 `
 	isCheckFreq := false
 
@@ -41,7 +44,7 @@ surplus 通常指数量或量的过剩。
 		}
 	}
 
-	groups := `描述形容,,过多无节制`
+	groups := `学习,,纠正`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -684,146 +687,102 @@ they pay for the amount of power they tap off the grid, less the kilowatts they 
 func Test_今日词汇分类处理(t *testing.T) {
 	ctx := context.Background()
 	today := strings.Split(gtime.Now().String(), " ")[0]
-	today = "2025-01-01"
+	// today = "2025-01-01"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
 	s_wordsSql := `
-SET @my_list = 'pace,stride,,composition,essay,thesis,dissertation,,stake,pole,,minor,negligible,,draft,outline,diagram,plot,sketch,blueprint,,yell,roar,,spin,rotate,,crop,harvest,yield,,fence,enclose,barrier,,resort,deck,Jew,volume,cable,peak,hip,wipe,cap,arise,wage,snap,gear';
+SET @my_list = 'expectation,hope,outlook,prospect,,legacy,heritage,,heir,inherit,successor,,carpet,blanket,rug,,journal,periodical,publication,newspaper,review,press,,examine,inspect,investigate,scan,,amendment,,correct,rectify,remedy,,restrain';
 `
 	s_association := `
-essay
-composition 多指学校里老师给学生的作文练习。
-article 多指在报刊、杂志上发表的非文艺性的文章，包括新闻报导、学术论文等。
-essay 指任何一种非小说性的，篇幅不长、结构简练的文章，如论说文、报道、评论、讽刺性杂文等。
-    essay test n. 申论方式测验
-paper 正式用词，多指在学术刊物上发表或在学术会议上宣读的专题论文，也指高等学校的学期论文，或学校里的作文练习。
-prose 专指散文。
-thesis 既可指毕业论文、学位论文，又可指一般的为阐述学术观点而写的论文。
-    graduation thesis 毕业论文；毕业设计
-    thesis defense 论文答辩
-theme 一般指大学或高中生作为作业所写的篇幅有限、较完整论述某个观点的文章。也可指作品或谈话的主要论题。
-dissertation 书面语用词，指独立研究后所写的较为详细的专题文章；也可指学位论文。
-    academic dissertation 学位论文；学术论文
+expectation
+expectation 指期待某事发生或假设某事能发生，多含揣想的意味。
+    in expectation 期望着；意料之中
+    expectation value 期待值
+    expectation of life 平均寿命；预期寿命（等于life expectancy）
+hope 通常指建立在愿望基础上的期待。这种期待有可能发生或实现，但也可能相反。
+outlook 多指根据征兆或分析对要发生的事情的愿望或预料。
+prospect 与outlook的含义相近，但侧重对成功、利润和舒适生活等方面的期待。
+anticipation n.预期，预料；期盼，期望；先现音；
+impending adj. 即将发生的;迫在眉睫的
 
-yell
-cry 一般指因恐惧、痛苦、惊奇等而喊叫。
-shout 指有意识地高声喊叫，常用于提出警告、发命令或唤起注意等。
-exclaim 多指因高兴、愤怒、痛苦、惊讶等突发感情而高声喊叫。
-roar 指发出大而深沉的声音、吼叫或咆哮。
-    roar and growl
-scream 指因恐具、快乐或痛苦而发出的尖叫声。
-shriek 指因惊恐、痛苦等或其它感情而发出比scream更为尖锐、刺耳的叫声。
-yell 多指求援、鼓励时的呼叫。也可指因外界因素刺激而发出尖厉声音。
-    yell for help
-    yell to encourage
-call 指大声说话或喊叫，以引起某人的注意。
+legacy
+ legacy
+    legacy system 遗留系统
+ heritage
+ Inheritance
+    root:inherit
+    inheritance tax [美]遗产税，继承税
 
-draft
-draft 用作动词时指按准确比例设计或打样；作名词时专指精确的草图或草案。
-    first draft 初稿
-    draft beer 生啤酒
-    on draft (啤酒)散装的，可从容器中随时直接汲出的;(啤酒)散装的，可从容器中随时直接汲出的;
-    bank draft [经]银行汇票，银行票据
-    draft plan 草图，草案
-outline 主要给出事物要点或轮廓，强调简化了的整体。
-    in outline ◎画…的草图(或轮廓);◎概括地，扼要地;
-    general outline 大纲，概要
-    outline view n. 大纲视图
-    outline map 略图
-diagram 侧重指用图形、图表等来说明。
-    block diagram 框图；方块图
-    flow diagram 流程图；作业图
-plot 可与draft和diagram换用，但侧重于表示具体的点、面、部分或目标，从而使相互关系以及和整体的关系得以明确。
-    n. 故事情节,(秘密)计划，密谋,小块地皮 vt. 把…分成小块；划分;绘制；标出 vt. & vi. 密谋
-    plot of land 地块；基址
-    plot against 暗算；阴谋策划
-    plot ratio 容积率；地积比率；建造比率
-    main plot 主要情节
-sketch 指用图、模型或语言描述来表示某一事物的整体情况。
-    sketch map 示意图，草图
-    design sketch 设计图
-    sketch out v. 概略地叙述；草拟
-    sketch in 约略地补充
-    rough sketch 草图
-     sketch book 素描簿
-blueprint 主要指绘制蓝图或制定纲领或规划。这个词引申用来指详细而具体的行动计划。
+heir
+heir 继承人
+    heir apparent [律]法定继承人，有确定继承权的人
+inherit v.继承 
+inheritance n.继承物, 遗产
+successor 接替的人或事物, 继任者, 继承人
+    legal successor 法定继承人；合法继承人
 
-minor
-marginal 指处于边缘，幅度、范围小，故价值或重要性不大。
-minor 多指与别的比较后显得不重要，或指较少、较小。
-    minor and major
-    minor in 辅修；兼修
-    minor crime 未成年人犯罪
-negligible 指数量小，不重要，微不足道或可忽略不计。
-    negligible and valuable
-minimal 指最少、最低或最小。
+blanket
+carpet 指用来铺地板或楼梯的厚实的棉、毛地毯。
+    on the carpet 在考虑中；在审议中
+    red carpet （迎接贵宾用的）红地毯；隆重的接待
+blanket 指厚实的棉、毛织品，用于铺床或披在身上保暖的毛毯。
+    rubber blanket 橡胶垫；橡皮布
+    wet blanket 扫兴的人；湿毯子；扫兴的事
+    electric blanket 电热毯
+rug 指小地毯或旅行用的小毛毯。
 
-cable
-cable
-steel wire rope 钢丝绳：由多股钢丝绞合而成的绳索，通常用于吊装、牵引、运输等领域。
+journal
+magazine 指刊登各种文章、小说、诗歌、评议的杂志。
+journal 本义为“日报”，现在可指定期发生的周刊、月刊、季刊等或指学术团体出版的刊物、杂志或学报。
+    wall street journal 华尔街日报
+    journal article 期刊论文；期刊文章
+    daily journal 日报
+periodical 通常指除日报以外的定期出版刊物。
+    periodical inspection 定期检查
+publication 指出版物，发行物。
+newspaper 一般指每日出版的报纸。
+review 多指登载评论性文章或讨论重大事件的文章的刊物。
+    judicial review n. 司法审查；复审
+    general review 总复习；一般性综述
+    book review 书评
+press 系报刊总称，也指报界或报业。
+    press conference 记者招待会，新闻发布会
+    in the press 正在印刷；即将出版
+    associated press 美联社
+    printing press 印刷机
+    press release 新闻稿；通讯稿
 
-yield
-农作物
-crop 普通用词，侧重指农作物一次收割或一季的收成。
-harvest 主要指农作物或水果的收获量，有时也指收割的行为。
-yield 指生产物，农作物的总产量。
-    high yield 高产；高收益
-    yield strength 屈服强度；屈变力；抗屈强度
-    crop yield 粮食产量，作物产量；谷物收获量
-    yield up 被迫放弃；交出；展现；放纵
+examine
+examine 最普通用词，可指粗略地查看，也可指仔细观察或调查以确定事物的性质、功能、特点等。
+    examine and approve 审批
+    examine and verify 审核；审计
+inspect 侧重按一定质量标准检查某物，找出不足或不同之处。
+investigate 指为发现事实真相或了解掌握情况而进行深入细致的现场考察。
+scan 原义是仔细地检查分析，现用于指细看或浏览。
 
-fence
-围墙栅栏
-enclose 指把某物四周围住或封闭起来，使之与外界隔绝。
-   enclose the check in envelope
-encircle 侧重在某事物周围围成圈状。
-envelop 着重指把某个物体完全包起来或整个封起来。
-fence 通常指用栅栏栏开或围起来。
-surround 普通用词，既可指环绕、围绕，也可指军事上的包围。
-barrier
-    trade barrier 贸易壁垒
-    language barrier n. 语言障碍
-    barrier reef 堡礁；堤礁
-wall
-enclosure 围场，围墙，圈占地；附件；围住，圈起；
-railings 栅栏；围栏
+revise
+revise vt. 修订, 修改 v. 复习
+reformulate v.再制订；换种方式说（或表达）
+amendment 修订之处
 
-spin
-旋转
-spin
-    high spin 高自旋
-rotate
-    rotate the energy
-revolution
-gyrate
-    vi. 旋转,回旋
+rectify
+correct 指纠正或改正不正确、不真实或有缺点的东西。
+rectify 正式用词，意义较抽象，侧重指彻底改正偏离子正确标准或规则的东西。
+    rectify
+remedy 正式用词，通常指在局部范围内进行纠正，尤指对困难或棘手问题的解决。
+    remedy for 补救，解决；对…治疗法
+    sovereign remedy ◎灵药；特效药;◎防止各种坏事的万灵方；灵丹妙药;
+    folk remedy 偏方
+revise 指通过仔细阅读、反复思考后而进行改正、订正或修订，使趋于完善。
+amend 书面语用词。指进行更正或改变，使之更好，符合更高的要求。
 
-stake
-桩
-stake
-pole
-
-arise
-站立
-arise
-On one's feet
-
-pace
-走：
-walk 最常用词，中性词，指除跑、跳之外所有移步的动作。
-stride 着重步子大而且节奏有力，流露出匆忙、烦恼、得意等情绪。
-    in stride ◎不影响正常活动地;◎泰然自若地;
-    stride over v. 跨过
-    hit one's stride 使出干劲
-stroll 多指走走停停，步子缓慢，悠闲自得，漫无目的。 nv. 闲逛；漫步；巡回演出
-strut 指大摇大摆地走，含过分自信或自高自大意味。
-    strutted your dance 炫耀舞姿
-pace 指踱步，走步。
-    keep pace 并驾齐驱；齐步并进
-    set the pace v. 领先；起领头作用；定速度
-    off the pace 在第一名之后
-
-resort
-重新排序 reorder
+restrain
+restrain
+    restrain oneself 自制，约束自己
+    restrain from v. 抑制；制止；阻止…去…
+control
+hold-up
+stop
+suppression
 `
 	d := GetEngScheduleDays(today)
 	// 更新联想
@@ -846,6 +805,7 @@ resort
 		d.SAssociation = s_association
 		d.SWordDictation = SWordDictation
 		d.WordsSql = distinctList
+		d.Words = newWords
 		dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
 	} else {
 		if EngScheduleDays.Words != "" {
@@ -862,4 +822,55 @@ resort
 			WordsSql:       distinctList,
 		})
 	}
+}
+
+func Test_词汇标记(t *testing.T) {
+	ctx := context.Background()
+
+	dao.EngStardict.Ctx(ctx).WhereNull(dao.EngStardict.Columns().RealFamiliarityRead).WhereGT(dao.EngStardict.Columns().Frq, 2631).WhereLT(dao.EngStardict.Columns().Frq, 2655).Update(do.EngStardict{RealFamiliarityRead: 1})
+
+	read := ""
+	for _, v := range strings.Split(read, ",") {
+		_, err := dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{RealFamiliarityRead: 1})
+		if err != nil {
+			fmt.Printf("err: %v\n", err)
+		}
+	}
+	listen := ""
+	for _, v := range strings.Split(listen, ",") {
+		_, err := dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{RealFamiliarityListen: 1})
+		if err != nil {
+			fmt.Printf("err: %v\n", err)
+		}
+	}
+}
+
+func Test_筛选出范围内词汇(t *testing.T) {
+	ctx := context.Background()
+	all := []entity.EngStardict{}
+	words := `expectation,hope,outlook,prospect,impending,,legacy,heritage,Inheritance,,heir,inherit,inheritance,,carpet,blanket,rug,,journal,periodical,publication,newspaper,review,press,,examine,inspect,investigate,scan,,amendment,,correct,rectify,remedy,amend,,restrain`
+	wordsA := strings.Split(words, ",")
+	result := ""
+	dao.EngStardict.Ctx(ctx).
+		WhereIn(dao.EngStardict.Columns().Word, wordsA).
+		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
+		Scan(&all)
+	for _, v1 := range wordsA {
+		if v1 == "" {
+			continue
+		}
+		for i, v := range all {
+			if v.Word == v1 {
+				if v.PrimaryAssociation == "" {
+					result += (v.Word + ",")
+				}
+				break
+			}
+			if i == len(all)-1 {
+				words = strings.Replace(words, v1+",", "", 1)
+			}
+		}
+	}
+	println(fmt.Sprintf("SET @my_list = '%s';", words))
+	println(fmt.Sprintf("需要建立PrimaryAssociation的词组： '%s';", result))
 }
