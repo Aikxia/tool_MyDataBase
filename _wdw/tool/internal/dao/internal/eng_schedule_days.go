@@ -39,6 +39,7 @@ type EngScheduleDaysColumns struct {
 	SAssociation      string // 联想的具体内容
 	SWordDictation    string //
 	WordsSql          string // 汇总不重复的词语sql
+	OutRangeWords     string //
 }
 
 // engScheduleDaysColumns holds the columns for table schedule_days.
@@ -62,6 +63,7 @@ var engScheduleDaysColumns = EngScheduleDaysColumns{
 	SAssociation:      "s_association",
 	SWordDictation:    "s_wordDictation",
 	WordsSql:          "wordsSql",
+	OutRangeWords:     "outRangeWords",
 }
 
 // NewEngScheduleDaysDao creates and returns a new DAO object for table data access.

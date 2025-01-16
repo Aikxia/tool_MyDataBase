@@ -28,11 +28,9 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-correct 指纠正或改正不正确、不真实或有缺点的东西。
-rectify 正式用词，意义较抽象，侧重指彻底改正偏离子正确标准或规则的东西。
-remedy 正式用词，通常指在局部范围内进行纠正，尤指对困难或棘手问题的解决。
-revise 指通过仔细阅读、反复思考后而进行改正、订正或修订，使趋于完善。
-amend 书面语用词。指进行更正或改变，使之更好，符合更高的要求。
+hint 指通过时间接而有提示性的话语或表情来暗示某事。
+imply 侧重指话语、行为或情景中的一种暗示，听者或读者必须加以逻辑推断才能领会。
+suggest 指有意或无意的，直接或间接暗示，强调事物的表征等使人引起联想。
 `
 	isCheckFreq := false
 
@@ -44,7 +42,7 @@ amend 书面语用词。指进行更正或改变，使之更好，符合更高�
 		}
 	}
 
-	groups := `学习,,纠正`
+	groups := `语言,交流,暗示`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -557,29 +555,30 @@ func Test_文章单词分类以及打标签(t *testing.T) {
 }
 
 // 新词都用fst，旧词都用mark标记起始日期，一开始用mark是因为fst可以标记0000-00-00所以不能合并这两个字段,mark还有我已经认真分类过的含义
-func OperateWordsFromSql(ctx context.Context, sql, today string, newWords *string) (SWordDictation, wordList string) {
+func OperateWordsFromSql(ctx context.Context, sql, today string) (SWordDictation, wordList, newWords string) {
 	org := strings.Split(sql, "\n")
-	res := *newWords
 	allEngStardict := []entity.EngStardict{}
 	for _, v := range org {
 		if strings.Contains(v, "SET @my_list") {
-			s := strings.TrimLeft(v, "SET @my_list = '")
-			s = strings.TrimRight(s, "';")
+			s := strings.TrimPrefix(v, "SET @my_list = '")
+			s = strings.TrimSuffix(s, "';")
 			SWordDictation = s
 			for _, v := range strings.Split(s, ",") {
+				if v == "" {
+					continue
+				}
 				EngStardict := entity.EngStardict{}
 				dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Scan(&EngStardict)
 				allEngStardict = append(allEngStardict, EngStardict)
 				if EngStardict.FirstMeetingDate == "" {
 					dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{FirstMeetingDate: today})
-					res += (v + ",")
+					newWords += (v + ",")
 				} else if EngStardict.FirstMeetingDate != today && EngStardict.Mark == "" {
 					dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{Mark: today})
 				}
 			}
 		}
 	}
-	newWords = &res
 
 	//音频生成
 	// return
@@ -606,24 +605,24 @@ func distinctWordsSql(a ...string) (res string) {
 func Test_今日的文章处理(t *testing.T) {
 	ctx := context.Background()
 	today := strings.Split(gtime.Now().String(), " ")[0]
-	today = "2025-01-02"
+	// today = "2025-01-02"
 	d := GetEngScheduleDays(today)
 	//文章内的词一定都是范围内的词，或者你认可的词
 	ASourceAndWords := `
 D:\STUDY\英语\四六级\英语四级历年真题及答案解析（1989-2023年）\英语四级历年真题答案\2013年6月CET4\2013年6月第一套\2013年6月四级考试真题与精析(第1套) - 副本.doc
-SET @my_list = 'frown,grand,dozen,appliance,panel,utility,grid,meter,excess';
+SET @my_list = 'cultivate,nourish,,commitment,dedication,committed,,sway,tie,divorce,amuse';
 	`
 	a_wordAndSentences := `
-frown
-The Gatais used to frown when they received power bills that routinely topped $200
-dozen
-one of a half-dozen resident area
-appliance
-mostly by using low-power appliances and solar panels
-excess
-the excess flows into the utility’s power grid. The residents are billed by “net metering”
-grid
-they pay for the amount of power they tap off the grid, less the kilowatts they feed into it
+sway
+what makes an ideal romantic relationship can be swayed by the society we live in
+cultivate
+Many societies throughout history and around the world today have cultivated strong pressures to stay married
+tie
+In those where ties to family and community are strong,
+divorce
+lifelong marriages can be promoted by practices such as the cultural prohibition of divorce 
+commitment
+they expect in a romantic partner, they rate highly things like loyalty, commitment and devotion
 `
 
 	all := strings.Split(a_wordAndSentences, "\n")
@@ -641,8 +640,8 @@ they pay for the amount of power they tap off the grid, less the kilowatts they 
 		if len(sntc) > 200 {
 			sntc = sntc[:200]
 		}
-		file = fmt.Sprintf("%s-%s-%s.mp3", Word, "1", sntc)
-		if !FindPrimaryAssociationAudio(route, file) {
+		file = fmt.Sprintf("%s-%s-%s.mp3", Word, "1", sntc) //暂时不生成音频，没啥必要
+		if false && !FindPrimaryAssociationAudio(route, file) {
 			continue
 			var err error
 			cmd := exec.Command("edge-tts-go", "--voice", "en-GB-LibbyNeural", "--text", speaking, "--write-media", route+file)
@@ -657,8 +656,7 @@ they pay for the amount of power they tap off the grid, less the kilowatts they 
 	}
 
 	//汇总
-	newWords := ""
-	_, distinctList := OperateWordsFromSql(ctx, ASourceAndWords, today, &newWords)
+	_, distinctList, newWords := OperateWordsFromSql(ctx, ASourceAndWords, today)
 	d.AWordDictation = strings.TrimRight(d.AWordDictation, ",")
 	var EngScheduleDays *entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(ctx).Where(dao.EngScheduleDays.Columns().LinkDate, today).Scan(&EngScheduleDays)
@@ -666,10 +664,11 @@ they pay for the amount of power they tap off the grid, less the kilowatts they 
 		d.ASourceAndWords = ASourceAndWords
 		d.AWordAndSentences = a_wordAndSentences
 		d.WordsSql = distinctList
+		d.Words = newWords
 		dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
 	} else {
 		if EngScheduleDays.Words != "" {
-			newWords = EngScheduleDays.Words + newWords
+			EngScheduleDays.Words = EngScheduleDays.Words + newWords
 		}
 		if EngScheduleDays.WordsSql != "" {
 			distinctList = distinctWordsSql(EngScheduleDays.WordsSql, distinctList) //旧与新融合
@@ -678,7 +677,7 @@ they pay for the amount of power they tap off the grid, less the kilowatts they 
 			ASourceAndWords:   ASourceAndWords,
 			AWordAndSentences: a_wordAndSentences,
 			AWordDictation:    d.AWordDictation,
-			Words:             newWords,
+			Words:             EngScheduleDays.Words,
 			WordsSql:          distinctList,
 		})
 	}
@@ -690,103 +689,45 @@ func Test_今日词汇分类处理(t *testing.T) {
 	// today = "2025-01-01"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
 	s_wordsSql := `
-SET @my_list = 'expectation,hope,outlook,prospect,,legacy,heritage,,heir,inherit,successor,,carpet,blanket,rug,,journal,periodical,publication,newspaper,review,press,,examine,inspect,investigate,scan,,amendment,,correct,rectify,remedy,,restrain';
+SET @my_list = 'vast,enormous,immense,massive,tremendous,,cautious,attentive,,extravagant,curb,emission,thrive,prosperity';
 `
 	s_association := `
-expectation
-expectation 指期待某事发生或假设某事能发生，多含揣想的意味。
-    in expectation 期望着；意料之中
-    expectation value 期待值
-    expectation of life 平均寿命；预期寿命（等于life expectancy）
-hope 通常指建立在愿望基础上的期待。这种期待有可能发生或实现，但也可能相反。
-outlook 多指根据征兆或分析对要发生的事情的愿望或预料。
-prospect 与outlook的含义相近，但侧重对成功、利润和舒适生活等方面的期待。
-anticipation n.预期，预料；期盼，期望；先现音；
-impending adj. 即将发生的;迫在眉睫的
+emission
+排放物
+emission 排放物，散发物
+effluent 污水；流出物；废气；流出的，发出的；
 
-legacy
- legacy
-    legacy system 遗留系统
- heritage
- Inheritance
-    root:inherit
-    inheritance tax [美]遗产税，继承税
+vast
+大
+huge 含义广，强调体积或容积的庞大。也可用于引申意义。
+enormous 指体积、数量或程度远远超过一般标准。
+    enormous and tremendous and immense
+immense 正式用词，侧重空间的广阔，也指面积或分量的巨大。
+    immense area
+    enormous and tremendous and immense
+giant 非正式用词，多为褒义。指如巨人般的庞大体积。
+gigantic 指面积或体积的巨大，但多用于引申意义。
+colossal 侧重尺寸、规模和体积的无比巨大。
+vast 多指空间、面积、范围的巨大，不涉及重量。
+massive 指大的体积、数量和重量，侧重庞大而笨重。
+    a massive monument
+    massive retaliation 大规模报复
+tremendous 指某物很大，大得惊人；也可用作引申意义。
+    tremendous and incredible
 
-heir
-heir 继承人
-    heir apparent [律]法定继承人，有确定继承权的人
-inherit v.继承 
-inheritance n.继承物, 遗产
-successor 接替的人或事物, 继任者, 继承人
-    legal successor 法定继承人；合法继承人
-
-blanket
-carpet 指用来铺地板或楼梯的厚实的棉、毛地毯。
-    on the carpet 在考虑中；在审议中
-    red carpet （迎接贵宾用的）红地毯；隆重的接待
-blanket 指厚实的棉、毛织品，用于铺床或披在身上保暖的毛毯。
-    rubber blanket 橡胶垫；橡皮布
-    wet blanket 扫兴的人；湿毯子；扫兴的事
-    electric blanket 电热毯
-rug 指小地毯或旅行用的小毛毯。
-
-journal
-magazine 指刊登各种文章、小说、诗歌、评议的杂志。
-journal 本义为“日报”，现在可指定期发生的周刊、月刊、季刊等或指学术团体出版的刊物、杂志或学报。
-    wall street journal 华尔街日报
-    journal article 期刊论文；期刊文章
-    daily journal 日报
-periodical 通常指除日报以外的定期出版刊物。
-    periodical inspection 定期检查
-publication 指出版物，发行物。
-newspaper 一般指每日出版的报纸。
-review 多指登载评论性文章或讨论重大事件的文章的刊物。
-    judicial review n. 司法审查；复审
-    general review 总复习；一般性综述
-    book review 书评
-press 系报刊总称，也指报界或报业。
-    press conference 记者招待会，新闻发布会
-    in the press 正在印刷；即将出版
-    associated press 美联社
-    printing press 印刷机
-    press release 新闻稿；通讯稿
-
-examine
-examine 最普通用词，可指粗略地查看，也可指仔细观察或调查以确定事物的性质、功能、特点等。
-    examine and approve 审批
-    examine and verify 审核；审计
-inspect 侧重按一定质量标准检查某物，找出不足或不同之处。
-investigate 指为发现事实真相或了解掌握情况而进行深入细致的现场考察。
-scan 原义是仔细地检查分析，现用于指细看或浏览。
-
-revise
-revise vt. 修订, 修改 v. 复习
-reformulate v.再制订；换种方式说（或表达）
-amendment 修订之处
-
-rectify
-correct 指纠正或改正不正确、不真实或有缺点的东西。
-rectify 正式用词，意义较抽象，侧重指彻底改正偏离子正确标准或规则的东西。
-    rectify
-remedy 正式用词，通常指在局部范围内进行纠正，尤指对困难或棘手问题的解决。
-    remedy for 补救，解决；对…治疗法
-    sovereign remedy ◎灵药；特效药;◎防止各种坏事的万灵方；灵丹妙药;
-    folk remedy 偏方
-revise 指通过仔细阅读、反复思考后而进行改正、订正或修订，使趋于完善。
-amend 书面语用词。指进行更正或改变，使之更好，符合更高的要求。
-
-restrain
-restrain
-    restrain oneself 自制，约束自己
-    restrain from v. 抑制；制止；阻止…去…
-control
-hold-up
-stop
-suppression
+cautious
+细心的
+careful 侧重做事谨慎、留心，特别注意一些细节地方。
+cautious 着重考虑事情的后果，谨慎留意，防止出差错。
+    cautious and attentive
+    cautious about 谨慎于…
+    be cautious of 留心…；谨防…
+attentive 指认真地注意地倾听别人的意见，留心别人的需要等。
+prudent 指遇事审慎，思考计划周密，不贸然行事。
 `
 	d := GetEngScheduleDays(today)
 	// 更新联想
-	s_association = strings.TrimLeft(s_association, "\n")
+	s_association = strings.TrimPrefix(s_association, "\n")
 	d.SAssociation = s_association
 	EngStardict := entity.EngStardict{}
 	for _, v := range strings.Split(s_association, "\n\n") {
@@ -796,8 +737,7 @@ suppression
 		}
 	}
 
-	newWords := ""
-	SWordDictation, distinctList := OperateWordsFromSql(ctx, s_wordsSql, today, &newWords)
+	SWordDictation, distinctList, newWords := OperateWordsFromSql(ctx, s_wordsSql, today)
 	var EngScheduleDays *entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(ctx).Where(dao.EngScheduleDays.Columns().LinkDate, today).Scan(&EngScheduleDays)
 	if EngScheduleDays == nil {
@@ -809,7 +749,7 @@ suppression
 		dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
 	} else {
 		if EngScheduleDays.Words != "" {
-			newWords = EngScheduleDays.Words + newWords
+			EngScheduleDays.Words = EngScheduleDays.Words + newWords
 		}
 		if EngScheduleDays.WordsSql != "" {
 			distinctList = distinctWordsSql(EngScheduleDays.WordsSql, distinctList) //旧与新融合
@@ -818,10 +758,88 @@ suppression
 			SWordsSql:      s_wordsSql,
 			SAssociation:   s_association,
 			SWordDictation: SWordDictation,
-			Words:          newWords,
+			Words:          EngScheduleDays.Words,
 			WordsSql:       distinctList,
 		})
 	}
+}
+
+func Test_筛选出范围内词汇(t *testing.T) {
+	ctx := context.Background()
+	all := []entity.EngStardict{}
+	words := `exorcise,,,,,,,,,,,,,,,,,,,,,`
+	wordsA := strings.Split(words, ",")
+	result, outRangeWords := "", ""
+	dao.EngStardict.Ctx(ctx).
+		WhereIn(dao.EngStardict.Columns().Word, wordsA).
+		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
+		Scan(&all)
+	for _, v1 := range wordsA {
+		if v1 == "" {
+			continue
+		}
+		for i, v := range all {
+			if v.Word == v1 {
+				if v.PrimaryAssociation == "" {
+					result += (v.Word + ",")
+				}
+				break
+			}
+			if i == len(all)-1 {
+				words = strings.Replace(words, v1+",", "", 1)
+				outRangeWords += (v1 + ",")
+			}
+		}
+	}
+	println(fmt.Sprintf("SET @my_list = '%s';", words))
+	println(fmt.Sprintf("需要建立PrimaryAssociation的词组： '%s';", result))
+	println("范围以外的词汇总" + outRangeWords)
+}
+
+func Test_筛选出欧陆意群的范围内词汇(t *testing.T) {
+	ctx := context.Background()
+	all := []entity.EngStardict{}
+	words := `
+emission 排放物，散发物
+effluent 污水；流出物；废气；流出的，发出的；
+huge 含义广，强调体积或容积的庞大。也可用于引申意义。
+enormous 指体积、数量或程度远远超过一般标准。
+immense 正式用词，侧重空间的广阔，也指面积或分量的巨大。
+giant 非正式用词，多为褒义。指如巨人般的庞大体积。
+gigantic 指面积或体积的巨大，但多用于引申意义。
+colossal 侧重尺寸、规模和体积的无比巨大。
+vast 多指空间、面积、范围的巨大，不涉及重量。
+massive 指大的体积、数量和重量，侧重庞大而笨重。
+tremendous 指某物很大，大得惊人；也可用作引申意义。	
+careful 侧重做事谨慎、留心，特别注意一些细节地方。
+cautious 着重考虑事情的后果，谨慎留意，防止出差错。
+attentive 指认真地注意地倾听别人的意见，留心别人的需要等。
+prudent 指遇事审慎，思考计划周密，不贸然行事。
+	`
+	wordsA := strings.Split(words, "\n")
+	for i, v := range wordsA {
+		arr := strings.Split(v, " ")
+		wordsA[i] = arr[0]
+	}
+	result := ""
+	dao.EngStardict.Ctx(ctx).
+		WhereIn(dao.EngStardict.Columns().Word, wordsA).
+		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
+		Scan(&all)
+	for _, v1 := range wordsA {
+		if v1 == "" {
+			continue
+		}
+		for _, v := range all {
+			if v.Word == v1 {
+				if v.PrimaryAssociation == "" {
+					result += (v.Word + ",")
+				}
+				break
+			}
+		}
+	}
+	println(fmt.Sprintf("筛选出欧陆意群的范围内词汇 '%s';", result))
 }
 
 func Test_词汇标记(t *testing.T) {
@@ -845,32 +863,17 @@ func Test_词汇标记(t *testing.T) {
 	}
 }
 
-func Test_筛选出范围内词汇(t *testing.T) {
+func Test_词汇听力标记(t *testing.T) {
 	ctx := context.Background()
 	all := []entity.EngStardict{}
-	words := `expectation,hope,outlook,prospect,impending,,legacy,heritage,Inheritance,,heir,inherit,inheritance,,carpet,blanket,rug,,journal,periodical,publication,newspaper,review,press,,examine,inspect,investigate,scan,,amendment,,correct,rectify,remedy,amend,,restrain`
-	wordsA := strings.Split(words, ",")
-	result := ""
-	dao.EngStardict.Ctx(ctx).
-		WhereIn(dao.EngStardict.Columns().Word, wordsA).
-		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
-		Scan(&all)
-	for _, v1 := range wordsA {
-		if v1 == "" {
-			continue
-		}
-		for i, v := range all {
-			if v.Word == v1 {
-				if v.PrimaryAssociation == "" {
-					result += (v.Word + ",")
-				}
-				break
-			}
-			if i == len(all)-1 {
-				words = strings.Replace(words, v1+",", "", 1)
-			}
+	dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().RealFamiliarityRead, 1).
+		Order(dao.EngStardict.Columns().Frq).Order(dao.EngStardict.Columns().Word).Scan(&all)
+	ids := []int{}
+	for i, v := range all {
+		if i >= 72 && i < 2650 {
+			ids = append(ids, v.Id)
 		}
 	}
-	println(fmt.Sprintf("SET @my_list = '%s';", words))
-	println(fmt.Sprintf("需要建立PrimaryAssociation的词组： '%s';", result))
+	dao.EngStardict.Ctx(ctx).WhereNull(dao.EngStardict.Columns().FamiliarityListen).WhereIn(dao.EngStardict.Columns().Id, ids).Update(do.EngStardict{RealFamiliarityListen: 1})
+
 }

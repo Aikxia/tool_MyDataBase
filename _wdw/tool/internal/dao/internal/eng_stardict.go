@@ -77,7 +77,7 @@ type EngStardictColumns struct {
 	AllDictation          string // 听写次数
 	ErrDictation          string // 错误次数
 	BackTrans             string // 回译
-	RealFamiliarityRead   string // 阅读生词标记
+	RealFamiliarityRead   string // 阅读生词标记：  1 完全掌握  2表示0000日期的但是看到却没第一时间想起意思；或者实际上记的意思不是很正确的  3 表示短语或者是构成词，缩写组合，词根等  4 词汇加s或者变形，比较级等  5 地名，人名
 	RealFamiliarityListen string //
 	RealFamiliarityWrite  string //
 	RealFamiliaritySpeak  string //

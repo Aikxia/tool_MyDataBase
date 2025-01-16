@@ -100,28 +100,33 @@ func main() {
 	}
 
 	//读一遍句子
-	for w1, _ := range AWordDictation {
-	speakSentence:
-		logic.FindAudioAndSpeak("./audio/articles/", w1)
-		input := ""
-		fmt.Scanln(&input)
-		switch input {
-		case "r": //repeat
-			goto speakSentence
-		case "": //skip
-			continue
-		case "e": //end
-			goto endSpeakSentence
+	if false {
+		for w1, _ := range AWordDictation {
+			if w1 == "" {
+				continue
+			}
+		speakSentence:
+			logic.FindAudioAndSpeak("./audio/articles/", w1)
+			input := ""
+			fmt.Scanln(&input)
+			switch input {
+			case "r": //repeat
+				goto speakSentence
+			case "": //skip
+				continue
+			case "e": //end
+				goto endSpeakSentence
+			}
 		}
+	endSpeakSentence:
 	}
-endSpeakSentence:
 
 	//听写意群词汇
 	for _, w := range randMap {
 		w.Heared = true
 		for _, w1 := range w.EngStardicts {
 		speak: //判断频率，先念单词再念短语然后输入一次作为听写结果
-			if w1.Frq <= frq {
+			if w1.Frq <= frq && w1.NeedntDictation != 1 {
 				logic.FindAudioAndSpeak("./audio/edge-tts/", w1.Word)
 				input := ""
 				var nerverDictate interface{}

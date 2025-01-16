@@ -30,4 +30,5 @@ type EngScheduleDays struct {
 	SAssociation      interface{} // 联想的具体内容
 	SWordDictation    interface{} //
 	WordsSql          interface{} // 汇总不重复的词语sql
+	OutRangeWords     interface{} //
 }

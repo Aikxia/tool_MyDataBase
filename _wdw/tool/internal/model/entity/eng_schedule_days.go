@@ -25,4 +25,5 @@ type EngScheduleDays struct {
 	SAssociation      string `json:"s_association"        orm:"s_association"      ` // 联想的具体内容
 	SWordDictation    string `json:"s_word_dictation"     orm:"s_wordDictation"    ` //
 	WordsSql          string `json:"words_sql"            orm:"wordsSql"           ` // 汇总不重复的词语sql
+	OutRangeWords     string `json:"out_range_words"      orm:"outRangeWords"      ` //
 }

@@ -55,6 +55,10 @@ func FindAudioAndSpeak(route, Word string) {
 		return
 	}
 
+	if Word == "cautious" {
+		println()
+	}
+
 	// 选择读多个文件里的哪一个
 	target := ""
 	if len(matches) == 0 {
@@ -74,7 +78,6 @@ func FindAudioAndSpeak(route, Word string) {
 			t = tNew
 			target = match
 		}
-		break
 	}
 	// 打开MP3文件
 	f, err := os.Open(target)
