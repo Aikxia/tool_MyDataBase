@@ -28,9 +28,12 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-hint 指通过时间接而有提示性的话语或表情来暗示某事。
-imply 侧重指话语、行为或情景中的一种暗示，听者或读者必须加以逻辑推断才能领会。
-suggest 指有意或无意的，直接或间接暗示，强调事物的表征等使人引起联想。
+boat 泛指任何大小的船只，尤指靠划桨或风帆行进的无篷小船。
+ship 含义广，一般指大轮船，如航海船只，内河航运船只。
+canoe 指长而轻，用桨的小舟、独木船。
+steamer 指靠蒸汽发动机为动力的船只。
+vessel 多指运货或运人的大船。
+craft 船只的集合名词，但可指单独的船只。
 `
 	isCheckFreq := false
 
@@ -42,7 +45,7 @@ suggest 指有意或无意的，直接或间接暗示，强调事物的表征等
 		}
 	}
 
-	groups := `语言,交流,暗示`
+	groups := `行,,船`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -163,7 +166,7 @@ func GetEngScheduleDays(dateStr string) (res entity.EngScheduleDays) {
 
 func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 	d := GetEngScheduleDays("")
-	d.Words = `uphold,contempt,consolidate,consolidation,plumbing,coincide`
+	d.Words = `correspond,sideways,footprint,overwork,assort`
 
 	dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
 }
@@ -866,14 +869,11 @@ func Test_词汇标记(t *testing.T) {
 func Test_词汇听力标记(t *testing.T) {
 	ctx := context.Background()
 	all := []entity.EngStardict{}
-	dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().RealFamiliarityRead, 1).
+	dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().RealFamiliarityRead, 2).
 		Order(dao.EngStardict.Columns().Frq).Order(dao.EngStardict.Columns().Word).Scan(&all)
-	ids := []int{}
-	for i, v := range all {
-		if i >= 72 && i < 2650 {
-			ids = append(ids, v.Id)
-		}
+	res := ""
+	for _, v := range all {
+		res += (v.Word + ",")
 	}
-	dao.EngStardict.Ctx(ctx).WhereNull(dao.EngStardict.Columns().FamiliarityListen).WhereIn(dao.EngStardict.Columns().Id, ids).Update(do.EngStardict{RealFamiliarityListen: 1})
-
+	fmt.Printf("res: %v\n", res)
 }

@@ -127,6 +127,9 @@ func main() {
 		for _, w1 := range w.EngStardicts {
 		speak: //判断频率，先念单词再念短语然后输入一次作为听写结果
 			if w1.Frq <= frq && w1.NeedntDictation != 1 {
+				if w1.Word == "" {
+					continue
+				}
 				logic.FindAudioAndSpeak("./audio/edge-tts/", w1.Word)
 				input := ""
 				var nerverDictate interface{}
