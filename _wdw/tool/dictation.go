@@ -67,7 +67,7 @@ import (
 
 func main() {
 	ctx := context.Background()
-	frq := 8000                                               //大于改频率的不听写
+	frq := 99999999                                           // frq := 8000                                               //大于改频率的不听写
 	before3days := gtime.Now().AddDate(0, 0, -4).StartOfDay() //目前听写前三天的
 	type Dictation struct {
 		EngStardicts map[string]entity.EngStardict //这样可以内部随机

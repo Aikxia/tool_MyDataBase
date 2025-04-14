@@ -28,12 +28,13 @@ var (
 
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-boat 泛指任何大小的船只，尤指靠划桨或风帆行进的无篷小船。
-ship 含义广，一般指大轮船，如航海船只，内河航运船只。
-canoe 指长而轻，用桨的小舟、独木船。
-steamer 指靠蒸汽发动机为动力的船只。
-vessel 多指运货或运人的大船。
-craft 船只的集合名词，但可指单独的船只。
+alike 指事物在性质、特征或外貌上固有的而不是偶然的相似。普通用词，只作表语。
+like 普通用词，含义广泛，指多个或全部特性都相似，但并非同一个，也可指在某个特殊的偶然相似。
+similar 强调不同的人或事物之间完全或部分相似，暗示可暂不考虑或无视其差异之处。
+comparable 指在某一点或几点上有相似之处，可作有限或粗略的对比，尤指在价值或能力等方面可相提并论。
+parallel 主要指在外表或在性质上相似到有可以相提并论的程度。
+uniform 指在性质、数量、形态或程度等方面相似到很难看出差异的地步。
+identical 语气最强，可指同一个人或物，也可指数个人或物之间完全没有差别。
 `
 	isCheckFreq := false
 
@@ -45,7 +46,7 @@ craft 船只的集合名词，但可指单独的船只。
 		}
 	}
 
-	groups := `行,,船`
+	groups := `描述形容,,相似的`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -180,7 +181,8 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	words, eudic, group2 := []string{}, gset.New(), gset.New()
 	pieceDays := []string{}
 	for _, v := range results {
-		if v.Day1 == date_str || v.Day2 == date_str || v.Day3 == date_str || v.Day5 == date_str || v.Day8 == date_str {
+		// if v.Day1 == date_str || v.Day2 == date_str || v.Day3 == date_str || v.Day5 == date_str || v.Day8 == date_str {
+		if v.Day1 == date_str || v.Day3 == date_str || v.Day8 == date_str { //简化复习因为都会忘
 			if v.Words != PIECE {
 				words = append(words, v.Words)
 			} else {
@@ -692,41 +694,42 @@ func Test_今日词汇分类处理(t *testing.T) {
 	// today = "2025-01-01"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
 	s_wordsSql := `
-SET @my_list = 'vast,enormous,immense,massive,tremendous,,cautious,attentive,,extravagant,curb,emission,thrive,prosperity';
+SET @my_list = 'everlasting,quarrel,absurd,itch,drawback,invasive,harass,pore,insane'
 `
 	s_association := `
-emission
-排放物
-emission 排放物，散发物
-effluent 污水；流出物；废气；流出的，发出的；
+quarry
+争吵
+wrangle 争论；吵嘴；争论；争吵；争论；争吵；辩驳；（Wrangle）人名；（瑞典）弗朗勒；
+quarrel 争吵，拌嘴；抱怨（或不赞成）的理由
+    quarrel with v. 抱怨；不同意；拒绝接受；跟…吵架
+    quarrel about 争论；为…争吵
+    quarry
+squabble （为琐事）发生口角，大声争吵；争吵，口角；
+brawl 喧闹，斗殴，闹事；布劳尔舞；打斗，闹事，大声争吵；（诗、文）小溪哗哗地流；
 
-vast
-大
-huge 含义广，强调体积或容积的庞大。也可用于引申意义。
-enormous 指体积、数量或程度远远超过一般标准。
-    enormous and tremendous and immense
-immense 正式用词，侧重空间的广阔，也指面积或分量的巨大。
-    immense area
-    enormous and tremendous and immense
-giant 非正式用词，多为褒义。指如巨人般的庞大体积。
-gigantic 指面积或体积的巨大，但多用于引申意义。
-colossal 侧重尺寸、规模和体积的无比巨大。
-vast 多指空间、面积、范围的巨大，不涉及重量。
-massive 指大的体积、数量和重量，侧重庞大而笨重。
-    a massive monument
-    massive retaliation 大规模报复
-tremendous 指某物很大，大得惊人；也可用作引申意义。
-    tremendous and incredible
+drawback
+缺点
+shortcoming 缺点，短处；
+drawback 缺点，不利条件；出口退税；
+    drawback
+defect 缺点，缺陷，毛病；背叛，叛变；
+    defect
+weakness 虚弱，软弱；缺点，不足；疲软；癖好，嗜好，宠爱；
+disadvantage 不利条件，劣势；不利因素；损失，损害；使处于不利地位，损害；
 
-cautious
-细心的
-careful 侧重做事谨慎、留心，特别注意一些细节地方。
-cautious 着重考虑事情的后果，谨慎留意，防止出差错。
-    cautious and attentive
-    cautious about 谨慎于…
-    be cautious of 留心…；谨防…
-attentive 指认真地注意地倾听别人的意见，留心别人的需要等。
-prudent 指遇事审慎，思考计划周密，不贸然行事。
+infringe
+侵犯
+aggressive
+violate 违反，违背；侵犯，打扰；亵渎，损毁（神圣之地等）；<文>强奸
+infringe 违反，违背（法律、规则等）；侵犯，侵害（权益）；
+invasion 侵略，入侵；涌入，大批进入；侵犯，干预；侵袭，扩散
+
+itch
+痒的
+pruritic 痒的；搔痒症的；
+itching 痒（同 itch）；（使）发痒；渴望（itch 的现在分词形式）；
+itchy 发痒的；令人感到瘙痒的；渴望的；
+urticant 产生痒（痛）的；（毛虫）能刺人使生痒肿块的；
 `
 	d := GetEngScheduleDays(today)
 	// 更新联想
@@ -770,9 +773,9 @@ prudent 指遇事审慎，思考计划周密，不贸然行事。
 func Test_筛选出范围内词汇(t *testing.T) {
 	ctx := context.Background()
 	all := []entity.EngStardict{}
-	words := `exorcise,,,,,,,,,,,,,,,,,,,,,`
+	words := `errand,harassing,harass,ought,sub,tainted,brazenly,stir,gorgeous,fetishe,clashes,slack,outfit,confrontation,identical,pore,trample,pineapple,unprecedented,parade,rumor,flimsy,insane,scream,jerk,merely,errand,pathetic,rip,rag,lottery,spite,errand,,,,,,,,,`
 	wordsA := strings.Split(words, ",")
-	result, outRangeWords := "", ""
+	result, outRangeWords, newWords := "", "", ""
 	dao.EngStardict.Ctx(ctx).
 		WhereIn(dao.EngStardict.Columns().Word, wordsA).
 		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
@@ -786,6 +789,9 @@ func Test_筛选出范围内词汇(t *testing.T) {
 				if v.PrimaryAssociation == "" {
 					result += (v.Word + ",")
 				}
+				if v.FirstMeetingDate == "" {
+					newWords += (v.Word + ",")
+				}
 				break
 			}
 			if i == len(all)-1 {
@@ -794,7 +800,13 @@ func Test_筛选出范围内词汇(t *testing.T) {
 			}
 		}
 	}
-	println(fmt.Sprintf("SET @my_list = '%s';", words))
+	if len(all) == 0 {
+		outRangeWords = words
+		words = ""
+
+	}
+	println(fmt.Sprintf("范围内的词汇总 SET @my_list = '%s';", words))
+	println(fmt.Sprintf("去掉有firstMeetingDate或者mark的词后SET @my_list = '%s';", newWords))
 	println(fmt.Sprintf("需要建立PrimaryAssociation的词组： '%s';", result))
 	println("范围以外的词汇总" + outRangeWords)
 }
@@ -803,28 +815,15 @@ func Test_筛选出欧陆意群的范围内词汇(t *testing.T) {
 	ctx := context.Background()
 	all := []entity.EngStardict{}
 	words := `
-emission 排放物，散发物
-effluent 污水；流出物；废气；流出的，发出的；
-huge 含义广，强调体积或容积的庞大。也可用于引申意义。
-enormous 指体积、数量或程度远远超过一般标准。
-immense 正式用词，侧重空间的广阔，也指面积或分量的巨大。
-giant 非正式用词，多为褒义。指如巨人般的庞大体积。
-gigantic 指面积或体积的巨大，但多用于引申意义。
-colossal 侧重尺寸、规模和体积的无比巨大。
-vast 多指空间、面积、范围的巨大，不涉及重量。
-massive 指大的体积、数量和重量，侧重庞大而笨重。
-tremendous 指某物很大，大得惊人；也可用作引申意义。	
-careful 侧重做事谨慎、留心，特别注意一些细节地方。
-cautious 着重考虑事情的后果，谨慎留意，防止出差错。
-attentive 指认真地注意地倾听别人的意见，留心别人的需要等。
-prudent 指遇事审慎，思考计划周密，不贸然行事。
+infringe 违反，违背（法律、规则等）；侵犯，侵害（权益）；
+invasion 侵略，入侵；涌入，大批进入；侵犯，干预；侵袭，扩散
 	`
 	wordsA := strings.Split(words, "\n")
 	for i, v := range wordsA {
 		arr := strings.Split(v, " ")
 		wordsA[i] = arr[0]
 	}
-	result := ""
+	result, filteredR, newW := "", "", ""
 	dao.EngStardict.Ctx(ctx).
 		WhereIn(dao.EngStardict.Columns().Word, wordsA).
 		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
@@ -836,13 +835,19 @@ prudent 指遇事审慎，思考计划周密，不贸然行事。
 		for _, v := range all {
 			if v.Word == v1 {
 				if v.PrimaryAssociation == "" {
-					result += (v.Word + ",")
+					filteredR += (v.Word + ",")
 				}
+				if v.FirstMeetingDate == "" {
+					newW += (v.Word + ",")
+				}
+				result += (v.Word + ",")
 				break
 			}
 		}
 	}
 	println(fmt.Sprintf("筛选出欧陆意群的范围内词汇 '%s';", result))
+	println(fmt.Sprintf("生词'%s';", newW))
+	println(fmt.Sprintf("需要建立PrimaryAssociation的词组： '%s';", filteredR))
 }
 
 func Test_词汇标记(t *testing.T) {
