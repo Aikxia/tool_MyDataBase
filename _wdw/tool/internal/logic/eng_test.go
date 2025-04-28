@@ -17,8 +17,8 @@ import (
 	"github.com/360EntSecGroup-Skylar/excelize"
 	"github.com/gogf/gf/container/gset"
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
-	"github.com/gogf/gf/os/gtime"
 	"github.com/gogf/gf/util/gconv"
+	"github.com/gogf/gf/v2/os/gtime"
 )
 
 var (
@@ -26,15 +26,18 @@ var (
 	PIECE       string = "PIECE"
 )
 
+const (
+	SetPreffex = "SET @my_list = '"
+	SetSuffex  = "';"
+)
+
 func Test_将欧路词典意群存入数据库(t *testing.T) {
 	str := `
-alike 指事物在性质、特征或外貌上固有的而不是偶然的相似。普通用词，只作表语。
-like 普通用词，含义广泛，指多个或全部特性都相似，但并非同一个，也可指在某个特殊的偶然相似。
-similar 强调不同的人或事物之间完全或部分相似，暗示可暂不考虑或无视其差异之处。
-comparable 指在某一点或几点上有相似之处，可作有限或粗略的对比，尤指在价值或能力等方面可相提并论。
-parallel 主要指在外表或在性质上相似到有可以相提并论的程度。
-uniform 指在性质、数量、形态或程度等方面相似到很难看出差异的地步。
-identical 语气最强，可指同一个人或物，也可指数个人或物之间完全没有差别。
+external 指与其他物体分离或没有关系的外部，不涉及内容，只说明全然是外部的。
+exterior 强调位于事物的外表以上，但仍是该事物的一部分，较正式。
+outer 主要提离开中心或内部较远的，或指比较在外的。
+outside 指超出某种界限之外的。
+outward 多指空间关系或方向上向外的。
 `
 	isCheckFreq := false
 
@@ -46,7 +49,7 @@ identical 语气最强，可指同一个人或物，也可指数个人或物之�
 		}
 	}
 
-	groups := `描述形容,,相似的`
+	groups := `描述形容,,外部的`
 	arrG := strings.Split(groups, ",")
 
 	for _, v := range arr {
@@ -193,7 +196,7 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	wordsStr := strings.Join(words, ",")
 	words = strings.Split(wordsStr, ",")
 	//今日词汇
-	println(fmt.Sprintf("SET @my_list = '%s';", wordsStr))
+	println(SetPreffex + wordsStr + SetSuffex)
 	s := []entity.EngStardict{}
 	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().Sw, words).Scan(&s)
 	for _, v := range s {
@@ -210,14 +213,14 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		words = append(words, v.Sw)
 	}
 	//欧陆意群
-	// println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(words, ",")))
+	// println(SetPreffex+strings.Join(words, ",")+SetSuffex)
 	s, words = []entity.EngStardict{}, []string{}
 	dao.EngStardict.Ctx(context.Background()).WhereIn(dao.EngStardict.Columns().SenseGroup2, group2.Slice()).Scan(&s)
 	for _, v := range s {
 		words = append(words, v.Sw)
 	}
 	//SenseGroup2
-	println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(words, ",")))
+	println(SetPreffex + strings.Join(words, ",") + SetSuffex)
 
 	//听力，写作，读
 	pieceTableIds := []string{}
@@ -319,7 +322,7 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		gconv.Struct(v, &n)
 		markedkDaysWords = append(markedkDaysWords, n.Word)
 	}
-	println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(markedkDaysWords, ",")))
+	println(SetPreffex + strings.Join(markedkDaysWords, ",") + SetSuffex)
 
 }
 
@@ -358,6 +361,7 @@ func Test_根据piece表生成schedule_days数据(t *testing.T) {
 
 }
 
+// 也就是将这一天的单词按照频率高低打印出来节约只复习高频单词的时间
 func Test_根据标记生成顺序单词sql语句(t *testing.T) {
 	s, words := []entity.EngStardict{}, []string{}
 	d := time.Now().Format("2006-01-02")
@@ -370,7 +374,7 @@ func Test_根据标记生成顺序单词sql语句(t *testing.T) {
 	}
 	println(len(words))
 	println()
-	println(fmt.Sprintf("SET @my_list = '%s';", strings.Join(words, ",")))
+	println(SetPreffex + strings.Join(words, ",") + SetSuffex)
 }
 
 func Test_批量更新阅读熟练度(t *testing.T) {
@@ -529,43 +533,14 @@ func Test_单词excel导入(t *testing.T) {
 
 }
 
-func Test_文章单词分类以及打标签(t *testing.T) {
-	//若4k频率以上又想记录，则单独处理
-	ctx := context.Background()
-	all := []entity.EngStardict{}
-	words := `frown,subdivision,grand,dozen,half-dozen,appliance,panel,excess,utility,grid,metering,kilowatt,prohibitive,meter,low-power`
-	wordsA := strings.Split(words, ", ")
-	results := ""
-	for i := 0; i < len(wordsA); i++ {
-		w := wordsA[i]
-		if strings.Contains(w, ",") {
-			wordsA[i] = ""
-			wordsA1 := strings.Split(w, ",")
-			wordsA = append(wordsA, wordsA1...)
-		}
-	}
-	dao.EngStardict.Ctx(ctx).
-		WhereIn(dao.EngStardict.Columns().Word, wordsA).
-		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
-		Scan(&all)
-	for _, v1 := range wordsA {
-		for _, v := range all {
-			if v.Word == v1 {
-				results += (v.Word + ",")
-				break
-			}
-		}
-	}
-	println(fmt.Sprintf("SET @my_list = '%s';", results))
-}
-
 // 新词都用fst，旧词都用mark标记起始日期，一开始用mark是因为fst可以标记0000-00-00所以不能合并这两个字段,mark还有我已经认真分类过的含义
+// 可以处理多个SET @my_list的单词数据并融合起来，筛选出新单词。输出：SWordDictation, wordList, newWords=有换行的听写专用的单词集合，汇总不重复的词语（可能包含范围以外的单词），新单词（可能包含范围以外的单词）
 func OperateWordsFromSql(ctx context.Context, sql, today string) (SWordDictation, wordList, newWords string) {
 	org := strings.Split(sql, "\n")
 	allEngStardict := []entity.EngStardict{}
 	for _, v := range org {
-		if strings.Contains(v, "SET @my_list") {
-			s := strings.TrimPrefix(v, "SET @my_list = '")
+		if strings.Contains(v, SetPreffex) {
+			s := strings.TrimPrefix(v, SetPreffex)
 			s = strings.TrimSuffix(s, "';")
 			SWordDictation = s
 			for _, v := range strings.Split(s, ",") {
@@ -585,13 +560,42 @@ func OperateWordsFromSql(ctx context.Context, sql, today string) (SWordDictation
 		}
 	}
 
-	//音频生成
-	// return
-	genAudio(allEngStardict)
-
 	//分组处理，不同组通过",,"分隔
 	SWordDictation = strings.Replace(SWordDictation, ",,", "\n", -1)
 	wordList = strings.Replace(SWordDictation, "\n", ",", -1)
+
+	//音频生成
+	return
+	genAudio(allEngStardict)
+
+	return
+}
+
+func OperateFilteredWords(ctx context.Context, sql, today string) (SWordDictation, wordList, newWords string) {
+	allEngStardict := []entity.EngStardict{}
+	SWordDictation = sql
+	outwords, newWords, _, _ := filteWords(sql)
+	for _, v := range strings.Split(newWords, ",") {
+		if v == "" {
+			continue
+		}
+		EngStardict := entity.EngStardict{}
+		dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Scan(&EngStardict)
+		allEngStardict = append(allEngStardict, EngStardict)
+		if EngStardict.FirstMeetingDate == "" {
+			dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{FirstMeetingDate: today})
+		} else if EngStardict.FirstMeetingDate != today && EngStardict.Mark == "" {
+			dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{Mark: today})
+		}
+	}
+	//分组处理，不同组通过",,"分隔
+	SWordDictation = strings.Replace(SWordDictation, ",,", "\n", -1)
+	wordList = outwords //不需要汇总可能包含范围以外的单词的不重复的词语，回溯太麻烦了，但是可以记录首次遇见时间是之前日期的词汇
+
+	//音频生成
+	return
+	genAudio(allEngStardict)
+
 	return
 }
 
@@ -691,46 +695,28 @@ they expect in a romantic partner, they rate highly things like loyalty, commitm
 func Test_今日词汇分类处理(t *testing.T) {
 	ctx := context.Background()
 	today := strings.Split(gtime.Now().String(), " ")[0]
-	// today = "2025-01-01"
+	// today = "2025-04-17"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
-	s_wordsSql := `
-SET @my_list = 'everlasting,quarrel,absurd,itch,drawback,invasive,harass,pore,insane'
-`
+	s_wordsSql := `tangible,attic,constellation,constellate,intricate,chord,theatrical,charcoal,respiratory,cavity,railing,maze,Scottish,cardiovascular,sociology,pharmacy,bakery,jealousy,haze,noticeable,zoom,gel,aerobic,excavation,factual,inscription,inscript,upheaval,fallout,avoidance,solemn,cranberry,autism,clumsy,terminology,rewarding,warden,microscopic,shadowy,stale,tempo,proactive,symmetry,intolerance,ascent,casserole,kayak,ardent,auditory,beige,,,,,,,,,,,,`
+	// s_wordsSql, newWords, result, outRangeWords = filteWords(s_wordsSql, true)
+
 	s_association := `
-quarry
-争吵
-wrangle 争论；吵嘴；争论；争吵；争论；争吵；辩驳；（Wrangle）人名；（瑞典）弗朗勒；
-quarrel 争吵，拌嘴；抱怨（或不赞成）的理由
-    quarrel with v. 抱怨；不同意；拒绝接受；跟…吵架
-    quarrel about 争论；为…争吵
-    quarry
-squabble （为琐事）发生口角，大声争吵；争吵，口角；
-brawl 喧闹，斗殴，闹事；布劳尔舞；打斗，闹事，大声争吵；（诗、文）小溪哗哗地流；
 
-drawback
-缺点
-shortcoming 缺点，短处；
-drawback 缺点，不利条件；出口退税；
-    drawback
-defect 缺点，缺陷，毛病；背叛，叛变；
-    defect
-weakness 虚弱，软弱；缺点，不足；疲软；癖好，嗜好，宠爱；
-disadvantage 不利条件，劣势；不利因素；损失，损害；使处于不利地位，损害；
-
-infringe
-侵犯
-aggressive
-violate 违反，违背；侵犯，打扰；亵渎，损毁（神圣之地等）；<文>强奸
-infringe 违反，违背（法律、规则等）；侵犯，侵害（权益）；
-invasion 侵略，入侵；涌入，大批进入；侵犯，干预；侵袭，扩散
-
-itch
-痒的
-pruritic 痒的；搔痒症的；
-itching 痒（同 itch）；（使）发痒；渴望（itch 的现在分词形式）；
-itchy 发痒的；令人感到瘙痒的；渴望的；
-urticant 产生痒（痛）的；（毛虫）能刺人使生痒肿块的；
 `
+	s_sentence := `
+unlike the railing the music chord and haze arent tangible
+on the attic,you can use astronomical telescope to observe intricate constellation
+your factual jealousy and autism is not so theatrical as you think
+in the cavity.we use the charcoal to heat casserole
+cranberry cant do plant respiration,but it still is aerobic
+cardiovascular and vascular disease dont need any gel from pharmacy
+with the tempo's zoom and ascent ,the auditory symmetry come out
+inscription have the stale upheaval 
+fallout4 is a solemn shadowy game,it make me be proactive to face survival
+the ardent warden like rowing his kayak
+this kind of terminology is clumsy
+	`
+
 	d := GetEngScheduleDays(today)
 	// 更新联想
 	s_association = strings.TrimPrefix(s_association, "\n")
@@ -743,15 +729,17 @@ urticant 产生痒（痛）的；（毛虫）能刺人使生痒肿块的；
 		}
 	}
 
-	SWordDictation, distinctList, newWords := OperateWordsFromSql(ctx, s_wordsSql, today)
+	SWordDictation, distinctList, newWords := OperateFilteredWords(ctx, s_wordsSql, today)
 	var EngScheduleDays *entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(ctx).Where(dao.EngScheduleDays.Columns().LinkDate, today).Scan(&EngScheduleDays)
+	s_wordsSql = SetPreffex + s_wordsSql + SetSuffex
 	if EngScheduleDays == nil {
 		d.SWordsSql = s_wordsSql
 		d.SAssociation = s_association
 		d.SWordDictation = SWordDictation
 		d.WordsSql = distinctList
 		d.Words = newWords
+		d.Sentences = s_sentence
 		dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
 	} else {
 		if EngScheduleDays.Words != "" {
@@ -770,12 +758,13 @@ urticant 产生痒（痛）的；（毛虫）能刺人使生痒肿块的；
 	}
 }
 
-func Test_筛选出范围内词汇(t *testing.T) {
+// outwords, newWords, result, outRangeWords=范围内的词汇总，范围内的词汇去掉有firstMeetingDate或者mark的词后，需要建立PrimaryAssociation的词组，范围外的词汇
+func filteWords(words string) (outwords, newWords, result, outRangeWords string) {
 	ctx := context.Background()
 	all := []entity.EngStardict{}
-	words := `errand,harassing,harass,ought,sub,tainted,brazenly,stir,gorgeous,fetishe,clashes,slack,outfit,confrontation,identical,pore,trample,pineapple,unprecedented,parade,rumor,flimsy,insane,scream,jerk,merely,errand,pathetic,rip,rag,lottery,spite,errand,,,,,,,,,`
+
 	wordsA := strings.Split(words, ",")
-	result, outRangeWords, newWords := "", "", ""
+	result, outRangeWords, newWords = "", "", ""
 	dao.EngStardict.Ctx(ctx).
 		WhereIn(dao.EngStardict.Columns().Word, wordsA).
 		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
@@ -803,10 +792,16 @@ func Test_筛选出范围内词汇(t *testing.T) {
 	if len(all) == 0 {
 		outRangeWords = words
 		words = ""
-
 	}
-	println(fmt.Sprintf("范围内的词汇总 SET @my_list = '%s';", words))
-	println(fmt.Sprintf("去掉有firstMeetingDate或者mark的词后SET @my_list = '%s';", newWords))
+	outwords = words
+	return
+}
+
+func Test_筛选出范围内词汇(t *testing.T) {
+	words := `labyrinth,painkiller,Parkhurst,Pennington,perth,petition,physical education,pirate,pit,placement test,psycholinguistics,pushchair,quotation,Rhys,ribbon,roadworthy,ruddick,secondary school,shuttle bus,sick pay,rink,slaves,Spears,Spear,stereotype,tap water,tape measure,thore,traffic flow,trait,tranquiliser,urwin,vancouver,visual aids,Walkley,Walsham,watermill,Whitworth,wright,verbal,collaboration,syndrome,sibling,hormone,oak,genre,straw,spine,bizarre,medieval,kidney,affordable,notable,odor,bump,maple,gravel,methodology,impairment,amateur,nitrogen,toddler,correspondence,census,,,,,,,,,,,,,,,,,,,`
+	outwords, newWords, result, outRangeWords := filteWords(words)
+	println(fmt.Sprintf("范围内的词汇总 %s", SetPreffex+outwords+SetSuffex))
+	println(fmt.Sprintf("去掉有firstMeetingDate或者mark的词后 %s", SetPreffex+newWords+SetSuffex))
 	println(fmt.Sprintf("需要建立PrimaryAssociation的词组： '%s';", result))
 	println("范围以外的词汇总" + outRangeWords)
 }
@@ -881,4 +876,12 @@ func Test_词汇听力标记(t *testing.T) {
 		res += (v.Word + ",")
 	}
 	fmt.Printf("res: %v\n", res)
+}
+func Test_批量单词更新固定日期(t *testing.T) {
+	// dateStr := "2025-04-24 09:05:06"
+	// today := gtime.ParseTimeFromContent(dateStr, "Y-m-d H:i:s")
+	ctx := context.Background()
+	all := "categorize,diagonally,extra,furniture,hurl,fossil,accessory,superior,fully,hierarchical,persist,eliminate,wound,entrepreneur,etc,Etcetera,advertisement,resource,brief,chamber,adult,capacity,automobile,barrel,statistics,compromise,confront,extraordinary,sauce,Prosperity,enhance,religiousbelief,rare,prohibit,period,walk,work,tolerant,protein,powder,electronic,athletic,praise,appraise,bonus,dissert,classification,quote,asylum,comparison,vary,bomb,duration,construct,campaign,gasket,archive,commodity,generalisation,exhibition,dialogue,authority,competitor,humidity,career,chapter,climate,corpse,direction,director,faculty,garage,priority,prospectus,salad,edge,deposit,fever,cause,phenomenon,council,mortal,towel,tower,gear,woodland,parachute,restaurant,asylum,rubber,various,basin,jam,chandelier,absorb,desperate,were,broad,magnificent,prompt,sufficient,atmosphere,hospitality,inspiration,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,," //
+	arr := strings.Split(all, ",")
+	dao.EngStardict.Ctx(ctx).WhereIn(dao.EngStardict.Columns().Word, arr).Update(do.EngStardict{FirstMeetingDate: "0000-00-00"})
 }

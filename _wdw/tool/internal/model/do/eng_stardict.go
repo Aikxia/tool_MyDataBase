@@ -6,6 +6,7 @@ package do
 
 import (
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
 )
 
 // EngStardict is the golang structure of table stardict for DAO operations like Where/Data.
@@ -68,8 +69,13 @@ type EngStardict struct {
 	AllDictation          interface{} // 听写次数
 	ErrDictation          interface{} // 错误次数
 	BackTrans             interface{} // 回译
-	RealFamiliarityRead   interface{} // 阅读生词标记：  1 完全掌握  2表示0000日期的但是看到却没第一时间想起意思；或者实际上记的意思不是很正确的  3 表示短语或者是构成词，缩写组合，词根等  4 词汇加s或者变形，比较级等  5 地名，人名
-	RealFamiliarityListen interface{} //
+	RealFamiliarityRead   interface{} // mark之后(新的记忆时间戳)，也就是联想(主要是从中文意思切入)后.  阅读生词标记：  1 完全掌握  2表示0000日期的但是看到却没第一时间想起意思；或者实际上记的意思不是很正确的  3 表示短语或者是构成词，缩写组合，词根等  4 词汇加s或者变形，比较级等  5 地名，人名
+	RealFamiliarityListen interface{} // 1=不用听写
 	RealFamiliarityWrite  interface{} //
 	RealFamiliaritySpeak  interface{} //
+	Idiom                 interface{} // 习语的句子或短语
+	CorrectPronunciation  *gtime.Time // 需要纠正发音，记录产生这个想法的时间
+	CollectionsWrite      interface{} // 可以自己拿去写文章用的短语
+	CollectionsSpeak      interface{} //
+	CollectionsListen     interface{} // 主要用于区分易错的短语连读等
 }

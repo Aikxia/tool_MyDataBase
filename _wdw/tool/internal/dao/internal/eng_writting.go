@@ -33,6 +33,7 @@ type EngWrittingColumns struct {
 	Familiarity            string // 熟悉度
 	Tag                    string //
 	PieceTableId           string // 对应peice的id
+	WordsSetAndParagraph   string // 一组词以及根据他生成的段落
 }
 
 // engWrittingColumns holds the columns for table writting.
@@ -50,6 +51,7 @@ var engWrittingColumns = EngWrittingColumns{
 	Familiarity:            "familiarity",
 	Tag:                    "tag",
 	PieceTableId:           "pieceTableId",
+	WordsSetAndParagraph:   "wordsSetAndParagraph",
 }
 
 // NewEngWrittingDao creates and returns a new DAO object for table data access.

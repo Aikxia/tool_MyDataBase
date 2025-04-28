@@ -13,6 +13,9 @@ type EngSpeak struct {
 	g.Meta       `orm:"table:speak, do:true"`
 	Id           interface{} //
 	Conversation interface{} //
+	Accumulation interface{} // 知识点积累
+	MyExpression interface{} // 想到但是表达不出来的话
+	Sentence     interface{} // 做题遇到的有价值句子
 	Familiarity  interface{} //
 	Tag          interface{} //
 	Tag1         interface{} //

@@ -24,4 +24,5 @@ type EngWritting struct {
 	Familiarity            interface{} // 熟悉度
 	Tag                    interface{} //
 	PieceTableId           interface{} // 对应peice的id
+	WordsSetAndParagraph   interface{} // 一组词以及根据他生成的段落
 }

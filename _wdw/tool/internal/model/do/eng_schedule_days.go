@@ -31,4 +31,5 @@ type EngScheduleDays struct {
 	SWordDictation    interface{} //
 	WordsSql          interface{} // 汇总不重复的词语sql
 	OutRangeWords     interface{} //
+	SourceAndContents interface{} // 出处和记录汇总
 }

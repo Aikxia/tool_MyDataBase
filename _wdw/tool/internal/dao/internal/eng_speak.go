@@ -22,6 +22,9 @@ type EngSpeakDao struct {
 type EngSpeakColumns struct {
 	Id           string //
 	Conversation string //
+	Accumulation string // 知识点积累
+	MyExpression string // 想到但是表达不出来的话
+	Sentence     string // 做题遇到的有价值句子
 	Familiarity  string //
 	Tag          string //
 	Tag1         string //
@@ -32,6 +35,9 @@ type EngSpeakColumns struct {
 var engSpeakColumns = EngSpeakColumns{
 	Id:           "id",
 	Conversation: "conversation",
+	Accumulation: "accumulation",
+	MyExpression: "myExpression",
+	Sentence:     "sentence",
 	Familiarity:  "familiarity",
 	Tag:          "tag",
 	Tag1:         "tag1",

@@ -77,10 +77,15 @@ type EngStardictColumns struct {
 	AllDictation          string // 听写次数
 	ErrDictation          string // 错误次数
 	BackTrans             string // 回译
-	RealFamiliarityRead   string // 阅读生词标记：  1 完全掌握  2表示0000日期的但是看到却没第一时间想起意思；或者实际上记的意思不是很正确的  3 表示短语或者是构成词，缩写组合，词根等  4 词汇加s或者变形，比较级等  5 地名，人名
-	RealFamiliarityListen string //
+	RealFamiliarityRead   string // mark之后(新的记忆时间戳)，也就是联想(主要是从中文意思切入)后.  阅读生词标记：  1 完全掌握  2表示0000日期的但是看到却没第一时间想起意思；或者实际上记的意思不是很正确的  3 表示短语或者是构成词，缩写组合，词根等  4 词汇加s或者变形，比较级等  5 地名，人名
+	RealFamiliarityListen string // 1=不用听写
 	RealFamiliarityWrite  string //
 	RealFamiliaritySpeak  string //
+	Idiom                 string // 习语的句子或短语
+	CorrectPronunciation  string // 需要纠正发音，记录产生这个想法的时间
+	CollectionsWrite      string // 可以自己拿去写文章用的短语
+	CollectionsSpeak      string //
+	CollectionsListen     string // 主要用于区分易错的短语连读等
 }
 
 // engStardictColumns holds the columns for table stardict.
@@ -146,6 +151,11 @@ var engStardictColumns = EngStardictColumns{
 	RealFamiliarityListen: "realFamiliarityListen",
 	RealFamiliarityWrite:  "realFamiliarityWrite",
 	RealFamiliaritySpeak:  "realFamiliaritySpeak",
+	Idiom:                 "idiom",
+	CorrectPronunciation:  "correctPronunciation",
+	CollectionsWrite:      "collectionsWrite",
+	CollectionsSpeak:      "collectionsSpeak",
+	CollectionsListen:     "collectionsListen",
 }
 
 // NewEngStardictDao creates and returns a new DAO object for table data access.

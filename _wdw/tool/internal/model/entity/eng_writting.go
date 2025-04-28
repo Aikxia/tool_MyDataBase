@@ -19,4 +19,5 @@ type EngWritting struct {
 	Familiarity            int    `json:"familiarity"             orm:"familiarity"            ` // 熟悉度
 	Tag                    string `json:"tag"                     orm:"tag"                    ` //
 	PieceTableId           int    `json:"piece_table_id"          orm:"pieceTableId"           ` // 对应peice的id
+	WordsSetAndParagraph   string `json:"words_set_and_paragraph" orm:"wordsSetAndParagraph"   ` // 一组词以及根据他生成的段落
 }
