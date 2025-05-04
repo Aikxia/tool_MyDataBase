@@ -40,7 +40,7 @@ type EngStardictColumns struct {
 	Frq                   string //
 	Exchange              string // | 类型 | 说明                                                       |  | ---- | ---------------------------------------------------------- |  | p    | 过去式（did）                                              |  | d    | 过去分词（done）                                           |  | i    | 现在分词（doing）                                          |  | 3    | 第三人称单数（does）                                       |  | r    | 形容词比较级（-er）                                        |  | t    | 形容词最高级（-est）                                       |  | s    | 名词复数形式                                               |  | 0    | Lemma，如 perceived 的 Lemma 是 perceive                   |  | 1    | Lemma 的变换形式，比如 s 代表 apples 是其 lemma 的复数形式 |
 	Detail                string //
-	Audio                 string //
+	Audio                 string // 音频位置
 	SenseGroupEudic       string //
 	SenseGroupDescEudic   string //
 	SenseGroup            string //
@@ -83,9 +83,12 @@ type EngStardictColumns struct {
 	RealFamiliaritySpeak  string //
 	Idiom                 string // 习语的句子或短语
 	CorrectPronunciation  string // 需要纠正发音，记录产生这个想法的时间
+	CNtoEN                string // 想用英语表达思考时想不起来单词
+	CNtoENTips            string // 想不起来的关键概念
 	CollectionsWrite      string // 可以自己拿去写文章用的短语
 	CollectionsSpeak      string //
 	CollectionsListen     string // 主要用于区分易错的短语连读等
+	PhoneticTBWord        string // 新音标
 }
 
 // engStardictColumns holds the columns for table stardict.
@@ -153,9 +156,12 @@ var engStardictColumns = EngStardictColumns{
 	RealFamiliaritySpeak:  "realFamiliaritySpeak",
 	Idiom:                 "idiom",
 	CorrectPronunciation:  "correctPronunciation",
+	CNtoEN:                "CNtoEN",
+	CNtoENTips:            "CNtoENTips",
 	CollectionsWrite:      "collectionsWrite",
 	CollectionsSpeak:      "collectionsSpeak",
 	CollectionsListen:     "collectionsListen",
+	PhoneticTBWord:        "phoneticTBWord",
 }
 
 // NewEngStardictDao creates and returns a new DAO object for table data access.

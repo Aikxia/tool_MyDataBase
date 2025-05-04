@@ -10,7 +10,6 @@ require (
 	github.com/gogf/gf v1.16.9
 	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.7.0
 	github.com/gogf/gf/v2 v2.7.0
-	github.com/hegedustibor/htgo-tts v0.0.0-20240912200108-467b3e535435
 )
 
 require (
@@ -31,7 +30,6 @@ require (
 	github.com/grokify/html-strip-tags-go v0.0.1 // indirect
 	github.com/hajimehoshi/go-mp3 v0.3.3 // indirect
 	github.com/hajimehoshi/oto v0.7.1 // indirect
-	github.com/hajimehoshi/oto/v2 v2.2.0 // indirect
 	github.com/magiconair/properties v1.8.6 // indirect
 	github.com/mattn/go-colorable v0.1.13 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect

@@ -18,6 +18,7 @@ import (
 	"github.com/gogf/gf/container/gset"
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/util/gconv"
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
@@ -188,6 +189,7 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		if v.Day1 == date_str || v.Day3 == date_str || v.Day8 == date_str { //简化复习因为都会忘
 			if v.Words != PIECE {
 				words = append(words, v.Words)
+				println(v.LinkDate + "的单词的组句" + v.Sentences)
 			} else {
 				pieceDays = append(pieceDays, v.LinkDate)
 			}
@@ -378,9 +380,8 @@ func Test_根据标记生成顺序单词sql语句(t *testing.T) {
 }
 
 func Test_批量更新阅读熟练度(t *testing.T) {
-	level, words := 4, `abortion, arrest, opponent, coalition, Mexican, numerous, congressional, commission, embrace, refugee, hip, penalty, innocent, protest ,treaty, prior, funeral, prominent,
-representation, mere, pale, flee, counselor, pile,sue, assert, mortgage, sanction, discourse, tactic, invasion, virtue, alliance, counseling, salmon, surgeon, essence,,,,,,,,,`
-	wordsA := strings.Split(words, ", ")
+	level, words := 4, `abortion,arrest,,,,,,,,`
+	wordsA := strings.Split(words, ",")
 	for i := 0; i < len(wordsA); i++ {
 		w := wordsA[i]
 		if strings.Contains(w, "\n") {
@@ -426,7 +427,7 @@ representation, mere, pale, flee, counselor, pile,sue, assert, mortgage, sanctio
 
 func Test_更新构想词的mark时间(t *testing.T) {
 	words := `cap,peek,pace,stride,composition,essay,prose,thesis,dissertation,arise,wage,stake,snap,gear,minor,negligible,draft,outline,diagram,plot,sketch,blueprint,yell,roar,spin,rotate,crop,harvest,yield,fence,enclose,barrier,resort,deck,Jew,volume,cable`
-	wordsA := strings.Split(words, ", ")
+	wordsA := strings.Split(words, ",")
 	for i := 0; i < len(wordsA); i++ {
 		w := wordsA[i]
 		if strings.Contains(w, "\n") {
@@ -510,14 +511,22 @@ func Test_按照顺序朗读音频(t *testing.T) {
 }
 
 func Test_单词excel导入(t *testing.T) {
-	file, err := excelize.OpenFile(`D:\STUDY\英语\王定武\词汇表\538考点词.xlsx`)
+	file, err := excelize.OpenFile(`D:\STUDY\英语\PTE\羊驼PTE\羊驼PTE资料圈-词汇\PTE易错难点单词 SST WFD.xlsx`)
 	if err != nil {
 		fmt.Printf("err: %v\n", err)
 		return
 	}
+	DBNotExist := ""
 	SheetMap := file.GetSheetMap()
-	for _, v := range SheetMap {
+	for i, v := range SheetMap {
+
 		rows := file.GetRows(v)
+		if i == 1 {
+			v = "PTE易错词xlsxWFD"
+		} else {
+			continue
+		}
+
 		for _, v1 := range rows {
 			word := v1[1]
 			if word == "" {
@@ -525,12 +534,17 @@ func Test_单词excel导入(t *testing.T) {
 			}
 			var EngStardict *entity.EngStardict
 			dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().Word, word).Scan(&EngStardict)
-			if EngStardict != nil && !strings.Contains(EngStardict.Tag, "538") {
-				dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().Id, EngStardict.Id).Update(do.EngStardict{Tag: EngStardict.Tag + " 538"})
+
+			if EngStardict != nil && !strings.Contains(EngStardict.Tag, v) {
+				EngStardict.Tag = strings.Replace(EngStardict.Tag, "PTE易错词xlsxSST", "PTE易错词xlsxWFD", 1)
+				dao.EngStardict.Ctx(context.Background()).Where(dao.EngStardict.Columns().Id, EngStardict.Id).Update(do.EngStardict{Tag: EngStardict.Tag})
+			} else if EngStardict == nil {
+				DBNotExist += (word + ",")
 			}
 		}
 	}
 
+	println(DBNotExist)
 }
 
 // 新词都用fst，旧词都用mark标记起始日期，一开始用mark是因为fst可以标记0000-00-00所以不能合并这两个字段,mark还有我已经认真分类过的含义
@@ -695,26 +709,21 @@ they expect in a romantic partner, they rate highly things like loyalty, commitm
 func Test_今日词汇分类处理(t *testing.T) {
 	ctx := context.Background()
 	today := strings.Split(gtime.Now().String(), " ")[0]
-	// today = "2025-04-17"
+	// today = "2025-04-29"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
-	s_wordsSql := `tangible,attic,constellation,constellate,intricate,chord,theatrical,charcoal,respiratory,cavity,railing,maze,Scottish,cardiovascular,sociology,pharmacy,bakery,jealousy,haze,noticeable,zoom,gel,aerobic,excavation,factual,inscription,inscript,upheaval,fallout,avoidance,solemn,cranberry,autism,clumsy,terminology,rewarding,warden,microscopic,shadowy,stale,tempo,proactive,symmetry,intolerance,ascent,casserole,kayak,ardent,auditory,beige,,,,,,,,,,,,`
-	// s_wordsSql, newWords, result, outRangeWords = filteWords(s_wordsSql, true)
-
+	s_wordsSql := `handful,accessory,automation,percussion,percuss,retrieval,sawdust,sawdust,toothpaste,embroidery,peat,footwear,irrespective,irrespective,nuts,poplar,hemp,nectar,suede,brewery,woodwork,rye,lifespan,suction,evaporation,envious,catering,coursework,lifeguard,promenade,sweetener,repellent,repel,scruffy`
+	//只抹除范围内单词的首次遇见日期因为之前可能背过这些范围外的单词，而只有范围内的单词是最近误操作的
+	clear := true
+	if clear {
+		arr := strings.Split(s_wordsSql, ",")
+		dao.EngStardict.Ctx(ctx).WhereIn(dao.EngStardict.Columns().Word, arr).
+			Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=8000))`, "雅思", "真经", "807", "538", "词伙", "PTE").
+			Update(do.EngStardict{FirstMeetingDate: gdb.Raw("NULL")})
+	}
 	s_association := `
 
 `
 	s_sentence := `
-unlike the railing the music chord and haze arent tangible
-on the attic,you can use astronomical telescope to observe intricate constellation
-your factual jealousy and autism is not so theatrical as you think
-in the cavity.we use the charcoal to heat casserole
-cranberry cant do plant respiration,but it still is aerobic
-cardiovascular and vascular disease dont need any gel from pharmacy
-with the tempo's zoom and ascent ,the auditory symmetry come out
-inscription have the stale upheaval 
-fallout4 is a solemn shadowy game,it make me be proactive to face survival
-the ardent warden like rowing his kayak
-this kind of terminology is clumsy
 	`
 
 	d := GetEngScheduleDays(today)
@@ -767,7 +776,7 @@ func filteWords(words string) (outwords, newWords, result, outRangeWords string)
 	result, outRangeWords, newWords = "", "", ""
 	dao.EngStardict.Ctx(ctx).
 		WhereIn(dao.EngStardict.Columns().Word, wordsA).
-		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
+		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=8000))`, "雅思", "真经", "807", "538", "词伙", "PTE").
 		Scan(&all)
 	for _, v1 := range wordsA {
 		if v1 == "" {
@@ -821,7 +830,7 @@ invasion 侵略，入侵；涌入，大批进入；侵犯，干预；侵袭，�
 	result, filteredR, newW := "", "", ""
 	dao.EngStardict.Ctx(ctx).
 		WhereIn(dao.EngStardict.Columns().Word, wordsA).
-		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=4000))`, "雅思王陆听力语料库剑19", "真经", "807", "538", "词伙").
+		Wheref(`((tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=8000))`, "雅思", "真经", "807", "538", "词伙", "PTE").
 		Scan(&all)
 	for _, v1 := range wordsA {
 		if v1 == "" {
@@ -866,22 +875,67 @@ func Test_词汇标记(t *testing.T) {
 	}
 }
 
-func Test_词汇听力标记(t *testing.T) {
-	ctx := context.Background()
-	all := []entity.EngStardict{}
-	dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().RealFamiliarityRead, 2).
-		Order(dao.EngStardict.Columns().Frq).Order(dao.EngStardict.Columns().Word).Scan(&all)
-	res := ""
-	for _, v := range all {
-		res += (v.Word + ",")
-	}
-	fmt.Printf("res: %v\n", res)
-}
 func Test_批量单词更新固定日期(t *testing.T) {
-	// dateStr := "2025-04-24 09:05:06"
-	// today := gtime.ParseTimeFromContent(dateStr, "Y-m-d H:i:s")
+	all := []entity.EngStardict{}
 	ctx := context.Background()
-	all := "categorize,diagonally,extra,furniture,hurl,fossil,accessory,superior,fully,hierarchical,persist,eliminate,wound,entrepreneur,etc,Etcetera,advertisement,resource,brief,chamber,adult,capacity,automobile,barrel,statistics,compromise,confront,extraordinary,sauce,Prosperity,enhance,religiousbelief,rare,prohibit,period,walk,work,tolerant,protein,powder,electronic,athletic,praise,appraise,bonus,dissert,classification,quote,asylum,comparison,vary,bomb,duration,construct,campaign,gasket,archive,commodity,generalisation,exhibition,dialogue,authority,competitor,humidity,career,chapter,climate,corpse,direction,director,faculty,garage,priority,prospectus,salad,edge,deposit,fever,cause,phenomenon,council,mortal,towel,tower,gear,woodland,parachute,restaurant,asylum,rubber,various,basin,jam,chandelier,absorb,desperate,were,broad,magnificent,prompt,sufficient,atmosphere,hospitality,inspiration,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,," //
+	need := 38
+	list := ""
+	dao.EngStardict.Ctx(ctx).Wheref("frq>=4000 AND frq<8000 AND firstMeetingDate IS null ORDER BY frq LIMIT 100").Scan(&all)
+	for i, v := range all {
+		if i == need-1 {
+			break
+		}
+		list += (v.Word + ",")
+	}
+	println(list)
+}
+
+func Test_矫正音标(t *testing.T) {
+
+	ctx := context.Background()
+
+	tbWords := []entity.EngTbWords{}
+	dao.EngTbWords.Ctx(ctx).Scan(&tbWords)
+
+	//直接增加发音字段
+	for _, v := range tbWords {
+		w := &entity.EngStardict{}
+		dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v.Word).Scan(&w)
+		if w != nil {
+			p := v.EnPronunciation
+			p = strings.TrimPrefix(p, "[")
+			p = strings.TrimSuffix(p, "]")
+			if w.Phonetic != p {
+				_, err := dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Id, w.Id).Update(do.EngStardict{PhoneticTBWord: p})
+				if err != nil {
+					fmt.Printf("err: %v\n", err)
+				}
+			}
+		}
+	}
+
+	//对比最原始的音标进行操作
+	// for _, v := range tbWords {
+	// 	w := &entity.EngStardictPhonetic{}
+	// 	dao.EngStardictPhonetic.Ctx(ctx).Where(dao.EngStardictPhonetic.Columns().Word, v.Word).Scan(&w)
+	// 	if w != nil {
+	// 		p := v.EnPronunciation
+	// 		p = strings.TrimPrefix(p, "[")
+	// 		p = strings.TrimSuffix(p, "]")
+	// 		if p == "" && w.Phonetic != "" {
+	// 			_, err := dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, w.Word).Update(do.EngStardict{Phonetic: w.Phonetic, PhoneticUpdated: 0})
+	// 			if err != nil {
+	// 				fmt.Printf("err: %v\n", err)
+	// 			}
+	// 		}
+	// 	}
+	// }
+}
+
+func Test_按照词频取一定数量的词汇列表(t *testing.T) {
+	ctx := context.Background()
+	all := "Biomimicry,reflectography,gunpower,catcon,platon,Bonenkai,anecdota,co-evolutionary,,,,,,,"
 	arr := strings.Split(all, ",")
 	dao.EngStardict.Ctx(ctx).WhereIn(dao.EngStardict.Columns().Word, arr).Update(do.EngStardict{FirstMeetingDate: "0000-00-00"})
+
 }

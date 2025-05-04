@@ -32,7 +32,7 @@ type EngStardict struct {
 	Frq                   interface{} //
 	Exchange              interface{} // | 类型 | 说明                                                       |  | ---- | ---------------------------------------------------------- |  | p    | 过去式（did）                                              |  | d    | 过去分词（done）                                           |  | i    | 现在分词（doing）                                          |  | 3    | 第三人称单数（does）                                       |  | r    | 形容词比较级（-er）                                        |  | t    | 形容词最高级（-est）                                       |  | s    | 名词复数形式                                               |  | 0    | Lemma，如 perceived 的 Lemma 是 perceive                   |  | 1    | Lemma 的变换形式，比如 s 代表 apples 是其 lemma 的复数形式 |
 	Detail                interface{} //
-	Audio                 interface{} //
+	Audio                 interface{} // 音频位置
 	SenseGroupEudic       interface{} //
 	SenseGroupDescEudic   interface{} //
 	SenseGroup            interface{} //
@@ -75,7 +75,10 @@ type EngStardict struct {
 	RealFamiliaritySpeak  interface{} //
 	Idiom                 interface{} // 习语的句子或短语
 	CorrectPronunciation  *gtime.Time // 需要纠正发音，记录产生这个想法的时间
+	CNtoEN                *gtime.Time // 想用英语表达思考时想不起来单词
+	CNtoENTips            interface{} // 想不起来的关键概念
 	CollectionsWrite      interface{} // 可以自己拿去写文章用的短语
 	CollectionsSpeak      interface{} //
 	CollectionsListen     interface{} // 主要用于区分易错的短语连读等
+	PhoneticTBWord        interface{} // 新音标
 }
