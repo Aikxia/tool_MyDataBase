@@ -5,8 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -189,7 +191,7 @@ func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 		if v.Day1 == date_str || v.Day3 == date_str || v.Day8 == date_str { //简化复习因为都会忘
 			if v.Words != PIECE {
 				words = append(words, v.Words)
-				println(v.LinkDate + "的单词的组句" + v.Sentences)
+				println(v.LinkDate + "的单词的组句\n" + v.Sentences)
 			} else {
 				pieceDays = append(pieceDays, v.LinkDate)
 			}
@@ -380,7 +382,7 @@ func Test_根据标记生成顺序单词sql语句(t *testing.T) {
 }
 
 func Test_批量更新阅读熟练度(t *testing.T) {
-	level, words := 4, `abortion,arrest,,,,,,,,`
+	level, words := 4, `abortion, arrest,,,,,,,,`
 	wordsA := strings.Split(words, ",")
 	for i := 0; i < len(wordsA); i++ {
 		w := wordsA[i]
@@ -613,6 +615,23 @@ func OperateFilteredWords(ctx context.Context, sql, today string) (SWordDictatio
 	return
 }
 
+func OperateAlldWords(ctx context.Context, sql, today string) (SWordDictation, wordList, newWords string) {
+	SWordDictation, wordList = "", ""
+	newWords = sql
+	for _, v := range strings.Split(newWords, ",") {
+		if v == "" {
+			continue
+		}
+		EngStardict := entity.EngStardict{}
+		dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Scan(&EngStardict)
+		if EngStardict.FirstMeetingDate == "" {
+			dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{FirstMeetingDate: today})
+		} else if EngStardict.FirstMeetingDate != today && EngStardict.Mark == "" {
+			dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{Mark: today})
+		}
+	}
+	return
+}
 func distinctWordsSql(a ...string) (res string) {
 
 	set := gset.NewStrSet()
@@ -709,11 +728,12 @@ they expect in a romantic partner, they rate highly things like loyalty, commitm
 func Test_今日词汇分类处理(t *testing.T) {
 	ctx := context.Background()
 	today := strings.Split(gtime.Now().String(), " ")[0]
-	// today = "2025-04-29"
+	// today = "2025-05-04"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
-	s_wordsSql := `handful,accessory,automation,percussion,percuss,retrieval,sawdust,sawdust,toothpaste,embroidery,peat,footwear,irrespective,irrespective,nuts,poplar,hemp,nectar,suede,brewery,woodwork,rye,lifespan,suction,evaporation,envious,catering,coursework,lifeguard,promenade,sweetener,repellent,repel,scruffy`
+	s_wordsSql := `Annihilate,perverted,pervert,Psychopathic,topmost,convolute,,convoluted,convolute,sitcom,fondness,irrelevant,subconsciously,indifferent,indifference,,literal,armor,mule,surge,cosmic,temptation,tempt,lettuce,dice,dicey,tricky,resentment,butt,wallow,wrinkle,ale,crumb,jurisdiction,spike,traitor,vaguely,,,,`
+
 	//只抹除范围内单词的首次遇见日期因为之前可能背过这些范围外的单词，而只有范围内的单词是最近误操作的
-	clear := true
+	clear := false
 	if clear {
 		arr := strings.Split(s_wordsSql, ",")
 		dao.EngStardict.Ctx(ctx).WhereIn(dao.EngStardict.Columns().Word, arr).
@@ -724,6 +744,53 @@ func Test_今日词汇分类处理(t *testing.T) {
 
 `
 	s_sentence := `
+lets annihilate these sexual perverted and psychopathic guys on the topmost moutain
+
+convoluted  Like a convoluted sitcom plus lineage horror, maybe?
+haunt  But it turns out it's a haunted house, so they call in a spirit medium.
+fondness  I wonder if the first person to say the opposite of fondness is indifference went to hell like they should have.
+fondness  The opposite of fondness is hate.
+fondness  So I guess that's why in this country, it got changed to fondness at some point.
+strive  That's the virtue one ought to strive for.
+metabolism  All emotions are the result of the soul's metabolism.
+sanction  I'll sanction you fully.
+retreat  However, four, if Junpei Yoshino has potential equal to a grade two sorcerer, then we retreat and report to Nanami.
+sanction  I'll sanction you fully.
+mass  So the person's original mass is irrelevant when it comes to changing their shape.
+subconsciously  But it looks to me like you subconsciously covered your soul somewhat with cursed energy.
+cease  you will cease to be a human anymore.
+
+of staring into the literal void of space,而產生的存在恐懼
+and we figured out a way to reverse the ion charge...我們找到了辦法逆轉離子電荷
+So, what's up? You just here for a hang, or what?怎么  你就是來玩的嗎
+..are trying to take a census and it looks like he did...在進行人口普查  看來他是成功了
+was a suit of armor around the world.是一套保護世界的戰衣
+Earth became ground zero for a power surge地球成了宇宙級能量涌的
+It's a billion-to-one cosmic fluke.這是十億分之一的宇宙僥幸
+temptation  beyond temptation.只是誘惑
+Same old crap. You know, how things have changed.還是老一套  時過境遷了
+I can give you a handful of crickets on a bed of lettuce.我可以拿萵苣包一把蟋蟀給你
+Can't roll the dice on it.我不能拿她冒險
+We're not going anywhere else. We have one particle left.我們別想去別的地方了  我們只剩一劑粒子了
+It's tricky, dangerous.這很不好弄 很危險
+Turns out resentment is corrosive, and I hate it.原來怨恨會腐蝕心靈 我討厭它
+rip off your arms, and shove them up your butt!扯掉你的胳膊  塞進你屁眼里
+Wrinkle in Time, Somewhere in Time.《時間的皺折》《時光倒流七十年》
+My father used to have this huge barrel of Aakonian ale.我父親以前藏了幾大桶的俄科尼麥芽酒
+- jurisdiction... - Okay, then give me the case-管轄權...  -好吧  那給我箱子
+They were there at a time... I have a vaguely exact idea.它們都在...我大致知道是什么時候
+
+between you and I, morale's a little fragile.私下里說一句  現在士氣有點低落
+We realize up there is more your territory,們知道太空是你的領域
+I mean, we owe it to everyone who's not in this room to try.我們也必須為不在這里的每個人一試
+ 'Twas a mild subduction under the African plate.是非洲板塊下的輕微下沖
+The quantum realm is like its own microscopic universe.量子域有它自己的微觀宇宙
+You mess with time, it tends to mess back.你擾亂時間  時間就給你搗亂
+if there's no logical, tangible way來安全地進行所謂的時間盜竊
+will be our collective demise.就是我們共同滅亡
+Hey, have a little compassion, pal.有點同情心嘛  伙計
+Thumbelina, do you copy? I've got eyes on the prize.拇指姑娘  收到嗎  我看到目標了
+Seeking counsel from the wisest person in Asgard.向阿斯加德最睿智的人尋求建議
 	`
 
 	d := GetEngScheduleDays(today)
@@ -738,7 +805,8 @@ func Test_今日词汇分类处理(t *testing.T) {
 		}
 	}
 
-	SWordDictation, distinctList, newWords := OperateFilteredWords(ctx, s_wordsSql, today)
+	// SWordDictation, distinctList, newWords := OperateFilteredWords(ctx, s_wordsSql, today)
+	SWordDictation, distinctList, newWords := OperateAlldWords(ctx, s_wordsSql, today)
 	var EngScheduleDays *entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(ctx).Where(dao.EngScheduleDays.Columns().LinkDate, today).Scan(&EngScheduleDays)
 	s_wordsSql = SetPreffex + s_wordsSql + SetSuffex
@@ -807,7 +875,7 @@ func filteWords(words string) (outwords, newWords, result, outRangeWords string)
 }
 
 func Test_筛选出范围内词汇(t *testing.T) {
-	words := `labyrinth,painkiller,Parkhurst,Pennington,perth,petition,physical education,pirate,pit,placement test,psycholinguistics,pushchair,quotation,Rhys,ribbon,roadworthy,ruddick,secondary school,shuttle bus,sick pay,rink,slaves,Spears,Spear,stereotype,tap water,tape measure,thore,traffic flow,trait,tranquiliser,urwin,vancouver,visual aids,Walkley,Walsham,watermill,Whitworth,wright,verbal,collaboration,syndrome,sibling,hormone,oak,genre,straw,spine,bizarre,medieval,kidney,affordable,notable,odor,bump,maple,gravel,methodology,impairment,amateur,nitrogen,toddler,correspondence,census,,,,,,,,,,,,,,,,,,,`
+	words := `parody,convoluted,convolute,sitcom,lineage,fluke,culprit,haunt,cockroaches,Roger,fondness,Purposely,malice,repulsive,strive,metabolism,sanction,retreat,stockpile,mumbling,braid,freakin,hunch,mass,irrelevant,matchup,trembling,subconsciously,cease,tremble,,,,,,,,,,,,,,,,`
 	outwords, newWords, result, outRangeWords := filteWords(words)
 	println(fmt.Sprintf("范围内的词汇总 %s", SetPreffex+outwords+SetSuffex))
 	println(fmt.Sprintf("去掉有firstMeetingDate或者mark的词后 %s", SetPreffex+newWords+SetSuffex))
@@ -934,8 +1002,85 @@ func Test_矫正音标(t *testing.T) {
 
 func Test_按照词频取一定数量的词汇列表(t *testing.T) {
 	ctx := context.Background()
-	all := "Biomimicry,reflectography,gunpower,catcon,platon,Bonenkai,anecdota,co-evolutionary,,,,,,,"
-	arr := strings.Split(all, ",")
-	dao.EngStardict.Ctx(ctx).WhereIn(dao.EngStardict.Columns().Word, arr).Update(do.EngStardict{FirstMeetingDate: "0000-00-00"})
+	all := []entity.EngStardict{}
+	need, list := 50, ""
+	dao.EngStardict.Ctx(ctx).Wheref("frq>=4000 AND frq<8000 AND firstMeetingDate IS null ORDER BY frq LIMIT 100").Scan(&all)
+	for i, v := range all {
+		if i == need-1 {
+			break
+		}
+		list += (v.Word + ",")
+	}
+	println(list)
+}
 
+// 做到全词匹配实现记事本中的CTRL+F搜索功能，不区分大小写，考虑单词在开头结尾的情况
+func search_regexp(str, s string) bool {
+	// 构造正则表达式，使用 \b 表示单词边界，(?i) 表示不区分大小写
+	pattern := fmt.Sprintf(`\b%s\b`, regexp.QuoteMeta(str))
+	re := regexp.MustCompile(`(?i)` + pattern)
+	matches := re.FindAllString(s, -1)
+	have := len(matches) > 0
+	return have
+}
+func Test_自动记录范围内词汇的句子(t *testing.T) {
+	ctx := context.Background()
+
+	words := "literal,ion,hang,census,coordinate,armor,mule,morale,territory,surge,cosmic,proportion,,owe,temptation,crap,mild,,territory,microscopic,lettuce,mess,tangible,collective,dice,particle,tricky,resentment,pal,shove,butt,wallow,wrinkle,ale,chick,crumb,hitch,prize,folk,jurisdiction,counsel,spike,traitor,vaguely,gill,,,,,"
+	outwords, newWords, result, outRangeWords := filteWords(words)
+	outwordsArr := strings.Split(outwords, ",")
+	subtitle := `D:\迅雷下载\电影\复仇者联盟4\Avengers.Endgame.2019.1080p.WEB-DL.DD5.1.H264-FGT.繁体&英文.srt`
+	recordedSentence, notFindSentence := make(map[string]string), ""
+	translationCN := "字幕上一行"
+
+	if file, err := os.OpenFile(subtitle, os.O_RDWR, 0666); err == nil {
+		b, _ := io.ReadAll(file)
+		linesStr := strings.Split(string(b), "\n")
+		for _, word := range outwordsArr {
+			find := false
+			for i, line := range linesStr {
+				if word != "" && line != "" && search_regexp(word, line) {
+					find = true
+					line = strings.Replace(line, "\r", "", -1)
+					translationCNline := ""
+					switch translationCN {
+					case "字幕上一行":
+						translationCNline = linesStr[i-1]
+					case "字幕下一行":
+						translationCNline = linesStr[i+1]
+					}
+					translationCNline = strings.Replace(translationCNline, "\r", "", -1)
+					line = line + " " + translationCNline
+					w := &entity.EngStardict{}
+					dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: word}).Scan(&w)
+					if w != nil && w.Word != "" && !strings.Contains(w.Sentences, line) {
+						if w.Sentences != "" {
+							w.Sentences = w.Sentences + "\n" //避免没有句子时产生的第一行空的就换行
+						}
+						dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: word}).Update(do.EngStardict{Sentences: w.Sentences + line})
+						recordedSentence[word] = line
+					}
+				}
+			}
+			if !find {
+				notFindSentence += (word + ",")
+			}
+		}
+	}
+	println(fmt.Sprintf("范围内的词汇总 %s", SetPreffex+outwords+SetSuffex))
+	println(fmt.Sprintf("去掉有firstMeetingDate或者mark的词后 %s", SetPreffex+newWords+SetSuffex))
+	println(fmt.Sprintf("需要建立PrimaryAssociation的词组： '%s';", result))
+	println("范围以外的词汇总" + outRangeWords)
+	recordedSentences, recordedSentencesNewWords := "", ""
+	for w, v := range recordedSentence {
+		if strings.Contains(newWords, w) {
+			recordedSentencesNewWords += (v + "\n")
+		} else {
+			recordedSentences += (v + "\n")
+		}
+	}
+	println(recordedSentences)
+	println("旧单词纯净被记录句子的单词汇总:" + recordedSentences)
+	println("新单词纯净被记录句子的单词汇总:" + recordedSentencesNewWords)
+	println("notFindSentence: " + notFindSentence)
 }
