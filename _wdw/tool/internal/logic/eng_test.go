@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -22,6 +23,8 @@ import (
 	"github.com/gogf/gf/util/gconv"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/os/gtime"
+	"golang.org/x/text/encoding/unicode"
+	"golang.org/x/text/transform"
 )
 
 var (
@@ -728,10 +731,10 @@ they expect in a romantic partner, they rate highly things like loyalty, commitm
 func Test_今日词汇分类处理(t *testing.T) {
 	ctx := context.Background()
 	today := strings.Split(gtime.Now().String(), " ")[0]
-	// today = "2025-05-04"
+	// today = "2025-05-17"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
-	s_wordsSql := `Annihilate,perverted,pervert,Psychopathic,topmost,convolute,,convoluted,convolute,sitcom,fondness,irrelevant,subconsciously,indifferent,indifference,,literal,armor,mule,surge,cosmic,temptation,tempt,lettuce,dice,dicey,tricky,resentment,butt,wallow,wrinkle,ale,crumb,jurisdiction,spike,traitor,vaguely,,,,`
-
+	s_wordsSql := `airborne,precinct,shrub,underway,grove,tribunal,cockpit,pornography,urine,cozy,exacerbate,innings,feat,groan,militant,dwell,lurk,hay,spinach,mistress,terminate,huddle,tactical,beetle,maneuver,probation,Turk,smack,renowned,gee,Baptist,dusk,sweetheart,platter,masculine,lingering,disposition,provocative,stolen,dart,sob,allegiance,felony,retiree,fusion,adversary,shovel,gunman,pastoral,,inning,probate,vocative,renown,linger,,arrogant,pathetic,delusion,maneuver`
+	wordNeedSens := `precinct,grove,tribunal,huddle,urine,feat,groan,beetle,spinach,adversary,militant,disposition,platter,shovel,,,,,,,,,`
 	//只抹除范围内单词的首次遇见日期因为之前可能背过这些范围外的单词，而只有范围内的单词是最近误操作的
 	clear := false
 	if clear {
@@ -744,54 +747,32 @@ func Test_今日词汇分类处理(t *testing.T) {
 
 `
 	s_sentence := `
-lets annihilate these sexual perverted and psychopathic guys on the topmost moutain
-
-convoluted  Like a convoluted sitcom plus lineage horror, maybe?
-haunt  But it turns out it's a haunted house, so they call in a spirit medium.
-fondness  I wonder if the first person to say the opposite of fondness is indifference went to hell like they should have.
-fondness  The opposite of fondness is hate.
-fondness  So I guess that's why in this country, it got changed to fondness at some point.
-strive  That's the virtue one ought to strive for.
-metabolism  All emotions are the result of the soul's metabolism.
-sanction  I'll sanction you fully.
-retreat  However, four, if Junpei Yoshino has potential equal to a grade two sorcerer, then we retreat and report to Nanami.
-sanction  I'll sanction you fully.
-mass  So the person's original mass is irrelevant when it comes to changing their shape.
-subconsciously  But it looks to me like you subconsciously covered your soul somewhat with cursed energy.
-cease  you will cease to be a human anymore.
-
-of staring into the literal void of space,而產生的存在恐懼
-and we figured out a way to reverse the ion charge...我們找到了辦法逆轉離子電荷
-So, what's up? You just here for a hang, or what?怎么  你就是來玩的嗎
-..are trying to take a census and it looks like he did...在進行人口普查  看來他是成功了
-was a suit of armor around the world.是一套保護世界的戰衣
-Earth became ground zero for a power surge地球成了宇宙級能量涌的
-It's a billion-to-one cosmic fluke.這是十億分之一的宇宙僥幸
-temptation  beyond temptation.只是誘惑
-Same old crap. You know, how things have changed.還是老一套  時過境遷了
-I can give you a handful of crickets on a bed of lettuce.我可以拿萵苣包一把蟋蟀給你
-Can't roll the dice on it.我不能拿她冒險
-We're not going anywhere else. We have one particle left.我們別想去別的地方了  我們只剩一劑粒子了
-It's tricky, dangerous.這很不好弄 很危險
-Turns out resentment is corrosive, and I hate it.原來怨恨會腐蝕心靈 我討厭它
-rip off your arms, and shove them up your butt!扯掉你的胳膊  塞進你屁眼里
-Wrinkle in Time, Somewhere in Time.《時間的皺折》《時光倒流七十年》
-My father used to have this huge barrel of Aakonian ale.我父親以前藏了幾大桶的俄科尼麥芽酒
-- jurisdiction... - Okay, then give me the case-管轄權...  -好吧  那給我箱子
-They were there at a time... I have a vaguely exact idea.它們都在...我大致知道是什么時候
-
-between you and I, morale's a little fragile.私下里說一句  現在士氣有點低落
-We realize up there is more your territory,們知道太空是你的領域
-I mean, we owe it to everyone who's not in this room to try.我們也必須為不在這里的每個人一試
- 'Twas a mild subduction under the African plate.是非洲板塊下的輕微下沖
-The quantum realm is like its own microscopic universe.量子域有它自己的微觀宇宙
-You mess with time, it tends to mess back.你擾亂時間  時間就給你搗亂
-if there's no logical, tangible way來安全地進行所謂的時間盜竊
-will be our collective demise.就是我們共同滅亡
-Hey, have a little compassion, pal.有點同情心嘛  伙計
-Thumbelina, do you copy? I've got eyes on the prize.拇指姑娘  收到嗎  我看到目標了
-Seeking counsel from the wisest person in Asgard.向阿斯加德最睿智的人尋求建議
+this precinct has its own rules for airborne or underway aircrafts
+the grove has many shrubs, dwell over here like a pastoral life 
+tribunal convicts him a probation felony for these pornography in this inning 
+a cozy cockpit without huddle for Turk
+masculine urine will exacerbate mistress's emotion
+its a feat to make it terminate midway
+groan and sob will effects her allegiance
+gee beetle up and transform to a dart
+spinach's smack is renowned
+the dusk's tactical maneuver aims to adversary
+militant gunman lurks in the hay
+her disposition determines her lingering of dealing provocative things
+my food platter had be stolen
+shovel these red fusion
 	`
+
+	//排序按照先有句子在前
+	head, tail := "", ""
+	for _, v := range strings.Split(s_wordsSql, ",") {
+		if s := search(v, s_sentence); s != "-1" {
+			head += (v + ",")
+		} else {
+			tail += (v + ",")
+		}
+	}
+	s_wordsSql = head + tail
 
 	d := GetEngScheduleDays(today)
 	// 更新联想
@@ -810,6 +791,7 @@ Seeking counsel from the wisest person in Asgard.向阿斯加德最睿智的人�
 	var EngScheduleDays *entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(ctx).Where(dao.EngScheduleDays.Columns().LinkDate, today).Scan(&EngScheduleDays)
 	s_wordsSql = SetPreffex + s_wordsSql + SetSuffex
+
 	if EngScheduleDays == nil {
 		d.SWordsSql = s_wordsSql
 		d.SAssociation = s_association
@@ -820,7 +802,7 @@ Seeking counsel from the wisest person in Asgard.向阿斯加德最睿智的人�
 		dao.EngScheduleDays.Ctx(context.Background()).Insert(d)
 	} else {
 		if EngScheduleDays.Words != "" {
-			EngScheduleDays.Words = EngScheduleDays.Words + newWords
+			EngScheduleDays.Words = newWords
 		}
 		if EngScheduleDays.WordsSql != "" {
 			distinctList = distinctWordsSql(EngScheduleDays.WordsSql, distinctList) //旧与新融合
@@ -833,6 +815,33 @@ Seeking counsel from the wisest person in Asgard.向阿斯加德最睿智的人�
 			WordsSql:       distinctList,
 		})
 	}
+
+	//按照顺序给单词sentences字段赋值
+	if wordNeedSens != "" && s_sentence != "" {
+		for _, v := range strings.Split(wordNeedSens, ",") {
+			if v != "" {
+				for _, v1 := range strings.Split(s_sentence, "\n") {
+					if len(v1) > 5 {
+						if strings.Contains(v1, v) {
+							EngStardict := entity.EngStardict{}
+							dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Scan(&EngStardict)
+							if !strings.Contains(EngStardict.Sentences, v1) {
+								if EngStardict.Sentences != "" {
+									EngStardict.Sentences = EngStardict.Sentences + "\n" + v1 + "\n"
+								} else {
+									EngStardict.Sentences = v1 + "\n"
+								}
+								dao.EngStardict.Ctx(ctx).Where(dao.EngStardict.Columns().Word, v).Update(do.EngStardict{Sentences: EngStardict.Sentences})
+							}
+							wordNeedSens = strings.Replace(wordNeedSens, v, "", 1)
+							break
+						}
+					}
+				}
+			}
+		}
+	}
+	fmt.Printf("这些单词没找到句子wordNeedSens: %v\n", wordNeedSens)
 }
 
 // outwords, newWords, result, outRangeWords=范围内的词汇总，范围内的词汇去掉有firstMeetingDate或者mark的词后，需要建立PrimaryAssociation的词组，范围外的词汇
@@ -875,7 +884,7 @@ func filteWords(words string) (outwords, newWords, result, outRangeWords string)
 }
 
 func Test_筛选出范围内词汇(t *testing.T) {
-	words := `parody,convoluted,convolute,sitcom,lineage,fluke,culprit,haunt,cockroaches,Roger,fondness,Purposely,malice,repulsive,strive,metabolism,sanction,retreat,stockpile,mumbling,braid,freakin,hunch,mass,irrelevant,matchup,trembling,subconsciously,cease,tremble,,,,,,,,,,,,,,,,`
+	words := `swell,decent,pearl,sauerkraut,stew,breach,sub,odd,fishy,hippie,pantry,`
 	outwords, newWords, result, outRangeWords := filteWords(words)
 	println(fmt.Sprintf("范围内的词汇总 %s", SetPreffex+outwords+SetSuffex))
 	println(fmt.Sprintf("去掉有firstMeetingDate或者mark的词后 %s", SetPreffex+newWords+SetSuffex))
@@ -1015,72 +1024,253 @@ func Test_按照词频取一定数量的词汇列表(t *testing.T) {
 }
 
 // 做到全词匹配实现记事本中的CTRL+F搜索功能，不区分大小写，考虑单词在开头结尾的情况
-func search_regexp(str, s string) bool {
+func query_regexp(str, s string) bool {
 	// 构造正则表达式，使用 \b 表示单词边界，(?i) 表示不区分大小写
-	pattern := fmt.Sprintf(`\b%s\b`, regexp.QuoteMeta(str))
+	pattern := fmt.Sprintf(`\b%s`, regexp.QuoteMeta(str))
 	re := regexp.MustCompile(`(?i)` + pattern)
 	matches := re.FindAllString(s, -1)
 	have := len(matches) > 0
 	return have
 }
-func Test_自动记录范围内词汇的句子(t *testing.T) {
-	ctx := context.Background()
 
-	words := "literal,ion,hang,census,coordinate,armor,mule,morale,territory,surge,cosmic,proportion,,owe,temptation,crap,mild,,territory,microscopic,lettuce,mess,tangible,collective,dice,particle,tricky,resentment,pal,shove,butt,wallow,wrinkle,ale,chick,crumb,hitch,prize,folk,jurisdiction,counsel,spike,traitor,vaguely,gill,,,,,"
-	outwords, newWords, result, outRangeWords := filteWords(words)
-	outwordsArr := strings.Split(outwords, ",")
-	subtitle := `D:\迅雷下载\电影\复仇者联盟4\Avengers.Endgame.2019.1080p.WEB-DL.DD5.1.H264-FGT.繁体&英文.srt`
-	recordedSentence, notFindSentence := make(map[string]string), ""
-	translationCN := "字幕上一行"
+func search(str, s string) (res string) {
+	// 构造正则表达式，使用 \b 表示单词边界，(?i) 表示不区分大小写 // 使用 \w* 来匹配子字符串前后的任意字母数字字符
+	pattern := fmt.Sprintf(`%s\w*\b`, regexp.QuoteMeta(str))
+	re := regexp.MustCompile(`(?i)` + pattern)
+	matches := re.FindAllString(s, -1)
+	if len(matches) == 0 {
+		return "-1"
+	}
+	return matches[0]
+}
 
+type StartEndTime struct {
+	StartTime int64
+	Endime    int64
+}
+type Sentence struct {
+	Word      string
+	StartTime string //句子开始时间
+	Sentence  string
+}
+
+func MillisecondToHMS(Millisecond int) (HMS string) {
+	zeroTime := gtime.ParseTimeFromContent("00:00:00", "H:i:s")
+	zeroTime = zeroTime.Add(time.Millisecond * time.Duration(Millisecond))
+	HMS = zeroTime.Format("H:i:s")
+	return
+}
+func SortAndTidySentence(arr []Sentence) (res string) {
+	sort.SliceStable(arr, func(i int, j int) bool {
+		return arr[i].StartTime < arr[j].StartTime
+	})
+
+	for _, v := range arr {
+		res += (v.Word + "__" + v.StartTime + "__" + v.Sentence + "\n")
+	}
+	return
+}
+
+func Test_自动提取字幕标记过的单词句子(t *testing.T) {
+
+	words := ""
+	subtitle := `D:\迅雷下载\Jujutsu Kaisen\Season 01\Jujutsu Kaisen - S01E12 - To You, Someday.srt`
+	pbf := `D:\迅雷下载\Jujutsu Kaisen\Season 01\Jujutsu Kaisen - S01E12 - To You, Someday.pbf`
+	subtitleMAP := make(map[string]StartEndTime)
+	subtitleMAPOrderKeys := []string{} //按照时间排序全文的句子
+	pbfMap := make(map[int]string)
+	sentenceMap := make(map[string]Sentence)
+	wordsNotFindSens := make(map[string]string)                //句子里没找到标签记录的单词，出现在手记录标签时记录错了
+	needTransSens, needSpeakSens := []Sentence{}, []Sentence{} //needTransSens由于自动生成的srt字幕句子节奏乱，得包含上一句和下一句才能有完整的上下文//只要是句子还得包含时间戳方便手动重新观看视频时直接跳跃
+	skipBeforeDuration := 1 * 1000                             //跳过这个时间点之前的标签,毫秒数
+
+	//todo 处理ass字幕文件？
+
+	//srt整理为map[句子]时间段
+	zeroTime := gtime.ParseTimeFromContent("00:00:00", "H:i:s")
 	if file, err := os.OpenFile(subtitle, os.O_RDWR, 0666); err == nil {
 		b, _ := io.ReadAll(file)
 		linesStr := strings.Split(string(b), "\n")
-		for _, word := range outwordsArr {
-			find := false
-			for i, line := range linesStr {
-				if word != "" && line != "" && search_regexp(word, line) {
-					find = true
-					line = strings.Replace(line, "\r", "", -1)
-					translationCNline := ""
-					switch translationCN {
-					case "字幕上一行":
-						translationCNline = linesStr[i-1]
-					case "字幕下一行":
-						translationCNline = linesStr[i+1]
+		for i := 0; i < len(linesStr); i++ {
+			line := linesStr[i]
+			if strings.Contains(line, " --> ") {
+				lineArr := strings.Split(line, " --> ")
+				normalizedTimeStr := strings.Replace(lineArr[0], ",", ".", 1)
+				gtimeC := gtime.ParseTimeFromContent(normalizedTimeStr, "H:i:s.u")
+				Millisecond := gtimeC.Sub(zeroTime).Milliseconds()
+				normalizedTimeStr1 := strings.Replace(lineArr[1], ",", ".", 1)
+				normalizedTimeStr1 = strings.Replace(normalizedTimeStr1, "\r", "", 1)
+				gtimeC1 := gtime.ParseTimeFromContent(normalizedTimeStr1, "H:i:s.u")
+				Millisecond1 := gtimeC1.Sub(zeroTime).Milliseconds()
+				//句子处理，有翻译的话结合翻译文本,有换行的话全部取消换行//有翻译时linesStr[i+1]是中文 linesStr[i+2]是英语
+				finalSentence := ""
+				for j := i + 1; j < len(linesStr)-1; j++ {
+					linesStr[j] = strings.Replace(linesStr[j], "\r", "", 1)
+					if linesStr[j] == "" {
+						i = j + 1
+						break
 					}
-					translationCNline = strings.Replace(translationCNline, "\r", "", -1)
-					line = line + " " + translationCNline
-					w := &entity.EngStardict{}
-					dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: word}).Scan(&w)
-					if w != nil && w.Word != "" && !strings.Contains(w.Sentences, line) {
-						if w.Sentences != "" {
-							w.Sentences = w.Sentences + "\n" //避免没有句子时产生的第一行空的就换行
-						}
-						dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: word}).Update(do.EngStardict{Sentences: w.Sentences + line})
-						recordedSentence[word] = line
-					}
+					finalSentence += (linesStr[j] + " ")
 				}
-			}
-			if !find {
-				notFindSentence += (word + ",")
+				subtitleMAP[finalSentence] = StartEndTime{StartTime: Millisecond, Endime: Millisecond1}
+				subtitleMAPOrderKeys = append(subtitleMAPOrderKeys, finalSentence)
 			}
 		}
 	}
+	//pbf整理为map[duration]单词缩写
+	if file, err := os.OpenFile(pbf, os.O_RDWR, 0666); err == nil {
+		// 创建一个转换器直接将文件读为utf-8，假设文件是 UTF-16LE 编码
+		reader := transform.NewReader(file, unicode.UTF16(unicode.LittleEndian, unicode.UseBOM).NewDecoder())
+		b, _ := io.ReadAll(reader)
+		linesStr := strings.Split(string(b), "\n")
+		for i, line := range linesStr {
+			if i > 0 && i < len(linesStr)-3 {
+				lineArr := strings.Split(line, "*")
+				dur := strings.Split(lineArr[0], "=")[1]
+				pbfMap[gconv.Int(dur)] = lineArr[1]
+			}
+		}
+
+	}
+	//整理为map[句子]单词缩写，根据pbf记录的时间去找srt文件里的时间段
+	for dur, word := range pbfMap {
+		for sentence, times := range subtitleMAP {
+			if times.StartTime <= int64(skipBeforeDuration) { //跳过这个时间点之前的标签,毫秒数
+				continue
+			}
+			if dur >= int(times.StartTime) && dur <= int(times.Endime) {
+				sentenceMap[sentence] = Sentence{StartTime: MillisecondToHMS(dur), Word: word, Sentence: sentence}
+			}
+		}
+	}
+	for sen, data := range sentenceMap {
+		word := data.Word
+		if word == " " { //处理需要翻译和单独理解的句子书签标记为" "
+			//找全上下文,不行，太乱了句子太长
+			// for i := 1; i < len(subtitleMAPOrderKeys)-2; i++ {
+			// 	s0 := gconv.String(subtitleMAPOrderKeys[i-1])
+			// 	s1 := gconv.String(subtitleMAPOrderKeys[i])
+			// 	s2 := gconv.String(subtitleMAPOrderKeys[i+1])
+			// 	if sen == s1 {
+			// 		needTransSens += (s0 + s1 + s2 + "\n")
+			// 	}
+			// }
+			needTransSens = append(needTransSens, data)
+		} else if word == "  " {
+			needSpeakSens = append(needSpeakSens, data)
+		} else if word != "" {
+			newWord := search(word, sen)
+			if newWord != "-1" {
+				data.Word = newWord
+				sentenceMap[sen] = data
+				words += (newWord + ",")
+			} else {
+				wordsNotFindSens[sen] = word
+			}
+		}
+	}
+
+	//找不到的单词可能是因为视频和字幕和你记录的书签时间点出现不一样，那就往上一句或者下一句寻找
+	for sen, word := range wordsNotFindSens {
+		for i := 1; i < len(subtitleMAPOrderKeys)-2; i++ {
+			s0 := gconv.String(subtitleMAPOrderKeys[i-1])
+			s1 := gconv.String(subtitleMAPOrderKeys[i])
+			s2 := gconv.String(subtitleMAPOrderKeys[i+1])
+			if sen == s1 {
+				newWord := search(word, s0)
+				if newWord != "-1" {
+					data := sentenceMap[s0]
+					data.Word = newWord
+					sentenceMap[s0] = data
+					delete(sentenceMap, sen)
+					delete(wordsNotFindSens, sen)
+					words += (newWord + ",")
+					break
+				}
+				newWord = search(word, s2)
+				if newWord != "-1" {
+					data := sentenceMap[s0]
+					data.Word = newWord
+					sentenceMap[s2] = data
+					delete(sentenceMap, sen)
+					delete(wordsNotFindSens, sen)
+					words += (newWord + ",")
+					break
+				}
+				break
+			} else if sen == s0 || sen == s2 { //极端情况边界处理，第一句则找后一句，最后一句则找前一句，刚好都是s1
+				newWord := search(word, s1)
+				if newWord != "-1" {
+					data := sentenceMap[s0]
+					data.Word = newWord
+					sentenceMap[s1] = data
+					delete(sentenceMap, sen)
+					delete(wordsNotFindSens, sen)
+					words += (newWord + ",")
+					break
+				}
+			}
+		}
+		if word, ok := wordsNotFindSens[sen]; ok {
+			println("还是没找到" + word)
+		}
+	}
+
+	// words := "literal,ion,hang,census,coordinate,armor,mule,morale,territory,surge,cosmic,proportion,,owe,temptation,crap,mild,,territory,microscopic,lettuce,mess,tangible,collective,dice,particle,tricky,resentment,pal,shove,butt,wallow,wrinkle,ale,chick,crumb,hitch,prize,folk,jurisdiction,counsel,spike,traitor,vaguely,gill,,,,,"
+	// subtitle := `D:\迅雷下载\电影\复仇者联盟4\Avengers.Endgame.2019.1080p.WEB-DL.DD5.1.H264-FGT.繁体&英文.srt`
+	outwords, newWords, result, outRangeWords := filteWords(words)
+	outwordsArr := strings.Split(outwords, ",")
+	recordedSentences, recordedSentencesNewWords := []Sentence{}, []Sentence{}
+
+	for _, was := range sentenceMap {
+		for _, word := range outwordsArr {
+			if word == was.Word {
+				if strings.Contains(newWords, was.Word) {
+					recordedSentencesNewWords = append(recordedSentencesNewWords, was)
+				} else {
+					recordedSentences = append(recordedSentences, was)
+				}
+				break
+			}
+		}
+	}
+
+	fmt.Printf("words: %v\n", words)
+	fmt.Printf("wordsNotFindSens: %v\n", wordsNotFindSens)
+	fmt.Printf("needSpeakSens:\n %v", SortAndTidySentence(needSpeakSens))
 	println(fmt.Sprintf("范围内的词汇总 %s", SetPreffex+outwords+SetSuffex))
 	println(fmt.Sprintf("去掉有firstMeetingDate或者mark的词后 %s", SetPreffex+newWords+SetSuffex))
 	println(fmt.Sprintf("需要建立PrimaryAssociation的词组： '%s';", result))
 	println("范围以外的词汇总" + outRangeWords)
-	recordedSentences, recordedSentencesNewWords := "", ""
-	for w, v := range recordedSentence {
-		if strings.Contains(newWords, w) {
-			recordedSentencesNewWords += (v + "\n")
-		} else {
-			recordedSentences += (v + "\n")
+	println("旧单词以及句子汇总:\n" + SortAndTidySentence(recordedSentences))
+	println("新单词以及句子汇总:\n" + SortAndTidySentence(recordedSentencesNewWords))
+	fmt.Printf("needTransSens:\n %v", SortAndTidySentence(needTransSens))
+}
+
+// 光有单词也不行，得有单词所在句子的时间戳，不然容易出现forge的单词找到forget的句子
+func Test_录入词汇的句子(t *testing.T) {
+	ctx := context.Background()
+	input := `
+hug__00:20:20__shall we share a little hug in celebration of our reunion
+__00:04:28__delusion what gives anyone the right to stop someone from taking a life nothing
+	`
+	separator := "__"
+	notFindInDb := ""
+	for _, v := range strings.Split(input, "\n") {
+		arr := strings.Split(v, separator)
+		if len(arr) == 3 {
+			var w *entity.EngStardict
+			dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: arr[0]}).Scan(&w)
+			finalSentence := arr[1] + separator + arr[2] + "\n"
+			if w != nil && w.Word != "" && !strings.Contains(w.Sentences, arr[2]) {
+				dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: arr[0]}).Update(do.EngStardict{Sentences: w.Sentences + finalSentence})
+			}
+			if w == nil {
+				notFindInDb += (arr[0] + ",")
+			}
 		}
 	}
-	println(recordedSentences)
-	println("旧单词纯净被记录句子的单词汇总:" + recordedSentences)
-	println("新单词纯净被记录句子的单词汇总:" + recordedSentencesNewWords)
-	println("notFindSentence: " + notFindSentence)
+
+	fmt.Printf("notFindInDb: %v\n", notFindInDb)
+
 }
