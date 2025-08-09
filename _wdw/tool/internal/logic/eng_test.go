@@ -184,7 +184,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	date_str := ""
 	date_str = time.Now().Format("2006-01-02")
-	// date_str = "2024-08-01"
+	date_str = "2025-07-04"
 	var results []*entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(context.Background()).WhereGTE(dao.EngScheduleDays.Columns().Day21, date_str).Scan(&results)
 	words, eudic, group2 := []string{}, gset.New(), gset.New()
@@ -488,6 +488,7 @@ func genAudio(s []entity.EngStardict) {
 		}
 	}
 }
+
 func Test_批量生成音频(t *testing.T) {
 	s := []entity.EngStardict{}
 	//有PrimaryAssociation的
@@ -731,11 +732,11 @@ they expect in a romantic partner, they rate highly things like loyalty, commitm
 func Test_今日词汇分类处理(t *testing.T) {
 	ctx := context.Background()
 	today := strings.Split(gtime.Now().String(), " ")[0]
-	// today = "2025-05-17"
+	// today = "2025-06-27"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
-	s_wordsSql := `airborne,precinct,shrub,underway,grove,tribunal,cockpit,pornography,urine,cozy,exacerbate,innings,feat,groan,militant,dwell,lurk,hay,spinach,mistress,terminate,huddle,tactical,beetle,maneuver,probation,Turk,smack,renowned,gee,Baptist,dusk,sweetheart,platter,masculine,lingering,disposition,provocative,stolen,dart,sob,allegiance,felony,retiree,fusion,adversary,shovel,gunman,pastoral,,inning,probate,vocative,renown,linger,,arrogant,pathetic,delusion,maneuver`
-	wordNeedSens := `precinct,grove,tribunal,huddle,urine,feat,groan,beetle,spinach,adversary,militant,disposition,platter,shovel,,,,,,,,,`
-	//只抹除范围内单词的首次遇见日期因为之前可能背过这些范围外的单词，而只有范围内的单词是最近误操作的
+	s_wordsSql := `ascetic,orator,mortify,sleet,gong,compendium,stag,Titanic,verdant,pneumatic,plagiarism,primeval,idolize,stagnate,impinge,malleable,caustic,predilection,divest,neophyte,knoll,pate,monochrome,industrious,precipice,synopsis,snicker,faltering,shunt,immutable,rigging,opus,diatribe,unanimity,perfunctory,paragon,imperious,oscillate,transpose,succinct,alphabetical,counterintuitive,bovine,waltz,recant,pricy,presumptuous,predominance,,orate,compend,snick,rig,presumption,presumptive,plagiarize,divestment`
+
+	wordNeedSens := `ascetic,primeval,verdant,Malleable,impinge,presumptuous,precipice,bovine,compendium,oscillate,perfunctory,predilection,plagiarism` //只抹除范围内单词的首次遇见日期因为之前可能背过这些范围外的单词，而只有范围内的单词是最近误操作的
 	clear := false
 	if clear {
 		arr := strings.Split(s_wordsSql, ",")
@@ -747,20 +748,20 @@ func Test_今日词汇分类处理(t *testing.T) {
 
 `
 	s_sentence := `
-this precinct has its own rules for airborne or underway aircrafts
-the grove has many shrubs, dwell over here like a pastoral life 
-tribunal convicts him a probation felony for these pornography in this inning 
-a cozy cockpit without huddle for Turk
-masculine urine will exacerbate mistress's emotion
-its a feat to make it terminate midway
-groan and sob will effects her allegiance
-gee beetle up and transform to a dart
-spinach's smack is renowned
-the dusk's tactical maneuver aims to adversary
-militant gunman lurks in the hay
-her disposition determines her lingering of dealing provocative things
-my food platter had be stolen
-shovel these red fusion
+The ascetic monk orated on mortification,His pate shone in monochrome light 
+She idolized the gong of the primeval rituals. 
+Stag ran through pneumatic verdant woods. 
+Malleable of the titanium
+Titanic impinged on the dock without rigging. 
+Caustic and presumptuous remarks caused snickering. 
+Neophyte faced the sleet bravely in the precipice. 
+Industrious ants have predominance to built bovine hills. 
+Synopsis and compendium of the pricy opus is confused. 
+Find her waltz oscillated strangely by her faltering steps. 
+They perfunctory shunted the immutable truth and recanted to answer. 
+Diatribe against the predilection of imperious behaviors
+Unanimity on divestment transposed his expectations,it's counterintuitive for him . 一致同意撤资改变了他的预期，这对他来说是违反直觉的。
+It's a plagiarism of succinct alphabetical list 
 	`
 
 	//排序按照先有句子在前
@@ -773,6 +774,7 @@ shovel these red fusion
 		}
 	}
 	s_wordsSql = head + tail
+	fmt.Printf("没有参与组句的单词: %v\n", tail)
 
 	d := GetEngScheduleDays(today)
 	// 更新联想
@@ -1013,7 +1015,10 @@ func Test_按照词频取一定数量的词汇列表(t *testing.T) {
 	ctx := context.Background()
 	all := []entity.EngStardict{}
 	need, list := 50, ""
-	dao.EngStardict.Ctx(ctx).Wheref("frq>=4000 AND frq<8000 AND firstMeetingDate IS null ORDER BY frq LIMIT 100").Scan(&all)
+	dao.EngStardict.Ctx(ctx).Wheref(`firstMeetingDate is null and (tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%')`, "雅思", "真经", "807", "538", "词伙", "PTE").
+		Order(dao.EngStardict.Columns().Frq).Order(dao.EngStardict.Columns().Word).Limit(100).
+		// Offset(45).
+		Scan(&all)
 	for i, v := range all {
 		if i == need-1 {
 			break
@@ -1074,15 +1079,15 @@ func SortAndTidySentence(arr []Sentence) (res string) {
 func Test_自动提取字幕标记过的单词句子(t *testing.T) {
 
 	words := ""
-	subtitle := `D:\迅雷下载\Jujutsu Kaisen\Season 01\Jujutsu Kaisen - S01E12 - To You, Someday.srt`
-	pbf := `D:\迅雷下载\Jujutsu Kaisen\Season 01\Jujutsu Kaisen - S01E12 - To You, Someday.pbf`
+	subtitle := `D:\迅雷下载\Jujutsu Kaisen\Season 01\Jujutsu Kaisen - S01E15 - Kyoto Sister School Exchange Event - Group Battle 1.srt`
+	pbf := `D:\迅雷下载\Jujutsu Kaisen\Season 01\Jujutsu Kaisen - S01E15 - Kyoto Sister School Exchange Event - Group Battle 1.pbf`
 	subtitleMAP := make(map[string]StartEndTime)
 	subtitleMAPOrderKeys := []string{} //按照时间排序全文的句子
 	pbfMap := make(map[int]string)
 	sentenceMap := make(map[string]Sentence)
 	wordsNotFindSens := make(map[string]string)                //句子里没找到标签记录的单词，出现在手记录标签时记录错了
 	needTransSens, needSpeakSens := []Sentence{}, []Sentence{} //needTransSens由于自动生成的srt字幕句子节奏乱，得包含上一句和下一句才能有完整的上下文//只要是句子还得包含时间戳方便手动重新观看视频时直接跳跃
-	skipBeforeDuration := 1 * 1000                             //跳过这个时间点之前的标签,毫秒数
+	skipBeforeDuration := 0                                    //跳过这个时间点之前的标签,毫秒数
 
 	//todo 处理ass字幕文件？
 
@@ -1156,7 +1161,7 @@ func Test_自动提取字幕标记过的单词句子(t *testing.T) {
 			// 	}
 			// }
 			needTransSens = append(needTransSens, data)
-		} else if word == "  " {
+		} else if word == "@" {
 			needSpeakSens = append(needSpeakSens, data)
 		} else if word != "" {
 			newWord := search(word, sen)
@@ -1236,12 +1241,13 @@ func Test_自动提取字幕标记过的单词句子(t *testing.T) {
 	}
 
 	fmt.Printf("words: %v\n", words)
-	fmt.Printf("wordsNotFindSens: %v\n", wordsNotFindSens)
-	fmt.Printf("needSpeakSens:\n %v", SortAndTidySentence(needSpeakSens))
 	println(fmt.Sprintf("范围内的词汇总 %s", SetPreffex+outwords+SetSuffex))
 	println(fmt.Sprintf("去掉有firstMeetingDate或者mark的词后 %s", SetPreffex+newWords+SetSuffex))
 	println(fmt.Sprintf("需要建立PrimaryAssociation的词组： '%s';", result))
 	println("范围以外的词汇总" + outRangeWords)
+
+	fmt.Printf("wordsNotFindSens: %v\n", wordsNotFindSens)
+	fmt.Printf("needSpeakSens:\n %v", SortAndTidySentence(needSpeakSens))
 	println("旧单词以及句子汇总:\n" + SortAndTidySentence(recordedSentences))
 	println("新单词以及句子汇总:\n" + SortAndTidySentence(recordedSentencesNewWords))
 	fmt.Printf("needTransSens:\n %v", SortAndTidySentence(needTransSens))
@@ -1251,11 +1257,18 @@ func Test_自动提取字幕标记过的单词句子(t *testing.T) {
 func Test_录入词汇的句子(t *testing.T) {
 	ctx := context.Background()
 	input := `
-hug__00:20:20__shall we share a little hug in celebration of our reunion
-__00:04:28__delusion what gives anyone the right to stop someone from taking a life nothing
+forge__00:01:23__it's not easy to forge packs with others
+retrieve__00:02:32__to go retrieve the six fingers from jujutsu tech
+stale__00:05:08__yeah we'll record us playing catch with a stale rice ball while discussing it
+clan__00:09:23__ he's talented more so even than the head of the clan 
+slack__00:13:22__now now you heard his explanation we should cut him some slack
+lousy__00:16:56__you're lousy tasting women for long enough你对女人的品味很差，我忍的够久了
+faction__00:19:17__lately they understand human speech and they formed a faction
+sabotage__00:12:39__absolutely no other rules of course you're welcome to sabotage the others 
 	`
 	separator := "__"
 	notFindInDb := ""
+	recordWords := ""
 	for _, v := range strings.Split(input, "\n") {
 		arr := strings.Split(v, separator)
 		if len(arr) == 3 {
@@ -1263,7 +1276,11 @@ __00:04:28__delusion what gives anyone the right to stop someone from taking a l
 			dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: arr[0]}).Scan(&w)
 			finalSentence := arr[1] + separator + arr[2] + "\n"
 			if w != nil && w.Word != "" && !strings.Contains(w.Sentences, arr[2]) {
-				dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: arr[0]}).Update(do.EngStardict{Sentences: w.Sentences + finalSentence})
+				if w.Sentences != "" {
+					w.Sentences = w.Sentences + "\n" + finalSentence
+				}
+				dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: arr[0]}).Update(do.EngStardict{Sentences: w.Sentences})
+				recordWords += (w.Word + ",")
 			}
 			if w == nil {
 				notFindInDb += (arr[0] + ",")
@@ -1272,5 +1289,34 @@ __00:04:28__delusion what gives anyone the right to stop someone from taking a l
 	}
 
 	fmt.Printf("notFindInDb: %v\n", notFindInDb)
+	fmt.Printf("记录了句子的单词列表recordWords: %v\n", recordWords)
+}
 
+func Test_生成听力资源(t *testing.T) {
+	ctx := context.Background()
+	all := []entity.EngStardict{}
+	dao.EngStardict.Ctx(ctx).Wheref(`audio is null and frq>2500 and frq<=8000`).
+		Order("frq").Order("word").Batch(100).Scan(&all)
+	rate, route, PrimaryAssociation := "", "../../audio/words/", ""
+	fullPath := `D:/VSCODE/MyDataBase/_wdw/tool/audio/words/`
+	for _, v := range all {
+
+		// rate = "--rate=+30%" //1.3倍速
+		//文件名处理
+		fileWord := fmt.Sprintf("%s-%s.mp3", v.Word, "1")
+		speaking := v.Word
+		if PrimaryAssociation == "" && !FindPrimaryAssociationAudio(route, fileWord) {
+			cmd := exec.Command("edge-tts-go", "--voice", "en-GB-LibbyNeural", rate, "--text", speaking, "--write-media", route+fileWord)
+			// fmt.Printf("cmd.String(): %v\n", cmd.String())
+			err := cmd.Run()
+			if err != nil {
+				var stderr bytes.Buffer
+				cmd.Stderr = &stderr //看到更具体的错误
+				fmt.Printf("@speaking:%s @err: %v @stderr: %v", speaking, err, stderr.String())
+			} else {
+				dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: v.Id}).Update(do.EngStardict{Audio: fullPath + fileWord})
+			}
+		}
+
+	}
 }

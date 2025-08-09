@@ -64,15 +64,16 @@ import (
 	golang_tts "github.com/zhaopuyang/golang-tts"
 	golang_tts.SpeakText(w1.Word + "。")
 */
+type Dictation struct {
+	EngStardicts map[string]entity.EngStardict //这样可以内部随机
+	Heared       bool
+}
 
-func main() {
+func main_背单词时听写前三天的单词() {
 	ctx := context.Background()
 	frq := 99999999                                           // frq := 8000                                               //大于改频率的不听写
 	before3days := gtime.Now().AddDate(0, 0, -4).StartOfDay() //目前听写前三天的
-	type Dictation struct {
-		EngStardicts map[string]entity.EngStardict //这样可以内部随机
-		Heared       bool
-	}
+
 	randMap, i := make(map[int]*Dictation), 0
 	errResult, rightResult, errInput, rightInput := "", "", 0, 0
 	SWordsSql := make(map[string]string)           //sql:意群
@@ -177,4 +178,82 @@ end:
 
 	fmt.Printf("\n\n读了的句子: %v\n", AWordSql)
 	fmt.Printf("\n\n听写的意群词汇: %v\n", SWordsSql)
+}
+
+func main() {
+	ctx := context.Background()
+	frq := 99999999 // frq := 8000
+	// randMap := make(map[int]*Dictation)
+	randMap := make([]*Dictation, 0)
+	errResult, rightResult, errInput, rightInput := "", "", 0, 0
+	all := ""
+	EngStardict := []entity.EngStardict{}
+	dao.EngStardict.Ctx(ctx).WhereGTE(dao.EngStardict.Columns().NeedntDictation, 5).Scan(&EngStardict)
+	for i, v := range EngStardict {
+		if v.Frq <= 4209 {
+			continue
+		}
+		d := &Dictation{EngStardicts: make(map[string]entity.EngStardict)}
+		d.EngStardicts[v.Word] = v
+		// randMap[i] = d
+		_ = i
+		randMap = append(randMap, d)
+	}
+
+	//听写意群词汇
+	for _, w := range randMap {
+		w.Heared = true
+		for _, w1 := range w.EngStardicts {
+		speak: //判断频率，先念单词再念短语然后输入一次作为听写结果
+			if w1.Frq <= frq && w1.NeedntDictation != 1 {
+				if w1.Word == "" {
+					continue
+				}
+				all += (w1.Word + ",")
+				logic.FindAudioAndSpeak("./audio/words/", w1.Word)
+				input := ""
+				var nerverDictate interface{}
+				_ = nerverDictate
+				fmt.Scanln(&input)
+				switch input {
+				case "r": //repeat
+					goto speak
+				case "": //skip
+					continue
+				case "n": //nerver dictate
+					nerverDictate = 1
+				case "e": //end
+					goto end
+				default:
+					if input != w1.Word {
+						errResult += (w1.Word + "：" + input + "\n")
+						w1.ErrDictation++
+						w1.ErrRecordDictation += (input + "。")
+						rightInput++
+					} else {
+						rightResult += (w1.Word + "：" + input + "\n")
+						errInput++
+					}
+					w1.AllDictation += 1
+				}
+				// dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: w1.Id}).Update(do.EngStardict{AllDictation: w1.AllDictation, ErrDictation: w1.ErrDictation, ErrRecordDictation: w1.ErrRecordDictation, NeedntDictation: nerverDictate})
+			}
+		}
+	}
+
+end:
+	zqlFloat := float64(errInput) / float64(rightInput+errInput)
+	zqlFloatRounded := math.Round(zqlFloat*100) / 100
+	if float64(rightInput+errInput) == 0 {
+		zqlFloatRounded = -1
+	}
+	_ = zqlFloatRounded
+	fmt.Printf("\n正确率:%.2f，正确汇总：%s\n错误汇总：%s\n", zqlFloat, rightResult, errResult)
+	dao.EngDictation.Ctx(ctx).Insert(do.EngDictation{
+		StartTime: gtime.Now().String(),
+		Right:     rightResult,
+		Err:       errResult,
+		Zql:       zqlFloatRounded,
+	})
+	fmt.Printf("all dictated words: %v\n", all)
 }
