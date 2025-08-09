@@ -45,8 +45,6 @@ type EngStardict struct {
 	FamiliarityListen     int         `json:"familiarity_listen"      orm:"familiarityListen"     ` //
 	FamiliarityWrite      int         `json:"familiarity_write"       orm:"familiarityWrite"      ` //
 	FamiliaritySpeak      int         `json:"familiarity_speak"       orm:"familiaritySpeak"      ` //
-	Write                 string      `json:"write"                   orm:"write"                 ` // 写作时用到的组合
-	Speak                 string      `json:"speak"                   orm:"speak"                 ` // 口语时用到的组合
 	PrimaryAssociation    string      `json:"primary_association"     orm:"primary_association"   ` // 首要联想
 	CommonCollection      string      `json:"common_collection"       orm:"common_collection"     ` //
 	Sentences             string      `json:"sentences"               orm:"sentences"             ` // 组句
@@ -57,12 +55,11 @@ type EngStardict struct {
 	Association           string      `json:"association"             orm:"association"           ` // 联想，连接旧知识点
 	Output                string      `json:"output"                  orm:"output"                ` // 输出
 	CompressAndTeach      string      `json:"compress_and_teach"      orm:"compressAndTeach"      ` // 压缩知识点, 教别人这个知识点时我会说
-	Custom                string      `json:"custom"                  orm:"custom"                ` // 符合习俗和习惯
 	AssociationTips       string      `json:"association_tips"        orm:"associationTips"       ` // 可能用得到的联想关键词
 	CheckEveryday         string      `json:"check_everyday"          orm:"checkEveryday"         ` // 暂时需要每天都看的单词
 	Mark                  string      `json:"mark"                    orm:"mark"                  ` // 标记，比如已经进行过联想（4000频率以下）
-	DictationExtra        string      `json:"dictation_extra"         orm:"dictationExtra"        ` // 额外的补充信息
-	NeedntDictation       int         `json:"neednt_dictation"        orm:"needntDictation"       ` // 1=不用再听写
+	DictationPrimaryAssoc string      `json:"dictation_primary_assoc" orm:"dictationPrimaryAssoc" ` // 额外的补充信息,就是用来听写的primary association中英文混杂
+	NeedntDictation       int         `json:"neednt_dictation"        orm:"needntDictation"       ` // 1=不用再听写 2=高频词单独挑选出来需要听写的
 	ErrRecordDictation    string      `json:"err_record_dictation"    orm:"errRecordDictation"    ` // 经常写错的记录
 	AllDictation          int         `json:"all_dictation"           orm:"allDictation"          ` // 听写次数
 	ErrDictation          int         `json:"err_dictation"           orm:"errDictation"          ` // 错误次数
@@ -75,8 +72,8 @@ type EngStardict struct {
 	CorrectPronunciation  *gtime.Time `json:"correct_pronunciation"   orm:"correctPronunciation"  ` // 需要纠正发音，记录产生这个想法的时间
 	CNtoEN                *gtime.Time `json:"c_nto_en"                orm:"CNtoEN"                ` // 想用英语表达思考时想不起来单词
 	CNtoENTips            string      `json:"c_nto_en_tips"           orm:"CNtoENTips"            ` // 想不起来的关键概念
-	CollectionsWrite      string      `json:"collections_write"       orm:"collectionsWrite"      ` // 可以自己拿去写文章用的短语
-	CollectionsSpeak      string      `json:"collections_speak"       orm:"collectionsSpeak"      ` //
+	CollectionsWrite      string      `json:"collections_write"       orm:"collectionsWrite"      ` // 可以自己拿去写文章用的短语，相当于collections的提炼版，因为collections很杂大部分是欧陆词典直接搬运过来的，不见得都适合写作
+	CollectionsSpeak      string      `json:"collections_speak"       orm:"collectionsSpeak"      ` // 考试和生活中口语时用到的组合
 	CollectionsListen     string      `json:"collections_listen"      orm:"collectionsListen"     ` // 主要用于区分易错的短语连读等
 	PhoneticTBWord        string      `json:"phonetic_tb_word"        orm:"phoneticTBWord"        ` // 新音标
 }

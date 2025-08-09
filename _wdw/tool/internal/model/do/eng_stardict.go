@@ -47,8 +47,6 @@ type EngStardict struct {
 	FamiliarityListen     interface{} //
 	FamiliarityWrite      interface{} //
 	FamiliaritySpeak      interface{} //
-	Write                 interface{} // 写作时用到的组合
-	Speak                 interface{} // 口语时用到的组合
 	PrimaryAssociation    interface{} // 首要联想
 	CommonCollection      interface{} //
 	Sentences             interface{} // 组句
@@ -59,12 +57,11 @@ type EngStardict struct {
 	Association           interface{} // 联想，连接旧知识点
 	Output                interface{} // 输出
 	CompressAndTeach      interface{} // 压缩知识点, 教别人这个知识点时我会说
-	Custom                interface{} // 符合习俗和习惯
 	AssociationTips       interface{} // 可能用得到的联想关键词
 	CheckEveryday         interface{} // 暂时需要每天都看的单词
 	Mark                  interface{} // 标记，比如已经进行过联想（4000频率以下）
-	DictationExtra        interface{} // 额外的补充信息
-	NeedntDictation       interface{} // 1=不用再听写
+	DictationPrimaryAssoc interface{} // 额外的补充信息,就是用来听写的primary association中英文混杂
+	NeedntDictation       interface{} // 1=不用再听写 2=高频词单独挑选出来需要听写的
 	ErrRecordDictation    interface{} // 经常写错的记录
 	AllDictation          interface{} // 听写次数
 	ErrDictation          interface{} // 错误次数
@@ -77,8 +74,8 @@ type EngStardict struct {
 	CorrectPronunciation  *gtime.Time // 需要纠正发音，记录产生这个想法的时间
 	CNtoEN                *gtime.Time // 想用英语表达思考时想不起来单词
 	CNtoENTips            interface{} // 想不起来的关键概念
-	CollectionsWrite      interface{} // 可以自己拿去写文章用的短语
-	CollectionsSpeak      interface{} //
+	CollectionsWrite      interface{} // 可以自己拿去写文章用的短语，相当于collections的提炼版，因为collections很杂大部分是欧陆词典直接搬运过来的，不见得都适合写作
+	CollectionsSpeak      interface{} // 考试和生活中口语时用到的组合
 	CollectionsListen     interface{} // 主要用于区分易错的短语连读等
 	PhoneticTBWord        interface{} // 新音标
 }

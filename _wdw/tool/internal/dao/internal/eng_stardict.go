@@ -55,8 +55,6 @@ type EngStardictColumns struct {
 	FamiliarityListen     string //
 	FamiliarityWrite      string //
 	FamiliaritySpeak      string //
-	Write                 string // 写作时用到的组合
-	Speak                 string // 口语时用到的组合
 	PrimaryAssociation    string // 首要联想
 	CommonCollection      string //
 	Sentences             string // 组句
@@ -67,12 +65,11 @@ type EngStardictColumns struct {
 	Association           string // 联想，连接旧知识点
 	Output                string // 输出
 	CompressAndTeach      string // 压缩知识点, 教别人这个知识点时我会说
-	Custom                string // 符合习俗和习惯
 	AssociationTips       string // 可能用得到的联想关键词
 	CheckEveryday         string // 暂时需要每天都看的单词
 	Mark                  string // 标记，比如已经进行过联想（4000频率以下）
-	DictationExtra        string // 额外的补充信息
-	NeedntDictation       string // 1=不用再听写
+	DictationPrimaryAssoc string // 额外的补充信息,就是用来听写的primary association中英文混杂
+	NeedntDictation       string // 1=不用再听写 2=高频词单独挑选出来需要听写的
 	ErrRecordDictation    string // 经常写错的记录
 	AllDictation          string // 听写次数
 	ErrDictation          string // 错误次数
@@ -85,8 +82,8 @@ type EngStardictColumns struct {
 	CorrectPronunciation  string // 需要纠正发音，记录产生这个想法的时间
 	CNtoEN                string // 想用英语表达思考时想不起来单词
 	CNtoENTips            string // 想不起来的关键概念
-	CollectionsWrite      string // 可以自己拿去写文章用的短语
-	CollectionsSpeak      string //
+	CollectionsWrite      string // 可以自己拿去写文章用的短语，相当于collections的提炼版，因为collections很杂大部分是欧陆词典直接搬运过来的，不见得都适合写作
+	CollectionsSpeak      string // 考试和生活中口语时用到的组合
 	CollectionsListen     string // 主要用于区分易错的短语连读等
 	PhoneticTBWord        string // 新音标
 }
@@ -128,8 +125,6 @@ var engStardictColumns = EngStardictColumns{
 	FamiliarityListen:     "familiarityListen",
 	FamiliarityWrite:      "familiarityWrite",
 	FamiliaritySpeak:      "familiaritySpeak",
-	Write:                 "write",
-	Speak:                 "speak",
 	PrimaryAssociation:    "primary_association",
 	CommonCollection:      "common_collection",
 	Sentences:             "sentences",
@@ -140,11 +135,10 @@ var engStardictColumns = EngStardictColumns{
 	Association:           "association",
 	Output:                "output",
 	CompressAndTeach:      "compressAndTeach",
-	Custom:                "custom",
 	AssociationTips:       "associationTips",
 	CheckEveryday:         "checkEveryday",
 	Mark:                  "mark",
-	DictationExtra:        "dictationExtra",
+	DictationPrimaryAssoc: "dictationPrimaryAssoc",
 	NeedntDictation:       "needntDictation",
 	ErrRecordDictation:    "errRecordDictation",
 	AllDictation:          "allDictation",

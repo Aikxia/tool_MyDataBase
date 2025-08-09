@@ -184,7 +184,7 @@ func Test_插入从今天起的记忆曲线日历(t *testing.T) {
 func Test_生成今日单词heidisql数据查询语句(t *testing.T) {
 	date_str := ""
 	date_str = time.Now().Format("2006-01-02")
-	date_str = "2025-07-04"
+	// date_str = "2024-08-01"
 	var results []*entity.EngScheduleDays
 	dao.EngScheduleDays.Ctx(context.Background()).WhereGTE(dao.EngScheduleDays.Columns().Day21, date_str).Scan(&results)
 	words, eudic, group2 := []string{}, gset.New(), gset.New()
