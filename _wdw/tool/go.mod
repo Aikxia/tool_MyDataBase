@@ -10,6 +10,7 @@ require (
 	github.com/gogf/gf v1.16.9
 	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.7.0
 	github.com/gogf/gf/v2 v2.7.0
+	github.com/hbollon/go-edlib v1.6.0
 	golang.org/x/text v0.21.0
 )
 

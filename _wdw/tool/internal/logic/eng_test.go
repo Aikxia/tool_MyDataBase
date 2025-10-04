@@ -22,9 +22,15 @@ import (
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/util/gconv"
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gtime"
 	"golang.org/x/text/encoding/unicode"
 	"golang.org/x/text/transform"
+
+	unic "unicode"
+
+	"github.com/hbollon/go-edlib"
 )
 
 var (
@@ -734,9 +740,8 @@ func Test_今日词汇分类处理(t *testing.T) {
 	today := strings.Split(gtime.Now().String(), " ")[0]
 	// today = "2025-06-27"
 	//s_wordsSql中没有s_association中有，则该联想词超出范围，不听写
-	s_wordsSql := `ascetic,orator,mortify,sleet,gong,compendium,stag,Titanic,verdant,pneumatic,plagiarism,primeval,idolize,stagnate,impinge,malleable,caustic,predilection,divest,neophyte,knoll,pate,monochrome,industrious,precipice,synopsis,snicker,faltering,shunt,immutable,rigging,opus,diatribe,unanimity,perfunctory,paragon,imperious,oscillate,transpose,succinct,alphabetical,counterintuitive,bovine,waltz,recant,pricy,presumptuous,predominance,,orate,compend,snick,rig,presumption,presumptive,plagiarize,divestment`
-
-	wordNeedSens := `ascetic,primeval,verdant,Malleable,impinge,presumptuous,precipice,bovine,compendium,oscillate,perfunctory,predilection,plagiarism` //只抹除范围内单词的首次遇见日期因为之前可能背过这些范围外的单词，而只有范围内的单词是最近误操作的
+	s_wordsSql := `beneficent,unthinking,unsight,oceanographer,landmass,smoothie,exoskeleton,composed,powerboat,measurably,underused,disabuse,magnanimity,banknote,dickens,weatherproof,backache,causally,shortsightedness,persuasiveness,outsource,upwelling,diffidence,artless,dyeing,sherd,aluminium,diagrammatic,fawn,armhole,demotic,pox,fanned,recomposition,,optimize,intercultural,disjoint,diffract,intertwine,platitude,supple,upwell,electrify,finest,billionaire,privatize`
+	wordNeedSens := `oceanographer,upwell,magnanimity,disabuse,outsource,supple,optimize,intertwine,dickens,unthinking,fawn,platitude,,,,,,,,,,,,,,,,,,` //只抹除范围内单词的首次遇见日期因为之前可能背过这些范围外的单词，而只有范围内的单词是最近误操作的
 	clear := false
 	if clear {
 		arr := strings.Split(s_wordsSql, ",")
@@ -748,20 +753,18 @@ func Test_今日词汇分类处理(t *testing.T) {
 
 `
 	s_sentence := `
-The ascetic monk orated on mortification,His pate shone in monochrome light 
-She idolized the gong of the primeval rituals. 
-Stag ran through pneumatic verdant woods. 
-Malleable of the titanium
-Titanic impinged on the dock without rigging. 
-Caustic and presumptuous remarks caused snickering. 
-Neophyte faced the sleet bravely in the precipice. 
-Industrious ants have predominance to built bovine hills. 
-Synopsis and compendium of the pricy opus is confused. 
-Find her waltz oscillated strangely by her faltering steps. 
-They perfunctory shunted the immutable truth and recanted to answer. 
-Diatribe against the predilection of imperious behaviors
-Unanimity on divestment transposed his expectations,it's counterintuitive for him . 一致同意撤资改变了他的预期，这对他来说是违反直觉的。
-It's a plagiarism of succinct alphabetical list 
+The oceanographer studied the landmass near the powerboat.
+The weatherproof jacket endured the upwell of unsight wind.
+His magnanimity and persuasiveness won the debate.
+beneficent woman disabused him of his artless and disjoint beliefs.
+The banknote was composed of outsourced material.
+The smoothie was supple and easy to drink.
+optimize the way of diffracted light
+Their fates intertwined in intercultural communication.
+The pox from dickens caused panic.
+The underused resources are unthinking to use 未充分利用的资源是不考虑使用的
+the mini diffidence fawn comes out of the armhole
+In demotic way but not platitude to tell
 	`
 
 	//排序按照先有句子在前
@@ -1319,4 +1322,238 @@ func Test_生成听力资源(t *testing.T) {
 		}
 
 	}
+}
+
+func Test_导出schedule句子区分到obsidian(t *testing.T) {
+	ctx := context.Background()
+	var results []*entity.EngScheduleDays
+	dao.EngScheduleDays.Ctx(ctx).Scan(&results)
+	s_w := make(map[string]map[string][]string)
+	days := []string{}
+	for _, v := range results {
+		if v.Words != "" && v.Sentences != "" {
+			days = append(days, v.LinkDate)
+			ss := strings.Split(v.Sentences, "\n")
+			ww := strings.Split(v.Words, ",")
+			s_w[v.LinkDate] = make(map[string][]string)
+			for _, sen := range ss {
+				if sen == "" {
+					continue
+				}
+				sw := strings.Split(sen, " ")
+				s_w[v.LinkDate][sen] = []string{}
+				for _, sw1 := range sw {
+					for i := len(ww) - 1; i >= 0; i-- {
+						w := ww[i]
+						similarity := edlib.JaroWinklerSimilarity(w, sw1)
+						if similarity >= 0.9 {
+							ww = append(ww[:i], ww[i+1:]...)
+							arr := s_w[v.LinkDate][sen]
+							arr = append(arr, "#"+w)
+							s_w[v.LinkDate][sen] = arr
+						}
+					}
+				}
+			}
+		}
+	}
+
+	sort.SliceStable(days, func(i, j int) bool {
+		t1 := gtime.ParseTimeFromContent(days[i], "2006-01-02")
+		t2 := gtime.ParseTimeFromContent(days[j], "2006-01-02")
+		return t1.Before(t2)
+	})
+
+	resultStr := ""
+	for _, day := range days {
+		v := s_w[day]
+		resultStr += ("\n" + "# " + day + "\n")
+		for sen, words := range v {
+			wordstr := strings.Join(words, " ")
+			arr := []byte(sen)
+			if arr[len(arr)-1] == '\n' {
+				resultStr += (wordstr + "\n" + sen + "\n")
+			} else {
+				resultStr += (wordstr + "\n" + sen + "\n\n")
+			}
+		}
+	}
+
+	file, err := os.Create("db-sentences-remix-code.md")
+	defer file.Close()
+	if err == nil {
+		_, err1 := file.Write([]byte(resultStr))
+		if err1 != nil {
+			fmt.Printf("err1: %v\n", err1)
+		}
+	}
+
+}
+
+type EngStardictForHumanQuery struct {
+	Word            string `json:"word"                    orm:"word"                  ` //
+	Phonetic        string `json:"phonetic"                orm:"phonetic"              ` //
+	PhoneticTBWord  string `json:"phonetic_tb_word"        orm:"phoneticTBWord"        ` // 新音标
+	PhoneticSimilar string `json:"phonetic_similar"        orm:"phoneticSimilar"       ` // 发音一样或者很接近的词
+	SpellSimilar    string `json:"spell_similar"           orm:"spellSimilar"          ` // 形近区分
+	Definition      string `json:"definition"              orm:"definition"            ` //
+	Translation     string `json:"translation"             orm:"translation"           ` //
+	OtherTrans      string `json:"other_trans"             orm:"otherTrans"            ` //
+	// Tag                string `json:"tag"                     orm:"tag"                   ` //
+	Frq                int    `json:"frq"                     orm:"frq"                   ` //
+	PrimaryAssociation string `json:"primary_association"     orm:"primary_association"   ` // 首要联想,也是用来听写的primary association中英文混杂
+	CommonCollection   string `json:"common_collection"       orm:"common_collection"     ` //
+	Sentences          string `json:"sentences"               orm:"sentences"             ` // 组句
+	Root               string `json:"root"                    orm:"root"                  ` // 含义或者已经不是单词型的词根
+	RootExchange       string `json:"root_exchange"           orm:"root_exchange"         ` // 单词词性变化后的变形所属于的词根分组
+	// Affix                string      `json:"affix"                   orm:"affix"                 ` // 词缀及解释
+	// Suffix               string      `json:"suffix"                  orm:"suffix"                ` //
+	Association string `json:"association"             orm:"association"           ` // 联想，连接旧知识点
+	Audio       string `json:"audio"                   orm:"audio"                 ` // 音频位置
+	// SenseGroupEudic      string      `json:"sense_group_eudic"       orm:"senseGroupEudic"       ` //
+	// SenseGroupDescEudic  string      `json:"sense_group_desc_eudic"  orm:"senseGroupDescEudic"   ` //
+	// SenseGroup           string      `json:"sense_group"             orm:"senseGroup"            ` //
+	// SenseGroup1          string      `json:"sense_group_1"           orm:"senseGroup1"           ` //
+	// SenseGroup2          string      `json:"sense_group_2"           orm:"senseGroup2"           ` //
+	// SenseGroup2Desc      string      `json:"sense_group_2_desc"      orm:"senseGroup2Desc"       ` //
+	Antonym          string `json:"antonym"                 orm:"antonym"               ` //
+	FirstMeetingDate string `json:"first_meeting_date"      orm:"firstMeetingDate"      ` //
+	// NeedntDictation      int         `json:"neednt_dictation"        orm:"needntDictation"       ` // 1=不用再听写 2=高频词单独挑选出来需要听写的
+	// ErrRecordDictation   string      `json:"err_record_dictation"    orm:"errRecordDictation"    ` // 经常写错的记录
+	// AllDictation         int         `json:"all_dictation"           orm:"allDictation"          ` // 听写次数
+	// ErrDictation         int         `json:"err_dictation"           orm:"errDictation"          ` // 错误次数
+	// Idiom                string      `json:"idiom"                   orm:"idiom"                 ` // 习语的句子或短语
+	// CorrectPronunciation *gtime.Time `json:"correct_pronunciation"   orm:"correctPronunciation"  ` // 需要纠正发音，记录产生这个想法的时间
+	// CNtoEN               *gtime.Time `json:"c_nto_en"                orm:"CNtoEN"                ` // 想用英语表达思考时想不起来单词
+	// CNtoENTips           string      `json:"c_nto_en_tips"           orm:"CNtoENTips"            ` // 想不起来的关键概念
+
+}
+
+func Test_开启浏览器本地监听(t *testing.T) {
+	ctx := context.Background()
+
+	fileContent := ""
+	subtitle := `C:\Users\aikxi\OneDrive\应用\remotely-save\english\字幕\Jujutsu Kaisen - S01E23 - The Origin of Blind Obedience - 2.md`
+	file, err := os.OpenFile(subtitle, os.O_RDWR, 0666)
+	if err == nil {
+		defer file.Close()
+		b, _ := io.ReadAll(file)
+		fileContent = string(b)
+	}
+
+	html := `
+	  <html>
+	  <head><meta charset="utf-8"></head>
+	  <body>
+		<h3>html显示单词</h3>
+		<pre>` + `%s` + `</pre>
+		<p><a href="` + `%s` + `" target="_blank">打开音频</a></p>
+	  </body>
+	  </html>`
+	// 创建一个默认的服务器对象
+	s := g.Server()
+	s.SetServerRoot("D:/VSCODE/MyDataBase/_wdw/tool/audio/words")
+	// 绑定一个路由和处理函数
+	s.BindHandler("GET:/query/*any", func(r *ghttp.Request) {
+		m := r.GetRouterMap()
+		word := m["any"]
+		w := EngStardictForHumanQuery{}
+		dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: word}).
+			Wheref(`(tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=8000) OR mark IS NOT null`, "雅思", "真经", "807", "538", "词伙", "PTE").
+			Scan(&w)
+		audioFileArr := strings.Split(w.Audio, "/")
+		audioFile := audioFileArr[len(audioFileArr)-1]
+		HttpFileSuperLink := "http://localhost:8080/" + audioFile //本地文件超链接，浏览器能直接打开的
+		pretty, _ := json.MarshalIndent(w, "", "  ")              //格式化为人类看的json
+
+		if w.Word != "" && !strings.Contains(fileContent, " #"+w.Word+" ") {
+			if strings.Contains(fileContent, " "+w.Word+" ") {
+				fileContent = strings.Replace(fileContent, " "+w.Word+" ", " #"+w.Word+" ", -1)
+			} else if strings.Contains(fileContent, " "+w.Word) {
+				fileContent = strings.Replace(fileContent, " "+w.Word, " #"+w.Word+" ", -1)
+			}
+
+			_, err = file.Seek(0, 0)
+			file.Write([]byte(fileContent))
+			file.Sync()
+		}
+
+		// 设置响应头，指定返回内容为 JSON 格式:cite[7]
+		// r.Response.Header().Set("Content-Type", "application/json")
+		// r.Response.Write(pretty)
+
+		html := fmt.Sprintf(html, string(pretty), HttpFileSuperLink)
+		// r.Response.Header().Set("Content-Type", "text/html; charset=utf-8") //可不写
+		r.Response.Write(html)
+	})
+	s.SetPort(8080)
+	s.Run()
+}
+
+func removePunctuationStrings(text string) string {
+	// 预分配足够容量，减少扩容
+	result := strings.Builder{}
+	result.Grow(len(text)) // 预分配空间
+	for _, r := range text {
+		// 保留字母、数字、空格
+
+		if unic.IsLetter(r) || unic.IsNumber(r) || unic.IsSpace(r) || r == '#' {
+			result.WriteRune(r)
+		} else {
+			// 将标点符号替换为空格（可选）
+			// result.WriteRune(' ')
+		}
+	}
+	return result.String()
+}
+func Test_自动检测并替换obsidian文件标签(t *testing.T) {
+	ctx := context.Background()
+	prettyRes, sqlRes := "", ""
+	//resultFile := `C:\Users\aikxi\OneDrive\应用\remotely-save\english\自动检测并替换obsidian文件标签_结果`
+	subtitle := `C:\Users\aikxi\OneDrive\应用\remotely-save\english\六级\2022.06六级第1套.md`
+	// subtitle = `C:\Users\aikxi\OneDrive\应用\remotely-save\english\字幕\Jujutsu Kaisen - S01E22 - The Origin of Blind Obedience.md`
+	if file, err := os.OpenFile(subtitle, os.O_RDWR, 0666); err == nil {
+		b, _ := io.ReadAll(file)
+		linesStr := strings.Split(string(b), "\n")
+		for i, v := range linesStr {
+			if strings.Contains(v, "and appreciate far mor") {
+				fmt.Printf("v: %v\n", v)
+			}
+			if strings.Contains(v, "#") && !strings.Contains(v, "##") {
+				v1 := removePunctuationStrings(v)
+				ss := strings.Split(v1, "#")
+				for j := 1; j < len(ss); j++ {
+					ww := strings.Split(ss[j], " ")
+					word := ww[0]
+					if word == "prevalence" {
+						fmt.Printf("word: %v\n", word)
+					}
+					w := EngStardictForHumanQuery{}
+					dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Word: word}).
+						Wheref(`(tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%' OR tag LIKE '%%%s%%') OR (frq>0 and frq <=8000) OR mark IS NOT null`, "雅思", "真经", "807", "538", "词伙", "PTE").
+						Scan(&w)
+					if w.Word == "" {
+						v = strings.Replace(v, word, "#"+word, 1)
+						linesStr[i] = v
+					} else {
+						pretty, _ := json.MarshalIndent(w, "", "  ")
+						prettyRes += string(pretty)
+						sqlRes += (w.Word + ",")
+					}
+				}
+
+			}
+		}
+
+		resultStr := strings.Join(linesStr, "\n")
+		file.Seek(0, 0)
+		_, err1 := file.Write([]byte(resultStr))
+		if err1 != nil {
+			fmt.Printf("err1: %v\n", err1)
+		}
+
+		fmt.Printf("prettyRes: %v\n", prettyRes)
+		fmt.Printf("sqlRes: %v\n", sqlRes)
+	}
+
 }

@@ -55,7 +55,7 @@ type EngStardictColumns struct {
 	FamiliarityListen     string //
 	FamiliarityWrite      string //
 	FamiliaritySpeak      string //
-	PrimaryAssociation    string // 首要联想
+	PrimaryAssociation    string // 首要联想,也是用来听写的primary association中英文混杂
 	CommonCollection      string //
 	Sentences             string // 组句
 	Root                  string // 含义或者已经不是单词型的词根
@@ -68,7 +68,7 @@ type EngStardictColumns struct {
 	AssociationTips       string // 可能用得到的联想关键词
 	CheckEveryday         string // 暂时需要每天都看的单词
 	Mark                  string // 标记，比如已经进行过联想（4000频率以下）
-	DictationPrimaryAssoc string // 额外的补充信息,就是用来听写的primary association中英文混杂
+	DictationExtra        string // 额外的补充信息
 	NeedntDictation       string // 1=不用再听写 2=高频词单独挑选出来需要听写的
 	ErrRecordDictation    string // 经常写错的记录
 	AllDictation          string // 听写次数
@@ -138,7 +138,7 @@ var engStardictColumns = EngStardictColumns{
 	AssociationTips:       "associationTips",
 	CheckEveryday:         "checkEveryday",
 	Mark:                  "mark",
-	DictationPrimaryAssoc: "dictationPrimaryAssoc",
+	DictationExtra:        "dictationExtra",
 	NeedntDictation:       "needntDictation",
 	ErrRecordDictation:    "errRecordDictation",
 	AllDictation:          "allDictation",

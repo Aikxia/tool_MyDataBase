@@ -14,6 +14,11 @@ import (
 	"github.com/gogf/gf/os/gtime"
 
 	"tool/internal/logic"
+
+	"github.com/hbollon/go-edlib"
+	// "github.com/kljensen/snowball"
+	// stemmed, _ := snowball.Stem(v, "english", true) // played->play elaborate->elabor 提取词干的，elaborate不适用
+	"regexp"
 )
 
 //Google TTS API  收费不贵
@@ -183,21 +188,37 @@ end:
 func main() {
 	ctx := context.Background()
 	frq := 99999999 // frq := 8000
-	// randMap := make(map[int]*Dictation)
-	randMap := make([]*Dictation, 0)
+	randMap := make(map[int]*Dictation)
+	// randMap := make([]*Dictation, 0)
 	errResult, rightResult, errInput, rightInput := "", "", 0, 0
 	all := ""
-	EngStardict := []entity.EngStardict{}
-	dao.EngStardict.Ctx(ctx).WhereGTE(dao.EngStardict.Columns().NeedntDictation, 5).Scan(&EngStardict)
+	EngStardict, otherWordsStarDict := []entity.EngStardict{}, []entity.EngStardict{}
+	dao.EngStardict.Ctx(ctx).Wheref("needntDictation=6 or needntDictation=5 or needntDictation=2").
+		Wheref("frq> 5600  AND frq <5615").Scan(&EngStardict)
 	for i, v := range EngStardict {
-		if v.Frq <= 4209 {
-			continue
-		}
 		d := &Dictation{EngStardicts: make(map[string]entity.EngStardict)}
 		d.EngStardicts[v.Word] = v
-		// randMap[i] = d
+		randMap[i] = d
 		_ = i
-		randMap = append(randMap, d)
+		// randMap = append(randMap, d)
+	}
+	len := len(randMap)
+
+	// 其他独立的需要听写的单词
+	otherWords := `embrace,discriminate,freight,connotation,perception,socioeconomic,bias,resume,affiliate,merit,,discern,`
+	otherWordsSql := ""
+	for _, v := range strings.Split(otherWords, ",") {
+		if v != "" {
+			otherWordsSql += ("'" + v + "',")
+		}
+	}
+	otherWordsSql = strings.TrimRight(otherWordsSql, ",")
+	dao.EngStardict.Ctx(ctx).Wheref("word in(%s)", otherWordsSql).
+		Scan(&otherWordsStarDict)
+	for i, v := range otherWordsStarDict {
+		d := &Dictation{EngStardicts: make(map[string]entity.EngStardict)}
+		d.EngStardicts[v.Word] = v
+		randMap[i+len+1] = d
 	}
 
 	//听写意群词汇
@@ -224,36 +245,62 @@ func main() {
 					nerverDictate = 1
 				case "e": //end
 					goto end
+				case "h": //hint primary association,sentence,association
+					printHint(w1.Word, w1.PrimaryAssociation, "primary association")
+					s := []entity.EngStardict{}
+					dao.EngStardict.Ctx(ctx).WhereLike(dao.EngStardict.Columns().Association, "% "+w1.Word+"%").Scan(&s)
+					for _, v1 := range s {
+						printHint(w1.Word, v1.Association, "sentence")
+					}
+					s = []entity.EngStardict{}
+					dao.EngStardict.Ctx(ctx).WhereLike(dao.EngStardict.Columns().Sentences, "% "+w1.Word+"%").Scan(&s)
+					for _, v1 := range s {
+						printHint(w1.Word, v1.Sentences, "association")
+					}
+					goto speak
 				default:
 					if input != w1.Word {
 						errResult += (w1.Word + "：" + input + "\n")
 						w1.ErrDictation++
 						w1.ErrRecordDictation += (input + "。")
-						rightInput++
+						errInput++
+						println("=err=")
 					} else {
 						rightResult += (w1.Word + "：" + input + "\n")
-						errInput++
+						rightInput++
+						println("=right=")
 					}
 					w1.AllDictation += 1
 				}
-				// dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: w1.Id}).Update(do.EngStardict{AllDictation: w1.AllDictation, ErrDictation: w1.ErrDictation, ErrRecordDictation: w1.ErrRecordDictation, NeedntDictation: nerverDictate})
+				dao.EngStardict.Ctx(ctx).Where(do.EngStardict{Id: w1.Id}).Update(do.EngStardict{AllDictation: w1.AllDictation, ErrDictation: w1.ErrDictation, ErrRecordDictation: w1.ErrRecordDictation, NeedntDictation: nerverDictate})
 			}
 		}
 	}
 
 end:
-	zqlFloat := float64(errInput) / float64(rightInput+errInput)
+	zqlFloat := float64(rightInput) / float64(rightInput+errInput)
 	zqlFloatRounded := math.Round(zqlFloat*100) / 100
 	if float64(rightInput+errInput) == 0 {
 		zqlFloatRounded = -1
 	}
 	_ = zqlFloatRounded
 	fmt.Printf("\n正确率:%.2f，正确汇总：%s\n错误汇总：%s\n", zqlFloat, rightResult, errResult)
-	dao.EngDictation.Ctx(ctx).Insert(do.EngDictation{
-		StartTime: gtime.Now().String(),
-		Right:     rightResult,
-		Err:       errResult,
-		Zql:       zqlFloatRounded,
-	})
+	dao.EngDictation.Ctx(ctx).Insert(do.EngDictation{StartTime: gtime.Now().String(), Right: rightResult, Err: errResult, Zql: zqlFloatRounded})
 	fmt.Printf("all dictated words: %v\n", all)
+}
+
+func printHint(word, in, title string) {
+	re := regexp.MustCompile(`[\p{Han}]`) // 匹配所有汉字
+	in = re.ReplaceAllString(in, "_")
+	arr := strings.Split(in, " ")
+	similarityMax, index := float32(0.0), 0
+	for i, v := range arr {
+		similarity := edlib.JaroWinklerSimilarity(v, word)
+		if similarity > similarityMax {
+			similarityMax = similarity
+			index = i
+		}
+	}
+	arr[index] = "__"
+	println("="+title+"=\n", strings.Join(arr, " "))
 }

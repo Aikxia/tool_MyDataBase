@@ -45,7 +45,7 @@ type EngStardict struct {
 	FamiliarityListen     int         `json:"familiarity_listen"      orm:"familiarityListen"     ` //
 	FamiliarityWrite      int         `json:"familiarity_write"       orm:"familiarityWrite"      ` //
 	FamiliaritySpeak      int         `json:"familiarity_speak"       orm:"familiaritySpeak"      ` //
-	PrimaryAssociation    string      `json:"primary_association"     orm:"primary_association"   ` // 首要联想
+	PrimaryAssociation    string      `json:"primary_association"     orm:"primary_association"   ` // 首要联想,也是用来听写的primary association中英文混杂
 	CommonCollection      string      `json:"common_collection"       orm:"common_collection"     ` //
 	Sentences             string      `json:"sentences"               orm:"sentences"             ` // 组句
 	Root                  string      `json:"root"                    orm:"root"                  ` // 含义或者已经不是单词型的词根
@@ -58,7 +58,7 @@ type EngStardict struct {
 	AssociationTips       string      `json:"association_tips"        orm:"associationTips"       ` // 可能用得到的联想关键词
 	CheckEveryday         string      `json:"check_everyday"          orm:"checkEveryday"         ` // 暂时需要每天都看的单词
 	Mark                  string      `json:"mark"                    orm:"mark"                  ` // 标记，比如已经进行过联想（4000频率以下）
-	DictationPrimaryAssoc string      `json:"dictation_primary_assoc" orm:"dictationPrimaryAssoc" ` // 额外的补充信息,就是用来听写的primary association中英文混杂
+	DictationExtra        string      `json:"dictation_extra"         orm:"dictationExtra"        ` // 额外的补充信息
 	NeedntDictation       int         `json:"neednt_dictation"        orm:"needntDictation"       ` // 1=不用再听写 2=高频词单独挑选出来需要听写的
 	ErrRecordDictation    string      `json:"err_record_dictation"    orm:"errRecordDictation"    ` // 经常写错的记录
 	AllDictation          int         `json:"all_dictation"           orm:"allDictation"          ` // 听写次数

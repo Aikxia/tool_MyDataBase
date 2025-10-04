@@ -1,6 +1,6 @@
 database:
   logger:
-    level: "debug"
+    level: "erro"
     stdout: true
     ctxKeys: ["RequestId"]
   eng:

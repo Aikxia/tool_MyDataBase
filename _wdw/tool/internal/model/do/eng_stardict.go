@@ -47,7 +47,7 @@ type EngStardict struct {
 	FamiliarityListen     interface{} //
 	FamiliarityWrite      interface{} //
 	FamiliaritySpeak      interface{} //
-	PrimaryAssociation    interface{} // 首要联想
+	PrimaryAssociation    interface{} // 首要联想,也是用来听写的primary association中英文混杂
 	CommonCollection      interface{} //
 	Sentences             interface{} // 组句
 	Root                  interface{} // 含义或者已经不是单词型的词根
@@ -60,7 +60,7 @@ type EngStardict struct {
 	AssociationTips       interface{} // 可能用得到的联想关键词
 	CheckEveryday         interface{} // 暂时需要每天都看的单词
 	Mark                  interface{} // 标记，比如已经进行过联想（4000频率以下）
-	DictationPrimaryAssoc interface{} // 额外的补充信息,就是用来听写的primary association中英文混杂
+	DictationExtra        interface{} // 额外的补充信息
 	NeedntDictation       interface{} // 1=不用再听写 2=高频词单独挑选出来需要听写的
 	ErrRecordDictation    interface{} // 经常写错的记录
 	AllDictation          interface{} // 听写次数
